@@ -1,0 +1,142 @@
+<section class="text-center pt-24 pb-20 px-6">
+<h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+        Keenetic и <span class="text-sky-400">HydraRoute Neo</span>
+</h1>
+<p class="text-gray-400 max-w-2xl mx-auto">
+        Официальная система KeeneticOS, Entware и пошаговая установка HydraRoute Neo для раздельной маршрутизации по доменам и политикам доступа.
+    </p>
+</section>
+
+<main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+
+<div class="glass-card rounded-[1.25rem] p-6 border border-amber-500/25">
+<p class="text-gray-300 text-sm leading-relaxed m-0">
+<strong class="text-amber-200/90">Важно.</strong> На Keenetic <strong>не устанавливают OpenWrt</strong> вместо заводской прошивки: роутер работает на KeeneticOS. Ниже — обновление официальной системы, установка Entware и пакета HydraRoute Neo от стороннего автора. Инструкция носит ознакомительный характер; ответственность за изменения на устройстве несёт владелец.
+</p>
+</div>
+
+<div class="glass-card rounded-[1.25rem] p-6 border border-sky-500/25">
+<p class="text-gray-300 text-sm leading-relaxed m-0">
+Если не хотите настраивать сами, можно <a class="text-sky-400 font-bold hover:underline" href="/routers">заказать роутер Keenetic уже с подготовленной конфигурацией</a> у VPN BRO — уточните комплектацию в Telegram.
+</p>
+</div>
+
+<section>
+<h2 class="text-3xl font-black mb-6">Что такое HydraRoute Neo</h2>
+<p class="text-gray-400 mb-4">
+<strong class="text-white">HydraRoute Neo</strong> — демон для роутеров Keenetic: перехватывает DNS-ответы, наполняет ipset и маркирует трафик в iptables, чтобы направлять запросы к выбранным доменам и подсетям через нужную <strong class="text-white">политику доступа</strong> Keenetic (например, через VPN) или напрямую на интерфейс. Написан на Go, поставляется как пакет для Entware.
+</p>
+<p class="text-gray-400 mb-4">
+Официальная документация и исходники: <a class="text-sky-400 font-bold hover:underline" href="https://github.com/Ground-Zerro/HydraRoute/tree/main/Neo" rel="noopener noreferrer" target="_blank">GitHub — HydraRoute Neo</a>. Обсуждение на форуме Keenetic: <a class="text-sky-400 font-bold hover:underline" href="https://forum.keenetic.ru" rel="noopener noreferrer" target="_blank">forum.keenetic.ru</a> (поиск по «HydraRoute Neo»).
+</p>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-6">Системные требования</h2>
+<ul class="text-gray-400 space-y-3 list-disc pl-6">
+<li>Любой поддерживаемый роутер Keenetic с прошивкой <strong class="text-white">новее 4.3.6</strong> (проверьте актуальность версии в интерфейсе или на сайте производителя).</li>
+<li>Установленная среда <strong class="text-white">Entware</strong> (отдельный раздел на USB-накопителе или иной поддерживаемой схеме — см. справку Keenetic).</li>
+<li>Включённый системный компонент Keenetic <strong class="text-white">«Xtables-addons для Netfilter»</strong>.</li>
+<li>Для команд установки — доступ по <strong class="text-white">SSH</strong> или встроенный <strong class="text-white">терминал</strong> в веб-интерфейсе (зависит от модели и версии NDMS).</li>
+</ul>
+<p class="text-gray-400 mt-6">
+Справка Keenetic по Entware: <a class="text-sky-400 font-bold hover:underline" href="https://help.keenetic.com/hc/ru/articles/360021214160" rel="noopener noreferrer" target="_blank">help.keenetic.com — Entware</a>.
+</p>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-8">Подготовка: прошивка и компоненты</h2>
+
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">1. Обновите KeeneticOS</h3>
+<p class="text-gray-400 mb-4">В веб-интерфейсе откройте раздел системных настроек и выполните проверку/установку обновлений прошивки до последней стабильной версии для вашей модели. Перезагрузите роутер при необходимости.</p>
+<p class="text-gray-400">Не отключайте питание во время обновления.</p>
+</div>
+
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">2. Установите компонент «Xtables-addons для Netfilter»</h3>
+<p class="text-gray-400 mb-4">В разделе <strong class="text-white">общих настроек → компоненты</strong> (названия меню могут слегка отличаться в зависимости от версии интерфейса) найдите и установите компонент <strong class="text-white">Xtables-addons для Netfilter</strong>. Без него корректная работа цепочек, которые использует Neo, может быть невозможна.</p>
+</div>
+
+<div class="step p-8">
+<h3 class="text-xl font-bold mb-4">3. Установите и инициализируйте Entware</h3>
+<p class="text-gray-400 mb-4">Следуйте официальной инструкции Keenetic: подготовьте носитель, установите пакет Entware через интерфейс и дождитесь готовности среды <code class="text-sky-300">opkg</code>. Убедитесь, что после перезагрузки роутера Entware монтируется и команда <code class="text-sky-300">opkg update</code> выполняется без ошибок.</p>
+</div>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-8">Установка HydraRoute Neo</h2>
+
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">Автоматическая установка (рекомендуется автором проекта)</h3>
+<p class="text-gray-400 mb-4">Подключитесь по SSH к роутеру или откройте системный терминал и выполните одну команду (скрипт подтянет зависимости и установит Neo; веб-интерфейс HRweb ставится вместе с ним):</p>
+<pre class="code-block text-gray-200 text-sm"><code>opkg update &amp;&amp; opkg install curl &amp;&amp; curl -Ls "https://git.zerrolabs.org/Ground-Zerro/release/pages/keenetic/install-neo.sh" | sh</code></pre>
+<p class="text-gray-400 mt-4">После успешной установки веб-панель обычно доступна по адресу <code class="text-sky-300">http://&lt;IP-роутера&gt;:2000</code> (вход — логин и пароль администратора Keenetic). Службы должны стартовать автоматически.</p>
+</div>
+
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">Ручная установка через репозиторий</h3>
+<p class="text-gray-400 mb-4">Сначала добавьте feed:</p>
+<pre class="code-block text-gray-200 text-sm"><code>curl -Ls "https://git.zerrolabs.org/Ground-Zerro/release/pages/keenetic/install-feed.sh" | sh</code></pre>
+<p class="text-gray-400 mb-4">Затем установите пакет:</p>
+<pre class="code-block text-gray-200 text-sm"><code>opkg update
+opkg install hrneo</code></pre>
+<p class="text-gray-400">При необходимости отдельно: <code class="text-sky-300">opkg install hrweb</code> — веб-интерфейс HRweb.</p>
+</div>
+
+<div class="step p-8">
+<h3 class="text-xl font-bold mb-4">Обновление</h3>
+<pre class="code-block text-gray-200 text-sm"><code>opkg update &amp;&amp; opkg upgrade</code></pre>
+<p class="text-gray-400 mt-4">Файлы <code class="text-sky-300">domain.conf</code> и <code class="text-sky-300">ip.list</code> при обновлении обычно сохраняются (conffiles) — уточняйте в changelog автора при крупных релизах.</p>
+</div>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-6">Базовая настройка под VPN</h2>
+<ol class="text-gray-400 space-y-4 list-decimal pl-6">
+<li>В интерфейсе Keenetic создайте VPN-подключение (WireGuard, OpenVPN и т.д.) по данным вашего провайдера VPN — например, подписки VPN BRO.</li>
+<li>Создайте <strong class="text-white">политику доступа</strong>, в которой нужный трафик идёт через это VPN-подключение (меню вроде «Интернет-фильтрация» / «Политики доступа» — зависит от версии NDMS).</li>
+<li>В конфигурации Neo укажите домены и цели: в файле <code class="text-sky-300">/opt/etc/HydraRoute/domain.conf</code> строки вида <code class="text-sky-300">example.com,other.net/ИмяПолитики</code>, где <strong class="text-white">ИмяПолитики</strong> совпадает с именем политики в Keenetic (см. README проекта для формата, GeoSite, DirectRoute).</li>
+<li>Приоритеты политик настраиваются в Keenetic: раздел вроде <strong class="text-white">«Приоритеты подключений → Политики доступа»</strong>.</li>
+</ol>
+<p class="text-gray-400 mt-6">
+Полный синтаксис <code class="text-sky-300">hrneo.conf</code>, <code class="text-sky-300">domain.conf</code> и <code class="text-sky-300">ip.list</code> — в <a class="text-sky-400 font-bold hover:underline" href="https://github.com/Ground-Zerro/HydraRoute/blob/main/Neo/README.md" rel="noopener noreferrer" target="_blank">README Neo на GitHub</a>.
+</p>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-6">Управление из терминала</h2>
+<pre class="code-block text-gray-200 text-sm"><code>neo start    # запуск
+neo stop     # остановка, очистка iptables/ip rule
+neo restart  # перезапуск и пересоздание политик
+neo status   # состояние</code></pre>
+<p class="text-gray-400 mt-4">При <code class="text-sky-300">neo stop</code> трафик идёт без правил Neo до следующего запуска.</p>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-6">Удаление</h2>
+<p class="text-gray-400 mb-4">Только пакет Neo:</p>
+<pre class="code-block text-gray-200 text-sm"><code>opkg remove hrneo</code></pre>
+<p class="text-gray-400 mb-4 mt-6">Полный скрипт удаления от автора (удаляет широкий набор пакетов, включая hrweb, xray и др. — читайте предупреждение в README перед запуском):</p>
+<pre class="code-block text-gray-200 text-sm"><code>curl -Ls "https://git.zerrolabs.org/Ground-Zerro/release/pages/keenetic/hr-uninstall.sh" | sh</code></pre>
+</section>
+
+<section>
+<h2 class="text-3xl font-black mb-6">FAQ</h2>
+<div class="space-y-6">
+<div>
+<h3 class="font-bold mb-2 text-white">Это замена прошивки Keenetic?</h3>
+<p class="text-gray-400">Нет. Работает официальная KeeneticOS; Neo — дополнительное ПО в Entware.</p>
+</div>
+<div>
+<h3 class="font-bold mb-2 text-white">Не открывается :2000</h3>
+<p class="text-gray-400">Проверьте файрвол и доступ с той сети, откуда заходите; убедитесь, что HRweb установлен и служба запущена. Смотрите логи и <code class="text-sky-300">neo status</code>.</p>
+</div>
+<div>
+<h3 class="font-bold mb-2 text-white">Кто отвечает за HydraRoute Neo?</h3>
+<p class="text-gray-400">Проект стороннего автора (Ground Zerro), распространяется «как есть». VPN BRO не является разработчиком Neo и не несёт ответственности за его работу.</p>
+</div>
+</div>
+</section>
+
+</main>

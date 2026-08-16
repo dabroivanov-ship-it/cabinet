@@ -1,0 +1,94 @@
+<section class="text-center pt-24 pb-20 px-6">
+    <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
+        Установка <span class="text-sky-400">Podkop</span> на OpenWrt 
+    </h1>
+    <p class="text-gray-400 max-w-2xl mx-auto">
+        Точечная маршрутизация: YouTube, Telegram, Instagram — в туннель, остальное — напрямую. Обход DPI без потери скорости.
+    </p>
+</section>
+
+<main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Что такое Podkop</h2>
+        <p class="text-gray-400 mb-6">
+            Podkop — инструмент на базе sing-box для OpenWrt. Направляет в туннель только заблокированные домены, остальной трафик идёт напрямую. FakeIP + умная маршрутизация = скорость + стабильность.
+        </p>
+    </section>
+
+        <section>
+        <h2 class="text-3xl font-black mb-6">Требования</h2>
+        <ul class="text-gray-400 space-y-2">
+            <li>Базовые навыки работы с SSH/терминалом</li>
+            <li>Роутер с памятью flash от 128 mb</li>
+            <li>OpenWrt 24.10 или 25.xx</li>
+            <li>Минимум 20MB свободного места на NAND. sing-box идёт как зависимость</li>
+            <li>Рабочий интернет и правильное время на роутере</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-8">Установка Podkop (автоматический способ — 2 минуты)</h2>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">1. Подключитесь по SSH</h3>
+            <p class="text-gray-400">Откройте терминал и выполните:</p>
+            <div class="mh-code"><pre><code>ssh root@192.168.1.1</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">Введите пароль root.</p>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">2. Установите одной командой</h3>
+            <p class="text-gray-400">Вставьте и выполните:</p>
+            <div class="mh-code"><pre><code>sh <(wget -O - https://raw.githubusercontent.com/itdoginfo/podkop/refs/heads/main/install.sh)</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">Дождитесь окончания (3–10 минут). <strong>Не прерывайте!</strong></p>
+            <p class="text-gray-400 mt-4">Если есть уже установленный podkop, произойдёт обновление.</strong></p>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">3. Перезагрузите роутер (рекомендуется)</h3>
+            <div class="mh-code"><pre><code>reboot</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">После перезагрузки зайдите в LuCI → Services → Podkop</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Пример базовой настройки (VLESS Reality)</h2>
+        <ol class="text-gray-400 space-y-6 list-decimal pl-6">
+            <li>Services → Podkop</li>
+            <li>Connections → Add connection</li>
+            <li>Connection Type: Proxy</li>
+            <li>Вставьте ссылку (пример):</li>
+<li class="list-none pl-0"><div class="mh-code"><pre><code>vless://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@your.server:443?security=reality&sni=www.microsoft.com&fp=chrome&pbk=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&type=tcp&headerType=none#MyVLESS-Reality</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div></li>
+            <li>Save & Apply</li>
+            <li>Sections → Add section (например "Blocked")</li>
+            <li>Outbound: выберите ваш VLESS</li>
+            <li>Domains: добавьте geosite:ru-blocked, geosite:youtube и т.д.</li>
+            <li>General → Enable Podkop → Save & Apply</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Важные предупреждения</h2>
+        <ul class="text-gray-400 space-y-3">
+            <li>Перед обновлением OpenWrt делайте бэкап Podkop (вкладка Backup).</li>
+            <li>Отключите https-dns-proxy — конфликтует с Podkop.</li>
+            <li>Обновляйте Podkop той же командой установки — она безопасно обновит.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">FAQ</h2>
+        <div class="space-y-6">
+            <div>
+                <h3 class="font-bold mb-2">На каких версиях OpenWrt работает?</h3>
+                <p class="text-gray-400">24.10 и новее (рекомендуем 25.xx).</p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Где брать стабильные VLESS Reality?</h3>
+                <p class="text-gray-400">У нас: <a href="/login" class="text-sky-400">vpnbro.pro</a></p>
+            </div>
+        </div>
+    </section>
+
+</main>

@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /balance
+Disallow: /subscription
+Disallow: /profile
+Disallow: /settings
+Disallow: /tickets
+Disallow: /referral
+Disallow: /wallet
+Disallow: /auth/
+Disallow: /connect
+Disallow: /add
+Disallow: /verify-email
+Disallow: /reset-password
+Disallow: /tg
+Disallow: /login
+
+Sitemap: https://24vpnbro.ru/sitemap.xml

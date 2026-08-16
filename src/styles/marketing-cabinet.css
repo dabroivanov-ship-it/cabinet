@@ -1,0 +1,211 @@
+/* Marketing article/content pages → cabinet look */
+.mh-prose {
+  @apply relative z-10 pb-20 text-dark-200;
+}
+
+.mh-prose > [class~='max-w-4xl'],
+.mh-prose > main[class~='max-w-4xl'],
+.mh-prose main[class~='max-w-4xl'] {
+  @apply mx-auto max-w-3xl px-4 sm:px-6;
+}
+
+.mh-prose > section[class~='text-center'],
+.mh-prose > .hero,
+.mh-prose > .hero--center {
+  @apply mx-auto max-w-4xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pb-14 sm:pt-16;
+}
+
+.mh-prose [class~='container'],
+.mh-prose .container--narrow {
+  @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+}
+
+.mh-prose .hero__grid {
+  @apply mx-auto grid max-w-3xl justify-items-center gap-4 text-center;
+}
+
+.mh-prose .hero__kicker {
+  @apply mb-4 inline-flex items-center gap-2 rounded-full border border-accent-500/25 bg-accent-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-accent-300;
+}
+
+.mh-prose .hero__title,
+.mh-prose h1 {
+  @apply font-display text-3xl font-bold tracking-tight text-dark-50 sm:text-5xl;
+}
+
+.mh-prose .hero__title em,
+.mh-prose h1 span,
+.mh-prose h1 [class~='text-sky-400'] {
+  @apply bg-gradient-to-r from-accent-300 via-accent-500 to-accent-400 bg-clip-text text-transparent;
+}
+
+.mh-prose .hero__lead {
+  @apply mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-dark-300 sm:text-base;
+}
+
+.mh-prose .hero__actions {
+  @apply mt-6 flex flex-wrap items-center justify-center gap-3;
+}
+
+.mh-prose main {
+  @apply mx-auto max-w-3xl space-y-10 px-4 pb-8 sm:px-6;
+  contain: none;
+}
+
+.mh-prose > section[class~='max-w-7xl'],
+.mh-prose > section[class~='max-w-6xl'] {
+  @apply mx-auto max-w-6xl px-4 pb-20 sm:px-6;
+}
+
+.mh-prose [class~='glass-card'],
+.mh-prose [class~='card'] {
+  @apply bento-card h-full p-6 sm:p-7;
+}
+
+.mh-prose [class~='grid'][class~='grid-cols-1'] {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5;
+}
+
+.mh-prose [class~='step'] {
+  @apply bento-card mb-6 p-5 sm:p-6;
+}
+
+.mh-prose a[class~='btn'],
+.mh-prose [class~='btn--ghost'],
+.mh-prose [class~='btn-outline'],
+.mh-prose button[class~='btn']:not([class~='copy-btn']):not([data-copy-btn]) {
+  @apply btn-secondary no-underline;
+}
+
+.mh-prose [class~='btn--primary'],
+.mh-prose [class~='btn-header'],
+.mh-prose [class~='btn-white'] {
+  @apply btn-primary no-underline;
+}
+
+.mh-prose [class~='badge'],
+.mh-prose [class~='badge--good'] {
+  @apply badge-success;
+}
+
+.mh-prose h2 {
+  @apply mb-4 font-display text-xl font-bold text-dark-50 sm:text-2xl;
+}
+
+.mh-prose h3 {
+  @apply mb-3 font-display text-base font-bold text-dark-50 sm:text-lg;
+}
+
+.mh-prose .muted {
+  @apply text-dark-400;
+}
+
+.mh-prose a {
+  @apply text-accent-400 transition-colors hover:text-accent-300;
+}
+
+.mh-prose .copy-btn,
+.mh-prose [data-copy-btn] {
+  @apply btn-secondary absolute right-2 top-2 z-20 inline-flex px-2.5 py-1 text-[11px] sm:px-3 sm:py-1.5 sm:text-[12px];
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.mh-prose .copy-btn.copied,
+.mh-prose [data-copy-btn].copied {
+  @apply border-success-500/40 bg-success-500/15 text-success-400;
+}
+
+.mh-prose .mh-code,
+.mh-prose [class~='relative']:has(> pre) {
+  position: relative;
+  display: block;
+  margin: 0.85rem 0 1.25rem;
+}
+
+.mh-prose .mh-code pre,
+.mh-prose .mh-code .code-block,
+.mh-prose pre.code-block,
+.mh-prose .code-block,
+.mh-prose pre {
+  @apply my-0 overflow-x-auto rounded-xl border border-dark-700/50 bg-dark-900/90 p-4 pr-24 font-mono text-[12px] leading-relaxed text-dark-100 sm:pr-28 sm:text-sm;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+
+.mh-code code {
+  display: block;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.mh-prose img.step-img,
+.mh-prose .step-img,
+.mh-prose img {
+  @apply my-3 h-auto max-w-full rounded-2xl border border-dark-700/50;
+}
+
+.mh-prose figure {
+  @apply my-4;
+}
+
+.mh-prose figcaption {
+  @apply mt-2 text-sm text-dark-400;
+}
+
+.mh-prose ol {
+  @apply list-decimal space-y-3 pl-5 text-dark-300;
+}
+
+.mh-prose ul {
+  @apply list-disc space-y-2 pl-5 text-dark-300;
+}
+
+.mh-prose li {
+  @apply leading-relaxed;
+}
+
+.mh-prose li[class~='list-none'] {
+  @apply list-none pl-0;
+}
+
+.mh-prose p {
+  @apply mb-3 leading-relaxed text-dark-300;
+}
+
+.mh-prose strong,
+.mh-prose b {
+  @apply font-semibold text-dark-100;
+}
+
+.mh-prose [class~='text-white'] {
+  color: rgb(var(--color-dark-50)) !important;
+}
+
+.mh-prose [class~='text-gray-400'],
+.mh-prose [class~='text-gray-500'] {
+  color: rgb(var(--color-dark-400)) !important;
+}
+
+.mh-prose [class~='text-sky-400'],
+.mh-prose [class~='text-rose-400'],
+.mh-prose [class~='text-rose-500'],
+.mh-prose [class~='text-orange-400'],
+.mh-prose [class~='text-orange-500'] {
+  color: rgb(var(--color-accent-400)) !important;
+}
+
+.mh-prose [class~='border-sky-500/50'] {
+  border-color: rgba(var(--color-accent-500), 0.4) !important;
+}
+
+.mh-prose [class~='bg-sky-500/20'],
+.mh-prose [class~='bg-rose-500/20'],
+.mh-prose [class~='bg-orange-500/20'] {
+  background-color: rgba(var(--color-accent-500), 0.15) !important;
+  color: rgb(var(--color-accent-400)) !important;
+}
+

@@ -1,0 +1,73 @@
+{
+  "home": {
+    "title": "VPN BRO — быстрый VPN и готовые роутеры OpenWrt",
+    "description": "VPN BRO: стабильный VPN, готовые роутеры с OpenWrt, инструкции по Forkop, Podkop и Zapret. Подключение за минуты."
+  },
+  "pages": {
+    "routers": {
+      "title": "Купить VPN-роутер — Netis N6, Xiaomi AX3000T, Keenetic | VPN BRO",
+      "description": "Купить готовый VPN-роутер с OpenWrt: Netis N6, Xiaomi AX3000T, Keenetic. Прошит и настроен под VPN BRO, доставка по России.",
+      "file": "routers.html"
+    },
+    "guides": {
+      "title": "Инструкции по VPN и прошивке роутеров OpenWrt | VPN BRO",
+      "description": "Центр инструкций VPN BRO: прошивка OpenWrt, установка Forkop и Podkop, Zapret, настройка VLESS Reality на ТВ и ПК.",
+      "file": "guides.html"
+    },
+    "privacy": {
+      "title": "Политика конфиденциальности — VPN BRO",
+      "description": "Политика конфиденциальности VPN BRO: какие данные обрабатываются и как защищается информация пользователей.",
+      "file": "privacy.html"
+    },
+    "offer": {
+      "title": "Публичная оферта — VPN BRO",
+      "description": "Публичная оферта VPN BRO на услуги VPN и продажу готовых роутеров с предустановленным ПО.",
+      "file": "offer.html"
+    },
+    "openwrt-routers": {
+      "title": "Прошивка роутера на OpenWrt — как выбрать модель | VPN BRO",
+      "description": "Как выбрать роутер под OpenWrt и прошить без риска «кирпича»: требования, модели и пошаговый гайд VPN BRO.",
+      "file": "openwrt-routers.html"
+    },
+    "keenetic": {
+      "title": "Keenetic и HydraRoute Neo — установка и настройка | VPN BRO",
+      "description": "Установка и настройка HydraRoute Neo на Keenetic: VPN на весь дом без клиентских приложений на каждом устройстве.",
+      "file": "keenetic.html"
+    },
+    "netis": {
+      "title": "Прошивка Netis N6 на OpenWrt — инструкция | VPN BRO",
+      "description": "Пошаговая прошивка Netis N6 на OpenWrt: подготовка, установка, восстановление и настройка VPN на роутере.",
+      "file": "netis.html"
+    },
+    "xiaomi-ax3000t-xmir": {
+      "title": "Прошивка Xiaomi AX3000T на OpenWrt — инструкция | VPN BRO",
+      "description": "Прошивка Xiaomi AX3000T на OpenWrt через xmir-patcher: безопасная установка и подготовка к VPN.",
+      "file": "xiaomi-ax3000t-xmir.html"
+    },
+    "podkop": {
+      "title": "Установка Podkop на OpenWrt — точечный VPN | VPN BRO",
+      "description": "Установка Podkop на OpenWrt одной командой: точечная маршрутизация YouTube, Telegram и заблокированных сайтов через VLESS.",
+      "file": "podkop.html"
+    },
+    "forkop": {
+      "title": "Установка Forkop на OpenWrt — Podkop Plus форк | VPN BRO",
+      "description": "Установка Forkop (бывший Podkop Plus) на OpenWrt: подписки, XHTTP, Zapret/ByeDPI и расширенная маршрутизация.",
+      "file": "forkop.html"
+    },
+    "zapret": {
+      "title": "Установка Zapret на OpenWrt — анти-DPI | VPN BRO",
+      "description": "Установка Zapret на OpenWrt: обход DPI, настройка антиблокировок и стабильный доступ к заблокированным ресурсам.",
+      "file": "zapret.html"
+    },
+    "youtube-8k": {
+      "title": "YouTube Unblock + Zapret на OpenWrt | VPN BRO",
+      "description": "YouTube Unblock и Zapret на OpenWrt: разблокировка YouTube, стабильный стриминг и настройка вместе с VPN.",
+      "file": "youtube-8k.html"
+    },
+    "happ-android-tv": {
+      "title": "Настройка Happ на Android TV и Apple TV | VPN BRO",
+      "description": "Настройка Happ на Android TV и Apple TV: подключение VLESS Reality и запуск VPN на телевизоре за несколько минут.",
+      "file": "happ-android-tv.html"
+    }
+  }
+}

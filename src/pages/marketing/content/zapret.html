@@ -1,0 +1,156 @@
+<section class="text-center pt-24 pb-20 px-6">
+    <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
+        Установка <span class="text-sky-400">Zapret</span> на OpenWrt
+    </h1>
+    <p class="text-gray-400 max-w-2xl mx-auto">
+        Анти-DPI утилита: обход DPI без VPN. Разблокировка YouTube (в том числе 4K), Discord голос, RuTracker, Instagram и других. Работает локально на роутере — скорость максимальная.
+    </p>
+</section>
+
+<main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Что такое Zapret</h2>
+        <p class="text-gray-400 mb-6">
+            Zapret — автономная утилита (не VPN!) для модификации пакетов и обхода DPI. Разработана bol-van, пакеты для OpenWrt от remittor. Поддерживает HTTP/HTTPS, QUIC, UDP. Отлично работает в связке с Podkop или самостоятельно.
+        </p>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Требования</h2>
+        <ul class="text-gray-400 space-y-2">
+            <li>OpenWrt 23.05+ (рекомендуем 24.10 или 25.xx)</li>
+            <li>Минимум 10–15 МБ свободного места в /overlay</li>
+            <li>Рабочий интернет и правильное время на роутере</li>
+            <li>Установленный opkg и доступ по SSH</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-8">Установка Zapret</h2>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">1. Установите необходимые пакеты (если нужно)</h3>
+             <p class="text-gray-400 mt-4">Откройте WEB-панель для управления OpenWrt, перейдите на страницу System / Software и нажмите кнопку «Обновить списки...».</p>
+<figure class="mt-4">
+    <img
+        class="step-img cursor-zoom-in"
+        src="/pic/update.png"
+        alt="OpenWrt LuCI: System → Software — кнопка Update lists (обновление списка пакетов opkg)"
+        loading="lazy"
+    />
+    <figcaption class="text-gray-400 text-sm mt-2">
+        LuCI → System → Software: нажмите <strong>Update lists…</strong>, чтобы обновить список пакетов.
+    </figcaption>
+</figure>
+            <p class="text-gray-400 mt-4">Если при этом не возникнет проблем с доступом в интернет, OpenWrt обновит в своей памяти список всех доступных для установки из сети ipk-пакетов (обратите внимание на количество доступных пакетов на скриншоте).</p>
+            <figure class="mt-4">
+                <img
+                    class="step-img cursor-zoom-in"
+                    src="/pic/update2.png"
+                    alt="OpenWrt: обновление списков пакетов — загрузка opkg lists и количество доступных пакетов"
+                    loading="lazy"
+                />
+                <figcaption class="text-gray-400 text-sm mt-2">
+                    Дождитесь завершения обновления (появится список пакетов/обновлений).
+                </figcaption>
+            </figure>
+            <p class="text-gray-400 mt-4">Пролистайте вниз и нажмите  Закрыть</p>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">2. Установка пакета curl</h3>
+            <p class="text-gray-400">Откройте WEB-панель для управления OpenWrt и перейдите на страничку System / Software и в поле "Download and install package" введите строку curl. Затем нажмите кнопку "OK", которая расположена справа, и дождитесь окончания операции установки. Если пакет "curl" уже был установлен ранее, то система вам об этом сообщит.</p>
+           <figure class="mt-4">
+               <img
+                   class="step-img cursor-zoom-in"
+                   src="/pic/curl.png"
+                   alt="OpenWrt LuCI: установка пакета curl через System → Software (Download and install package)"
+                   loading="lazy"
+               />
+               <figcaption class="text-gray-400 text-sm mt-2">
+                   Установка <strong>curl</strong> через LuCI (System → Software → Download and install package).
+               </figcaption>
+           </figure>
+<h3 class="text-xl font-bold mb-4">3. Установка пакета luci-app-ttyd</h3>
+            
+<p class="text-gray-400 mt-4">Откройте WEB-панель для управления OpenWrt и перейдите на страничку System / Software и в поле "Download and install package" введите строку luci-app-ttyd. Затем нажмите кнопку "OK", которая расположена справа, и дождитесь окончания операции установки.</p>
+            <figure class="mt-4">
+                <img
+                    class="step-img cursor-zoom-in"
+                    src="/pic/lucy.png"
+                    alt="OpenWrt LuCI: установка luci-app-ttyd (веб-терминал) через System → Software"
+                    loading="lazy"
+                />
+                <figcaption class="text-gray-400 text-sm mt-2">
+                    Установка <strong>luci-app-ttyd</strong> — после этого появится меню <strong>Services → Terminal</strong>.
+                </figcaption>
+            </figure>
+<p class="text-gray-400 mt-4">После установки этого пакета в секции "Services" должен появиться новый пункт меню "Terminal". Если такой пункт меню не появился, то в меню кликните на "Log Out" и разлогинтесь. Затем залогиньтесь и перейдите на страничку Services / Terminal.</p>
+        </div>
+
+        <div class="step p-8">
+            <h3 class="text-xl font-bold mb-4">4. Установка всех пакетов zapret-openwrt</h3>
+            <p class="text-gray-400">Откройте WEB-панель для управления OpenWrt и перейдите на страничку Services / Terminal. Введите свой логин и пароль. После чего появится строка приветствия с ожидание ввода команд от пользователя.</p>
+            <p class="text-gray-400 mt-4">Для установки zapret (первая версия) введите в окно терминала такую команду:</p>
+            <div class="mh-code">
+                <button type="button" class="copy-btn" data-copy-btn="1" data-copy-text="curl -fsSL https://raw.githubusercontent.com/remittor/zapret-openwrt/zap1/zapret/update-pkg.sh -o /tmp/zap.sh &amp;&amp; sh /tmp/zap.sh -u 1" aria-label="Копировать команду">Копировать</button>
+                <pre><code>curl -fsSL https://raw.githubusercontent.com/remittor/zapret-openwrt/zap1/zapret/update-pkg.sh -o /tmp/zap.sh &amp;&amp; sh /tmp/zap.sh -u 1</code></pre>
+            </div>
+            <p class="text-gray-400 mt-4">Для Zapret v2 (новее, но экспериментальнее):</p>
+            <div class="mh-code">
+                <button type="button" class="copy-btn" data-copy-btn="1" data-copy-text="curl -fsSL https://raw.githubusercontent.com/remittor/zapret-openwrt/zap1/zapret/update-pkg.sh -o /tmp/zap.sh &amp;&amp; sh /tmp/zap.sh -u 2" aria-label="Копировать команду">Копировать</button>
+                <pre><code>curl -fsSL https://raw.githubusercontent.com/remittor/zapret-openwrt/zap1/zapret/update-pkg.sh -o /tmp/zap.sh &amp;&amp; sh /tmp/zap.sh -u 2</code></pre>
+            </div>
+<p class="text-gray-400 mt-4"><strong>Не прерывайте процесс!</strong> Дождитесь окончания.</p>
+            <p class="text-gray-400 mt-4">После окончания установки нажмите в основном меню OpenWrt раздел "Log Out" и заново залогиньтесь. После этого в меню Services появится раздел Zapret (либо Zapret2).</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Базовая настройка (пример для YouTube)</h2>
+        <ol class="text-gray-400 space-y-6 list-decimal pl-6">
+            <li>Services → Zapret</li>
+            <li>Включите сервис (Enabled)</li>
+            <li>Выберите режим (часто MODE_FILTER=hostlist)</li>
+            <li>Добавьте списки: zapret-hosts-google.txt, zapret-hosts-youtube.txt (или свои)</li>
+            <li>Стратегии: fake,split2 + fooling=md5sig для TCP 443</li>
+            <li>Сохраните и нажмите Restart</li>
+        </ol>
+        <p class="text-gray-400 mt-6">Для тонкой настройки смотрите wiki remittor или форумы 4PDA/Geek-Speak.</p>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Важные предупреждения</h2>
+        <ul class="text-gray-400 space-y-3">
+            <li>Zapret конфликтует с некоторыми VPN — отключайте их или используйте Podkop для точечного туннелирования.</li>
+            <li>После смены настроек всегда жмите Restart — иначе изменения не применятся.</li>
+            <li>Рекомендуем DoH (https-dns-proxy) для стабильности — установите через opkg.</li>
+            <li>Обновляйте той же командой скрипта — она безопасно обновит пакеты.</li>
+            <li>Если что-то сломалось — смотрите логи в Diagnostics или /var/log/zapret.log</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">FAQ по Zapret</h2>
+        <div class="space-y-6">
+            <div>
+                <h3 class="font-bold mb-2">Zapret v1 или v2?</h3>
+                <p class="text-gray-400">v1 стабильнее и имеет больше готовых стратегий (рекомендуем для начала).</p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Работает ли с Podkop?</h3>
+                <p class="text-gray-400">Да, многие комбинируют: Zapret для DPI-обхода, Podkop для туннелирования конкретных доменов.</p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Где брать стратегии?</h3>
+                <p class="text-gray-400">В репозитории bol-van, remittor или на 4PDA/Geek-Speak. Готовые для YT/Discord есть в релизах.</p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Сколько места занимает?</h3>
+                <p class="text-gray-400">~10–20 МБ + списки хостов.</p>
+            </div>
+        </div>
+    </section>
+
+</main>

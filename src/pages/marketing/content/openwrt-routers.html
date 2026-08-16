@@ -1,0 +1,207 @@
+<section class="text-center pt-24 pb-16 px-6">
+    <nav class="max-w-2xl mx-auto mb-6 text-[11px] text-gray-500" aria-label="Хлебные крошки">
+      <ol class="flex flex-wrap justify-center gap-1">
+        <li><a href="/" class="hover:text-sky-400 transition-colors">Главная</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/guides" class="hover:text-sky-400 transition-colors">Инструкции</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-gray-400">Прошивка на OpenWrt</span></li>
+      </ol>
+    </nav>
+    <p class="text-sky-400 text-[10px] font-black uppercase tracking-widest mb-4">Прошивка роутеров · 2026</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+      Как прошить роутер на <span class="text-sky-400">OpenWrt</span>
+    </h1>
+    <p class="text-gray-400 max-w-2xl mx-auto text-sm leading-relaxed">
+      OpenWrt превращает обычный Wi‑Fi роутер в гибкую Linux-платформу: VPN, маршрутизация по доменам, обход DPI и полный контроль над сетью. Разбираем, какую модель выбрать, как не ошибиться с файлом прошивки и когда проще купить устройство уже готовым.
+    </p>
+  </section>
+
+  <main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+
+    <div class="glass-card rounded-[1.25rem] p-6 border border-sky-500/25 -mt-4">
+      <p class="text-gray-300 text-sm leading-relaxed m-0">
+        Не хотите рисковать самостоятельной прошивкой? <a class="text-sky-400 font-bold hover:underline" href="/routers">Закажите VPN-роутер с OpenWrt и VLESS из коробки</a> — Netis N6, Xiaomi AX3000T или Keenetic Hopper уже настроены и готовы к подключению.
+      </p>
+    </div>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6">Что такое OpenWrt и зачем менять заводскую прошивку</h2>
+      <p class="text-gray-400 mb-4 leading-relaxed">
+        <strong class="text-white">OpenWrt</strong> — открытая операционная система на базе Linux для домашних и офисных роутеров. Она полностью заменяет штатное ПО производителя и даёт доступ к функциям, которых нет в заводской прошивке: WireGuard и VLESS, раздельная маршрутизация, AdGuard, SQM (QoS), VLAN, кастомный файрвол и установка пакетов через менеджер <code class="text-sky-300">apk</code>.
+      </p>
+      <p class="text-gray-400 mb-4 leading-relaxed">
+        В 2026 году актуальна стабильная ветка <strong class="text-white">OpenWrt 25.12</strong> с ядром Linux 6.12 и новым пакетным менеджером APK вместо устаревшего opkg. Поддерживается более 2200 моделей — полный список на <a class="text-sky-400 font-bold hover:underline" href="https://openwrt.org/toh/start" rel="noopener noreferrer" target="_blank">openwrt.org</a>.
+      </p>
+      <p class="text-gray-400 leading-relaxed">
+        Главное ограничение: OpenWrt работает <em>не на всех</em> роутерах. Нужна точная модель и аппаратная ревизия (Ver 1.0, v2.1 и т.д. — обычно на наклейке снизу). Неправильный образ прошивки может вывести устройство из строя.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6">На что смотреть при выборе роутера</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <div class="glass-card p-6 rounded-2xl">
+          <h3 class="font-bold text-white mb-2">Совместимость</h3>
+          <p class="text-gray-400 text-xs leading-relaxed">Проверьте модель в <a class="text-sky-400 hover:underline" href="https://openwrt.org/toh/start" target="_blank" rel="noopener">Table of Hardware</a>. Статус «Supported» означает стабильные сборки. Кастомные прошивки от энтузиастов — на свой риск.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl">
+          <h3 class="font-bold text-white mb-2">Память</h3>
+          <p class="text-gray-400 text-xs leading-relaxed">Минимум <strong class="text-white">128 МБ RAM</strong> и <strong class="text-white">16 МБ flash</strong> для базовых задач. Для VPN и дополнительных пакетов комфортнее 256 МБ RAM и 32+ МБ flash.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl">
+          <h3 class="font-bold text-white mb-2">Чипсет</h3>
+          <p class="text-gray-400 text-xs leading-relaxed">Для OpenWrt предпочтительны <strong class="text-white">MediaTek</strong> (MT7621, MT7981, MT7986): открытая документация и активная поддержка в сообществе. Qualcomm встречается реже, Broadcom часто проблемен с Wi‑Fi-драйверами.</p>
+        </div>
+        <div class="glass-card p-6 rounded-2xl">
+          <h3 class="font-bold text-white mb-2">Порты и Wi‑Fi</h3>
+          <p class="text-gray-400 text-xs leading-relaxed">Гигабитные LAN/WAN — обязательный минимум в 2026 году. Wi‑Fi 6 (802.11ax) даёт запас на несколько лет. USB полезен для Entware, 4G-модема или extroot.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6">Сравнение моделей, с которыми мы работаем</h2>
+      <div class="glass-card rounded-[1.25rem] overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse min-w-[600px]">
+          <thead>
+            <tr class="border-b border-white/10">
+              <th class="p-4 text-[9px] font-black uppercase tracking-widest text-gray-500">Модель</th>
+              <th class="p-4 text-[9px] font-black uppercase tracking-widest text-gray-500">Платформа</th>
+              <th class="p-4 text-[9px] font-black uppercase tracking-widest text-gray-500">Wi‑Fi</th>
+              <th class="p-4 text-[9px] font-black uppercase tracking-widest text-gray-500">Прошивка</th>
+              <th class="p-4 text-[9px] font-black uppercase tracking-widest text-gray-500">Сложность</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-400">
+            <tr class="border-t border-white/10">
+              <td class="p-4 font-bold text-white">Netis N6</td>
+              <td class="p-4">MediaTek MT7621</td>
+              <td class="p-4">Wi‑Fi 6 AX1800</td>
+              <td class="p-4 text-sky-400">OpenWrt (официально)</td>
+              <td class="p-4"><span class="badge badge--good text-[10px]">Простая</span></td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="p-4 font-bold text-white">Xiaomi AX3000T</td>
+              <td class="p-4">MediaTek MT7981</td>
+              <td class="p-4">Wi‑Fi 6 AX3000</td>
+              <td class="p-4 text-sky-400">OpenWrt через xmir-patcher</td>
+              <td class="p-4"><span class="badge text-[10px]">Средняя</span></td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="p-4 font-bold text-white">Keenetic Hopper</td>
+              <td class="p-4">Keenetic SoC</td>
+              <td class="p-4">Wi‑Fi 6</td>
+              <td class="p-4 text-amber-400">KeeneticOS + Entware</td>
+              <td class="p-4"><span class="badge text-[10px]">Без OpenWrt</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-gray-500 text-xs mt-4 leading-relaxed">
+        <strong class="text-gray-400">Netis N6</strong> — самый прямой путь: официальный образ factory.bin, прошивка через веб-интерфейс. <strong class="text-gray-400">Xiaomi AX3000T</strong> — мощнее, но нужен xmir-patcher и внимание к ревизии платы. <strong class="text-gray-400">Keenetic</strong> OpenWrt не ставят: используется родная KeeneticOS с пакетами Entware (HydraRoute Neo).
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-8">Как прошить роутер: общий алгоритм</h2>
+
+      <div class="step p-8 mb-6">
+        <h3 class="text-xl font-bold mb-4">1. Подготовка</h3>
+        <ul class="text-gray-400 space-y-2 text-sm list-disc pl-5">
+          <li>Подключите ПК к роутеру по <strong class="text-white">LAN-кабелю</strong>, не по Wi‑Fi.</li>
+          <li>Узнайте точную модель и ревизию железа (наклейка на корпусе).</li>
+          <li>Скачайте прошивку с <a class="text-sky-400 hover:underline" href="https://firmware-selector.openwrt.org/" target="_blank" rel="noopener">Firmware Selector</a> или со страницы устройства на wiki OpenWrt.</li>
+          <li>Сделайте резервную копию настроек в штатной прошивке, если есть такая опция.</li>
+        </ul>
+      </div>
+
+      <div class="step p-8 mb-6">
+        <h3 class="text-xl font-bold mb-4">2. Factory или sysupgrade?</h3>
+        <p class="text-gray-400 text-sm mb-4">Два типа образов — путать их нельзя:</p>
+        <ul class="text-gray-400 space-y-2 text-sm list-disc pl-5">
+          <li><code class="text-sky-300">…-factory.bin</code> / <code class="text-sky-300">…-factory.img</code> — <strong class="text-white">первая установка</strong> поверх заводской прошивки.</li>
+          <li><code class="text-sky-300">…-sysupgrade.bin</code> — <strong class="text-white">обновление</strong> уже установленного OpenWrt (через LuCI или CLI).</li>
+        </ul>
+      </div>
+
+      <div class="step p-8 mb-6">
+        <h3 class="text-xl font-bold mb-4">3. Прошивка через веб-интерфейс</h3>
+        <p class="text-gray-400 text-sm mb-2">В большинстве случаев достаточно:</p>
+        <ol class="text-gray-400 space-y-2 text-sm list-decimal pl-5">
+          <li>Открыть админку роутера (часто <code class="text-sky-300">192.168.1.1</code> или <code class="text-sky-300">192.168.31.1</code>).</li>
+          <li>Перейти в раздел обновления ПО (<code>System → Firmware Upgrade</code> или аналог).</li>
+          <li>Выбрать файл <strong class="text-white">factory</strong> и запустить обновление.</li>
+          <li>Дождаться перезагрузки 3–5 минут. <strong class="text-white">Не отключать питание.</strong></li>
+        </ol>
+      </div>
+
+      <div class="step p-8">
+        <h3 class="text-xl font-bold mb-4">4. Первый вход в OpenWrt</h3>
+        <p class="text-gray-400 text-sm">
+          После установки откройте <code class="text-sky-300">http://192.168.1.1</code>, задайте пароль <code class="text-sky-300">root</code>, настройте Wi‑Fi в LuCI и установите нужные пакеты (VPN-клиент, Zapret, Podkop и др.). Дальнейшие шаги зависят от модели — см. инструкции ниже.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6">Риски и как их избежать</h2>
+      <ul class="text-gray-400 space-y-3 text-sm">
+        <li class="flex gap-3"><span class="text-rose-400 shrink-0">✕</span><span><strong class="text-white">«Кирпич»</strong> — роутер не загружается после неудачной прошивки. Причины: неверный файл, обрыв питания, несовместимая ревизия. Восстановление — через TFTP, UART или recovery-режим (зависит от модели).</span></li>
+        <li class="flex gap-3"><span class="text-amber-400 shrink-0">!</span><span><strong class="text-white">Потеря гарантии</strong> — производитель не обслуживает устройство с нештатной прошивкой.</span></li>
+        <li class="flex gap-3"><span class="text-sky-400 shrink-0">✓</span><span><strong class="text-white">Как снизить риск:</strong> только LAN-кабель, ИБП или стабильное питание, проверка контрольной суммы SHA256, чтение wiki именно для вашей модели, бэкап перед обновлением.</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6">Пошаговые инструкции по моделям</h2>
+      <div class="space-y-3">
+        <a class="glass-card block p-6 rounded-2xl hover:border-sky-500/40 border border-transparent transition-colors" href="/netis">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-white mb-1">Netis N6 → OpenWrt</h3>
+              <p class="text-gray-500 text-xs">Прошивка factory.bin через веб-интерфейс, настройка Wi‑Fi и VPN</p>
+            </div>
+            <i class="fas fa-arrow-right text-sky-400" aria-hidden="true"></i>
+          </div>
+        </a>
+        <a class="glass-card block p-6 rounded-2xl hover:border-sky-500/40 border border-transparent transition-colors" href="/xiaomi-ax3000t-xmir">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-white mb-1">Xiaomi AX3000T → OpenWrt</h3>
+              <p class="text-gray-500 text-xs">Установка через xmir-patcher, initramfs и переход на постоянную прошивку</p>
+            </div>
+            <i class="fas fa-arrow-right text-sky-400" aria-hidden="true"></i>
+          </div>
+        </a>
+        <a class="glass-card block p-6 rounded-2xl hover:border-sky-500/40 border border-transparent transition-colors" href="/keenetic">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-white mb-1">Keenetic + HydraRoute Neo</h3>
+              <p class="text-gray-500 text-xs">Обновление KeeneticOS, Entware и маршрутизация по доменам без OpenWrt</p>
+            </div>
+            <i class="fas fa-arrow-right text-sky-400" aria-hidden="true"></i>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-3xl font-black mb-6" id="faq">FAQ</h2>
+      <div class="space-y-6">
+        <div>
+          <h3 class="font-bold mb-2 text-white">Можно ли вернуть заводскую прошивку?</h3>
+          <p class="text-gray-400 text-sm">На многих моделях — да, через recovery или загрузку stock-образа. На Xiaomi и части устройств откат сложнее; перед прошивкой изучите раздел «debrick» на wiki OpenWrt для вашей модели.</p>
+        </div>
+        <div>
+          <h3 class="font-bold mb-2 text-white">Сколько времени занимает прошивка?</h3>
+          <p class="text-gray-400 text-sm">Первая установка OpenWrt — обычно 5–15 минут. Xiaomi AX3000T через xmir-patcher может занять 20–40 минут с подготовкой.</p>
+        </div>
+        <div>
+          <h3 class="font-bold mb-2 text-white">Нужен ли VPN после прошивки?</h3>
+          <p class="text-gray-400 text-sm">OpenWrt даёт возможность, но не настраивает VPN сам. После прошивки установите клиент (sing-box, Xray, WireGuard) или закажите <a class="text-sky-400 hover:underline" href="/routers">готовый роутер с VLESS</a> у VPN BRO.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>

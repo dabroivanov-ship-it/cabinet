@@ -1,0 +1,96 @@
+<section class="text-center pt-24 pb-20 px-6">
+<h1 class="text-5xl md:text-7xl font-extrabold mb-6">
+        Прошивка Netis N6 на <span class="text-sky-400">OpenWrt</span>
+</h1>
+<p class="text-gray-400 max-w-2xl mx-auto">
+        Пошаговая инструкция установки OpenWrt на роутер Netis N6. Настройка Wi-Fi, VPN и обновление системы.
+    </p>
+</section>
+<main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+<div class="glass-card rounded-[1.25rem] p-6 border border-sky-500/25 -mt-4 mb-2">
+<p class="text-gray-300 text-sm leading-relaxed m-0">
+Если не хотите рисковать самостоятельной прошивкой, можете <a class="text-sky-400 font-bold hover:underline" href="/routers">купить роутер уже прошитый под OpenWrt и с настроенным VPN</a> — устройство приходит готовым к подключению.
+</p>
+</div>
+<section>
+<h2 class="text-3xl font-black mb-6">Что такое OpenWrt</h2>
+<p class="text-gray-400 mb-6">
+            OpenWrt — это альтернативная Linux-прошивка для роутеров. Она позволяет расширить функциональность устройства, установить VPN, VLAN, firewall и дополнительные пакеты.
+        </p>
+<p class="text-gray-400">
+            Официальный сайт проекта: <a class="text-sky-400 font-bold" href="https://openwrt.org" target="_blank">https://openwrt.org</a>
+</p>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-6">Роутер Netis N6</h2>
+<img alt="Netis N6 WiFi 6 router" class="rounded-xl mb-6" src="https://www.netis-systems.com/uploads/image/20240518/3843e1823b2b9f13e9ca72cc99728e43.jpg"/>
+<ul class="text-gray-400 space-y-2">
+<li>Wi-Fi 6 (802.11ax)</li>
+<li>AX1800 скорость</li>
+<li>4 антенны 5 dBi</li>
+<li>1 WAN + 4 LAN Gigabit</li>
+</ul>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-6">Подготовка роутера перед прошивкой</h2>
+<ul class="text-gray-400 space-y-4">
+<li>Подключите компьютер к роутеру через LAN кабель.</li>
+<li>Откройте веб-интерфейс: <code>http://192.168.1.1</code></li>
+<li>Выполните базовую настройку: установите пароль администратора, настройте Wi-Fi сеть, сохраните настройки</li>
+<li>Сделайте резервную копию конфигурации (Backup).</li>
+</ul>
+<p class="text-gray-400 mt-6">После этого можно приступать к установке OpenWrt.</p>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-8">Установка OpenWrt</h2>
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">1. Скачайте прошивку</h3>
+<p class="text-gray-400">Скачайте прошивку с официального сайта:</p>
+<a class="text-sky-400 font-bold" href="https://downloads.openwrt.org" target="_blank">https://downloads.openwrt.org</a>
+<code>openwrt-ramips-mt7621-netis_n6-squashfs-factory.bin</code>
+</div>
+<div class="step p-8 mb-8">
+<h3 class="text-xl font-bold mb-4">2. Загрузите прошивку</h3>
+<p class="text-gray-400">В админ панели роутера перейдите: <code>System → Firmware Upgrade</code></p>
+<p class="text-gray-400 mt-4">Выберите файл factory.bin и нажмите Upgrade.</p>
+</div>
+<div class="step p-8">
+<h3 class="text-xl font-bold mb-4">3. Первый запуск OpenWrt</h3>
+<p class="text-gray-400">После перезагрузки откройте: <code>http://192.168.1.1</code></p>
+<p class="text-gray-400 mt-4">Задайте пароль администратора root.</p>
+</div>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-6">Обновление OpenWrt через LuCI</h2>
+<p class="text-gray-400 mb-4">Откройте интерфейс роутера: <code>http://192.168.1.1</code></p>
+<p class="text-gray-400 mt-6">Перейдите в раздел: <code>System → Backup / Flash Firmware</code></p>
+<p class="text-gray-400 mt-6">Загрузите файл обновления: <code>openwrt-ramips-mt7621-netis_n6-squashfs-sysupgrade.bin</code></p>
+<p class="text-gray-400 mt-6">Нажмите кнопку Flash image и дождитесь завершения обновления.</p>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-6">Важные рекомендации</h2>
+<ul class="text-gray-400 space-y-3">
+<li>Не отключайте питание во время прошивки.</li>
+<li>Используйте только прошивки для Netis N6.</li>
+<li>Прошивку выполняйте через LAN кабель.</li>
+<li>Перед обновлением делайте Backup системы.</li>
+</ul>
+</section>
+<section>
+<h2 class="text-3xl font-black mb-6">FAQ</h2>
+<div class="space-y-6">
+<div>
+<h3 class="font-bold mb-2">Можно ли вернуть заводскую прошивку?</h3>
+<p class="text-gray-400">Да, через recovery режим или sysupgrade.</p>
+</div>
+<div>
+<h3 class="font-bold mb-2">Поддерживает ли Netis N6 VPN?</h3>
+<p class="text-gray-400">Да, OpenWrt поддерживает WireGuard, OpenVPN и VLESS.</p>
+</div>
+<div>
+<h3 class="font-bold mb-2">Сколько длится прошивка?</h3>
+<p class="text-gray-400">Обычно 2–3 минуты.</p>
+</div>
+</div>
+</section>
+</main>

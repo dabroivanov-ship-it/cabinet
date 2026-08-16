@@ -1,0 +1,123 @@
+<section class="text-center pt-24 pb-20 px-6">
+    <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
+        Установка <span class="text-sky-400">Forkop</span> на OpenWrt
+    </h1>
+    <p class="text-gray-400 max-w-2xl mx-auto">
+        Forkop (бывший Podkop Plus) — независимый форк Podkop с подписками, XHTTP, Zapret/ByeDPI и расширенной маршрутизацией.
+    </p>
+</section>
+
+<main class="max-w-4xl mx-auto px-6 pb-32 space-y-16">
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Что такое Forkop</h2>
+        <p class="text-gray-400 mb-6">
+            <strong>Forkop</strong> — это бывший Podkop Plus. Проект переименован и развивается как независимый форк
+            <a href="https://github.com/itdoginfo/podkop" class="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer">Podkop</a>.
+            На базе sing-box для OpenWrt: точечный VPN, подписки, расширенные секции и интеграция обхода DPI.
+        </p>
+        <p class="text-gray-400">
+            Репозиторий:
+            <a href="https://github.com/ushan0v/forkop" class="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer">github.com/ushan0v/forkop</a>
+        </p>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Что нового по сравнению с Podkop</h2>
+        <ul class="text-gray-400 space-y-2 list-disc pl-6">
+            <li>Поддержка подписок</li>
+            <li>sing-box extended и транспорт XHTTP</li>
+            <li>Обновлённый LuCI-интерфейс и расширенное управление секциями</li>
+            <li>Новые условия маршрутизации и каскадные подключения</li>
+            <li>Менеджер обновлений, мониторинг соединений, URLTest с приоритетами</li>
+            <li>Маршрутизация DNS через прокси, резервные и доменные DNS, IPv6</li>
+            <li>Действие Bypass с полным обходом sing-box</li>
+            <li>Интеграция Zapret, Zapret2 и ByeDPI как действий секции</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Требования</h2>
+        <ul class="text-gray-400 space-y-2">
+            <li>Базовые навыки работы с SSH/терминалом</li>
+            <li>Роутер с памятью flash от 128 MB</li>
+            <li>OpenWrt 24.10 или новее</li>
+            <li>Свободное место на NAND (sing-box устанавливается как зависимость)</li>
+            <li>Рабочий интернет и правильное время на роутере</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-8">Установка Forkop (автоматический способ)</h2>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">1. Подключитесь по SSH</h3>
+            <p class="text-gray-400">Откройте терминал и выполните:</p>
+            <div class="mh-code"><pre><code>ssh root@192.168.1.1</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">Введите пароль root.</p>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">2. Установите одной командой</h3>
+            <p class="text-gray-400">Вставьте и выполните:</p>
+            <div class="mh-code"><pre><code>sh &lt;(wget -O - https://raw.githubusercontent.com/ushan0v/forkop/main/install.sh)</code></pre><button type="button" class="copy-btn" data-copy-btn="1" data-copy-text="sh &lt;(wget -O - https://raw.githubusercontent.com/ushan0v/forkop/main/install.sh)" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">Дождитесь окончания установки. <strong>Не прерывайте процесс!</strong></p>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">Альтернативный способ установки</h3>
+            <p class="text-gray-400">Если GitHub недоступен, используйте зеркало:</p>
+            <div class="mh-code"><pre><code>sh &lt;(wget -O - https://forkop.sourceforge.io/install.sh)</code></pre><button type="button" class="copy-btn" data-copy-btn="1" data-copy-text="sh &lt;(wget -O - https://forkop.sourceforge.io/install.sh)" aria-label="Копировать">Копировать</button></div>
+        </div>
+
+        <div class="step p-8 mb-8">
+            <h3 class="text-xl font-bold mb-4">3. Перезагрузите роутер (рекомендуется)</h3>
+            <div class="mh-code"><pre><code>reboot</code></pre><button type="button" class="copy-btn" data-copy-btn="1" aria-label="Копировать">Копировать</button></div>
+            <p class="text-gray-400 mt-4">После перезагрузки зайдите в LuCI → Services → Forkop</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Базовая настройка</h2>
+        <ol class="text-gray-400 space-y-4 list-decimal pl-6">
+            <li>Откройте LuCI → Services → Forkop</li>
+            <li>Добавьте подключение или подписку (VLESS Reality / другие протоколы)</li>
+            <li>Создайте секцию маршрутизации (например, для заблокированных доменов)</li>
+            <li>При необходимости добавьте действие Zapret / ByeDPI в секции</li>
+            <li>Включите службу и нажмите Save &amp; Apply</li>
+        </ol>
+        <p class="text-gray-400 mt-6">
+            Ссылку на подписку или VLESS можно взять в кабинете:
+            <a href="/login" class="text-sky-400 hover:underline">vpnbro.pro</a>
+        </p>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Документация и помощь</h2>
+        <ul class="text-gray-400 space-y-3">
+            <li>
+                GitHub:
+                <a href="https://github.com/ushan0v/forkop" class="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer">ushan0v/forkop</a>
+            </li>
+            <li>
+                Telegram-чат:
+                <a href="https://t.me/forkop_chat" class="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer">@forkop_chat</a>
+            </li>
+            <li>
+                AI-ассистент:
+                <a href="https://t.me/forkop_aibot" class="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer">@forkop_aibot</a>
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="text-3xl font-black mb-6">Важные замечания</h2>
+        <ul class="text-gray-400 space-y-3">
+            <li>Forkop и классический Podkop — разные проекты; не ставьте оба одновременно без необходимости.</li>
+            <li>Перед обновлением OpenWrt сделайте бэкап настроек.</li>
+            <li>Отключите конфликтующие DNS-прокси (например, https-dns-proxy), если они мешают работе.</li>
+            <li>Обновление выполняется той же командой установки.</li>
+        </ul>
+    </section>
+
+</main>
