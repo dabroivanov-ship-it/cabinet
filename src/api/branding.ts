@@ -66,8 +66,22 @@ export interface AnalyticsCounters {
   offline_conv_enabled?: boolean;
   offline_conv_counter_id?: string;
   offline_conv_measurement_secret_masked?: string;
+  offline_conv_has_secret?: boolean;
+  offline_conv_dl?: string;
+  offline_conv_dt?: string;
+  offline_conv_currency?: string;
+  offline_conv_start_prefix?: string;
   offline_conv_goals?: OfflineConvGoal[];
 }
+
+export type AnalyticsCountersUpdate = Partial<
+  Omit<
+    AnalyticsCounters,
+    'offline_conv_measurement_secret_masked' | 'offline_conv_has_secret' | 'offline_conv_goals'
+  >
+> & {
+  offline_conv_measurement_secret?: string;
+};
 
 const BRANDING_CACHE_KEY = 'cabinet_branding';
 const LOGO_PRELOADED_KEY = 'cabinet_logo_preloaded';
@@ -486,6 +500,8 @@ export const brandingApi = {
         google_ads_label: '',
         offline_conv_enabled: false,
         offline_conv_counter_id: '',
+        offline_conv_measurement_secret_masked: '',
+        offline_conv_has_secret: false,
         offline_conv_goals: [],
       };
     }
@@ -512,7 +528,7 @@ export const brandingApi = {
   },
 
   // Update analytics counters (admin only)
-  updateAnalyticsCounters: async (data: Partial<AnalyticsCounters>): Promise<AnalyticsCounters> => {
+  updateAnalyticsCounters: async (data: AnalyticsCountersUpdate): Promise<AnalyticsCounters> => {
     const response = await apiClient.patch<AnalyticsCounters>('/cabinet/branding/analytics', data);
     return response.data;
   },
