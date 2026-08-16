@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { landingApi, type BasePricingPeriod } from '../api/landings';
 import MarketingLayout, { openCabinetAuth } from './marketing/MarketingLayout';
 import { buildHomeJsonLd, DEFAULT_HOME_FAQ } from './marketing/homeFaq';
+import { DEFAULT_HOME_WHY } from './marketing/homeWhy';
 import {
   DEFAULT_HOME_RECOMMENDED_APPS,
   resolveHomeRecommendedProviders,
@@ -79,6 +80,18 @@ export default function MarketingHome() {
     staleTime: 60_000,
   });
 
+  const { data: homeHero } = useQuery({
+    queryKey: ['home-hero'],
+    queryFn: brandingApi.getHomeHero,
+    staleTime: 60_000,
+  });
+
+  const { data: homeWhy } = useQuery({
+    queryKey: ['home-why'],
+    queryFn: brandingApi.getHomeWhy,
+    staleTime: 60_000,
+  });
+
   const { data: recommendedAppsConfig } = useQuery({
     queryKey: ['home-recommended-apps'],
     queryFn: brandingApi.getHomeRecommendedApps,
@@ -86,6 +99,8 @@ export default function MarketingHome() {
   });
 
   const faqContent = homeFaq ?? DEFAULT_HOME_FAQ;
+  const heroBadge = homeHero?.badge?.trim() || '24VPNBRO.RU · Конфиденциальность';
+  const whyContent = homeWhy ?? DEFAULT_HOME_WHY;
   const appsEnabled =
     recommendedAppsConfig?.enabled ?? DEFAULT_HOME_RECOMMENDED_APPS.enabled;
   const recommendedProviders = useMemo(
@@ -161,7 +176,7 @@ export default function MarketingHome() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent-500/25 bg-accent-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-accent-300">
-              24VPNBRO.RU · Конфиденциальность
+              {heroBadge}
             </div>
             <h1 className="font-display text-4xl font-bold tracking-tight text-dark-50 sm:text-5xl lg:text-6xl">
               Интернет{' '}
@@ -295,12 +310,12 @@ export default function MarketingHome() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="mb-10 text-center font-display text-2xl font-bold text-dark-50 sm:text-3xl">Почему VPN BRO?</h2>
+          <h2 className="mb-10 text-center font-display text-2xl font-bold text-dark-50 sm:text-3xl">
+            {whyContent.title}
+          </h2>
           <div className="mb-4 grid gap-4 md:grid-cols-3">
             {[
               {
-                title: 'Smart Tunneling',
-                text: 'Автоматический обход DPI и фильтров провайдера.',
                 tone: 'text-accent-400 bg-accent-500/15',
                 icon: (
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -310,8 +325,6 @@ export default function MarketingHome() {
                 ),
               },
               {
-                title: 'Глобальная сеть',
-                text: 'Переключайтесь между локациями мгновенно.',
                 tone: 'text-accent-300 bg-accent-500/10',
                 icon: (
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -323,8 +336,6 @@ export default function MarketingHome() {
                 ),
               },
               {
-                title: 'Максимальная скорость',
-                text: '10-гигабитные порты на всех основных узлах.',
                 tone: 'text-accent-500 bg-accent-500/15',
                 icon: (
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -334,25 +345,24 @@ export default function MarketingHome() {
                   </svg>
                 ),
               },
-            ].map((item) => (
-              <div key={item.title} className="bento-card p-6">
-                <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${item.tone}`}>
-                  {item.icon}
+            ].map((meta, index) => {
+              const item = whyContent.cards[index];
+              if (!item) return null;
+              return (
+              <div key={`${item.title}-${index}`} className="bento-card p-6">
+                <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${meta.tone}`}>
+                  {meta.icon}
                 </div>
                 <h3 className="mb-2 font-display text-lg font-bold text-dark-50">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-dark-400">{item.text}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              { value: '< 10 мс', label: 'Пинг до серверов', accent: true },
-              { value: '10 Гбит/с', label: 'Скорость портов', accent: false },
-              { value: '24/7', label: 'Техподдержка', accent: true },
-              { value: '90 дней', label: 'Гарантия возврата', accent: false },
-            ].map((stat) => (
-              <div key={stat.label} className="bento-card p-5 text-center">
-                <div className={`font-display text-xl font-bold ${stat.accent ? 'text-accent-400' : 'text-dark-50'}`}>
+            {whyContent.stats.map((stat, index) => (
+              <div key={`${stat.label}-${index}`} className="bento-card p-5 text-center">
+                <div className={`font-display text-xl font-bold ${index % 2 === 0 ? 'text-accent-400' : 'text-dark-50'}`}>
                   {stat.value}
                 </div>
                 <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-dark-500">{stat.label}</div>

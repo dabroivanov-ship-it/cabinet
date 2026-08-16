@@ -28,6 +28,17 @@ export interface GiftEnabled {
   enabled: boolean;
 }
 
+export interface LegalPageContent {
+  kicker: string;
+  title: string;
+  title_highlight: string;
+  lead: string;
+  updated: string;
+  html: string;
+  meta_title: string;
+  meta_description: string;
+}
+
 export interface RoutersEnabled {
   enabled: boolean;
 }
@@ -415,6 +426,51 @@ export const brandingApi = {
     items: Array<{ question: string; answer: string }>;
   }> => {
     const response = await apiClient.put('/cabinet/branding/home-faq', data);
+    return response.data;
+  },
+
+  getHomeHero: async (): Promise<{ badge: string }> => {
+    const response = await apiClient.get<{ badge: string }>('/cabinet/branding/home-hero');
+    return response.data;
+  },
+
+  updateHomeHero: async (data: { badge: string }): Promise<{ badge: string }> => {
+    const response = await apiClient.put('/cabinet/branding/home-hero', data);
+    return response.data;
+  },
+
+  getHomeWhy: async (): Promise<{
+    title: string;
+    cards: Array<{ title: string; text: string }>;
+    stats: Array<{ value: string; label: string }>;
+  }> => {
+    const response = await apiClient.get('/cabinet/branding/home-why');
+    return response.data;
+  },
+
+  updateHomeWhy: async (data: {
+    title: string;
+    cards: Array<{ title: string; text: string }>;
+    stats: Array<{ value: string; label: string }>;
+  }): Promise<{
+    title: string;
+    cards: Array<{ title: string; text: string }>;
+    stats: Array<{ value: string; label: string }>;
+  }> => {
+    const response = await apiClient.put('/cabinet/branding/home-why', data);
+    return response.data;
+  },
+
+  getLegalPage: async (slug: 'privacy' | 'offer'): Promise<LegalPageContent> => {
+    const response = await apiClient.get<LegalPageContent>(`/cabinet/branding/legal/${slug}`);
+    return response.data;
+  },
+
+  updateLegalPage: async (
+    slug: 'privacy' | 'offer',
+    data: LegalPageContent,
+  ): Promise<LegalPageContent> => {
+    const response = await apiClient.put<LegalPageContent>(`/cabinet/branding/legal/${slug}`, data);
     return response.data;
   },
 

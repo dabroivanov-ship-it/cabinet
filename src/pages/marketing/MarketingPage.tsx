@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { guidesApi } from '../../api/guides';
 import MarketingLayout from './MarketingLayout';
+import MarketingLegalPage from './MarketingLegalPage';
 import { MARKETING_CONTENT, MARKETING_DESCRIPTIONS, MARKETING_TITLES } from './contentMap';
 import type { MarketingPageId } from './pages';
 
@@ -98,6 +99,7 @@ function flashButton(btn: HTMLElement, label: string, className?: string) {
 export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) {
   const params = useParams<{ pageId?: string }>();
   const id = pageId ?? params.pageId;
+  const isLegalPage = id === 'privacy' || id === 'offer';
   const articleRef = useRef<HTMLElement>(null);
   const { i18n } = useTranslation();
   const locale = i18n.language.split('-')[0] || 'ru';
@@ -111,7 +113,7 @@ export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) 
         return null;
       }
     },
-    enabled: Boolean(id),
+    enabled: Boolean(id) && !isLegalPage,
     staleTime: 60_000,
   });
 
@@ -159,6 +161,10 @@ export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) 
     const ok = await copyText(text);
     flashButton(btn, ok ? 'Скопировано!' : 'Ошибка', ok ? 'copied' : undefined);
   }, []);
+
+  if (isLegalPage) {
+    return <MarketingLegalPage slug={id} />;
+  }
 
   if (!id) {
     return <Navigate to="/" replace />;
