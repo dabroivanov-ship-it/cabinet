@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { brandingApi } from '../../api/branding';
 import { CheckIcon, CloseIcon } from './icons';
+import { Toggle } from './Toggle';
 
 export function AnalyticsTab() {
   const { t } = useTranslation();
@@ -12,9 +13,13 @@ export function AnalyticsTab() {
   const [editingYandex, setEditingYandex] = useState(false);
   const [editingGoogleId, setEditingGoogleId] = useState(false);
   const [editingGoogleLabel, setEditingGoogleLabel] = useState(false);
+  const [editingOfflineCounter, setEditingOfflineCounter] = useState(false);
+  const [editingOfflineSecret, setEditingOfflineSecret] = useState(false);
   const [yandexValue, setYandexValue] = useState('');
   const [googleIdValue, setGoogleIdValue] = useState('');
   const [googleLabelValue, setGoogleLabelValue] = useState('');
+  const [offlineCounterValue, setOfflineCounterValue] = useState('');
+  const [offlineSecretValue, setOfflineSecretValue] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   // Query
@@ -54,6 +59,23 @@ export function AnalyticsTab() {
     updateMutation.mutate(
       { google_ads_label: googleLabelValue.trim() },
       { onSuccess: () => setEditingGoogleLabel(false) },
+    );
+  };
+
+  const handleSaveOfflineCounter = () => {
+    updateMutation.mutate(
+      { offline_conv_counter_id: offlineCounterValue.trim() },
+      { onSuccess: () => setEditingOfflineCounter(false) },
+    );
+  };
+
+  const handleSaveOfflineSecret = () => {
+    updateMutation.mutate(
+      { offline_conv_measurement_secret: offlineSecretValue.trim() },
+      { onSuccess: () => {
+        setEditingOfflineSecret(false);
+        setOfflineSecretValue('');
+      } },
     );
   };
 
@@ -161,43 +183,211 @@ export function AnalyticsTab() {
           )}
           <p className="text-xs text-dark-500">{t('admin.settings.yandexIdHint')}</p>
         </div>
-        {/* Offline Conversions (inside Yandex block) */}
-        {analytics?.offline_conv_enabled && (
-          <>
-            <div className="my-5 border-t border-dark-700/30" />
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <svg className="h-4 w-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" />
-                </svg>
-                <span className="text-sm font-medium text-dark-200">
-                  {t('admin.settings.offlineConv', 'Offline Conversions')}
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-success-500/15 px-2 py-0.5 text-xs font-medium text-success-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-success-400" />
-                {t('admin.settings.counterActive')}
+
+        <div className="my-5 border-t border-dark-700/30" />
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <svg className="h-4 w-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" />
+              </svg>
+              <span className="text-sm font-medium text-dark-200">
+                {t('admin.settings.offlineConv', 'Офлайн-конверсии')}
               </span>
             </div>
-            {analytics.offline_conv_counter_id && (
-              <div className="mb-2 flex items-center gap-2">
-                <span className="text-sm text-dark-400">{t('admin.settings.counterId')}:</span>
-                <span className="font-mono text-sm text-dark-200">
-                  {analytics.offline_conv_counter_id}
-                </span>
-              </div>
-            )}
-            {analytics.offline_conv_measurement_secret_masked && (
-              <div className="mb-3 flex items-center gap-2">
-                <span className="text-sm text-dark-400">
-                  {t('admin.settings.apiKey', 'API Key')}:
-                </span>
-                <code className="rounded-md bg-dark-700/50 px-2 py-0.5 font-mono text-sm text-dark-300">
-                  {analytics.offline_conv_measurement_secret_masked}
-                </code>
-              </div>
-            )}
-            {analytics.offline_conv_goals && analytics.offline_conv_goals.length > 0 && (
+            <p className="mt-1 text-sm text-dark-400">
+              {t(
+                'admin.settings.offlineConvDesc',
+                'Отправка регистраций, триалов и оплат в Яндекс Метрику через Measurement Protocol.',
+              )}
+            </p>
+          </div>
+          <Toggle
+            checked={Boolean(analytics?.offline_conv_enabled)}
+            onChange={() =>
+              updateMutation.mutate({
+                offline_conv_enabled: !analytics?.offline_conv_enabled,
+              })
+            }
+            disabled={updateMutation.isPending}
+            aria-label={t('admin.settings.offlineConv', 'Офлайн-конверсии')}
+          />
+        </div>
+
+        {analytics?.offline_conv_enabled ? (
+          <div className="space-y-4">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+                analytics.offline_conv_goals && analytics.offline_conv_goals.length > 0
+                  ? 'bg-success-500/15 text-success-400'
+                  : 'bg-warning-500/15 text-warning-400'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  analytics.offline_conv_goals && analytics.offline_conv_goals.length > 0
+                    ? 'bg-success-400'
+                    : 'bg-warning-400'
+                }`}
+              />
+              {analytics.offline_conv_goals && analytics.offline_conv_goals.length > 0
+                ? t('admin.settings.offlineConvReady', 'События отправляются')
+                : t('admin.settings.offlineConvNeedsSetup', 'Включено, но нет счётчика или ключа')}
+            </span>
+
+            <div className="space-y-3">
+              <label className="block text-sm font-medium text-dark-300">
+                {t('admin.settings.counterId')}
+              </label>
+              {editingOfflineCounter ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={offlineCounterValue}
+                    onChange={(e) => setOfflineCounterValue(e.target.value.replace(/\D/g, ''))}
+                    placeholder={t('admin.settings.yandexIdPlaceholder')}
+                    className="flex-1 rounded-xl border border-dark-600 bg-dark-700 px-4 py-2.5 text-dark-100 placeholder-dark-500 transition-colors focus:border-accent-500 focus:outline-none"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveOfflineCounter}
+                    disabled={updateMutation.isPending}
+                    className="rounded-xl bg-accent-500 px-4 py-2.5 text-white transition-colors hover:bg-accent-600 disabled:opacity-50"
+                  >
+                    <CheckIcon />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingOfflineCounter(false);
+                      setError(null);
+                    }}
+                    className="rounded-xl bg-dark-700 px-4 py-2.5 text-dark-300 transition-colors hover:bg-dark-600"
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-base ${analytics.offline_conv_counter_id ? 'font-mono text-dark-100' : 'text-dark-500'}`}
+                  >
+                    {analytics.offline_conv_counter_id || t('admin.settings.notConfigured')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOfflineCounterValue(
+                        analytics.offline_conv_counter_id || analytics.yandex_metrika_id || '',
+                      );
+                      setEditingOfflineCounter(true);
+                      setError(null);
+                    }}
+                    className="rounded-lg p-1.5 text-dark-400 transition-colors hover:bg-dark-700 hover:text-dark-200"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <label className="block text-sm font-medium text-dark-300">
+                {t('admin.settings.measurementSecret', 'Measurement Protocol API key')}
+              </label>
+              {editingOfflineSecret ? (
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    value={offlineSecretValue}
+                    onChange={(e) => setOfflineSecretValue(e.target.value)}
+                    placeholder={t(
+                      'admin.settings.measurementSecretPlaceholder',
+                      'Ключ из настроек счётчика Метрики',
+                    )}
+                    className="flex-1 rounded-xl border border-dark-600 bg-dark-700 px-4 py-2.5 text-dark-100 placeholder-dark-500 transition-colors focus:border-accent-500 focus:outline-none"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveOfflineSecret}
+                    disabled={updateMutation.isPending || !offlineSecretValue.trim()}
+                    className="rounded-xl bg-accent-500 px-4 py-2.5 text-white transition-colors hover:bg-accent-600 disabled:opacity-50"
+                  >
+                    <CheckIcon />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingOfflineSecret(false);
+                      setOfflineSecretValue('');
+                      setError(null);
+                    }}
+                    className="rounded-xl bg-dark-700 px-4 py-2.5 text-dark-300 transition-colors hover:bg-dark-600"
+                  >
+                    <CloseIcon />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <code className="rounded-md bg-dark-700/50 px-2 py-0.5 font-mono text-sm text-dark-300">
+                    {analytics.offline_conv_measurement_secret_masked ||
+                      t('admin.settings.notConfigured')}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOfflineSecretValue('');
+                      setEditingOfflineSecret(true);
+                      setError(null);
+                    }}
+                    className="rounded-lg p-1.5 text-dark-400 transition-colors hover:bg-dark-700 hover:text-dark-200"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              )}
+              <p className="text-xs text-dark-500">
+                {t(
+                  'admin.settings.measurementSecretHint',
+                  'Оставьте пустым, чтобы не менять сохранённый ключ.',
+                )}
+              </p>
+            </div>
+
+            <p className="text-xs text-dark-500">
+              {t(
+                'admin.settings.offlineConvHint',
+                'Нужны ID счётчика и Measurement Protocol API key. Без ключа события не уходят, даже если переключатель включён.',
+              )}
+            </p>
+
+            {analytics.offline_conv_goals && analytics.offline_conv_goals.length > 0 ? (
               <div className="grid gap-2">
                 {analytics.offline_conv_goals.map((goal) => (
                   <div
@@ -217,9 +407,9 @@ export function AnalyticsTab() {
                   </div>
                 ))}
               </div>
-            )}
-          </>
-        )}
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       {/* Google Ads */}

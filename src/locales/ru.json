@@ -2062,6 +2062,14 @@
       "googleLabelPlaceholder": "Например: AbCdEfGhIjKl",
       "googleLabelHint": "Метка конверсии для отслеживания событий",
       "analyticsHint": "Счётчики автоматически встраиваются на все страницы кабинета. После сохранения ID скрипты подключаются при следующей загрузке страницы. Для удаления счётчика очистите поле и сохраните.",
+      "offlineConv": "Офлайн-конверсии",
+      "offlineConvDesc": "Отправка регистраций, триалов и оплат в Яндекс Метрику через Measurement Protocol.",
+      "offlineConvHint": "Нужны ID счётчика и Measurement Protocol API key. Без ключа события не уходят, даже если переключатель включён.",
+      "measurementSecret": "Measurement Protocol API key",
+      "measurementSecretPlaceholder": "Ключ из настроек счётчика Метрики",
+      "measurementSecretHint": "Оставьте пустым, чтобы не менять сохранённый ключ.",
+      "offlineConvReady": "События отправляются",
+      "offlineConvNeedsSetup": "Включено, но нет счётчика или ключа",
       "customization": "Кастомизация",
       "settingsLabel": "Настройки",
       "backToAdmin": "Назад к админке",
@@ -2698,7 +2706,6 @@
         "REFERRAL": "Реферальная система",
         "MODERATION": "Модерация"
       },
-      "offlineConv": "Офлайн-конверсии",
       "apiKey": "API-ключ"
     },
     "buttons": {
