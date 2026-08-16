@@ -328,3 +328,10 @@ cabinet/
 ├── Dockerfile
 └── docker-compose.yml
 ```
+
+---
+
+## 💬 Сообщество
+
+- Вопросы и обсуждения — [@dima_dabro](https://t.me/dima_dabro)
+- Тестирование — [vpnbro.pro](https://vpnbro.pro)
