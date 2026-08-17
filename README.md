@@ -10,10 +10,10 @@ React + Vite + TypeScript · Telegram Login · EN/RU
 
 | Репозиторий | Назначение |
 |-------------|------------|
-| [bro-bot](https://github.com/dabroivanov-ship-it/bro-bot) | Telegram-бот + Cabinet API (`:8080`) |
+| [Remnawave-bro-bot](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot) | Telegram-бот + Cabinet API (`:8080`) |
 | **cabinet** (этот) | Фронтенд: статика в `/srv/cabinet` |
 
-Инструкция по боту: [README bot → Установка](https://github.com/dabroivanov-ship-it/bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0).
+Инструкция по боту: [README bot → Установка](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0).
 
 ---
 
@@ -27,7 +27,7 @@ React + Vite + TypeScript · Telegram Login · EN/RU
 - Магазин роутеров и лендинги без авторизации
 - Админка: пользователи, финансы, автоплатежи, контент сайта, биллинг Remnawave
 
-Полный список возможностей бэкенда — в [README бота](https://github.com/dabroivanov-ship-it/bro-bot#%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B8).
+Полный список возможностей бэкенда — в [README бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B8).
 
 ---
 
@@ -99,7 +99,7 @@ Caddy / Nginx  (https://example.com)
 
 ### Шаг 1. Бэкенд-бот
 
-См. [установку бота](https://github.com/dabroivanov-ship-it/bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0). Минимум в `.env` бота:
+См. [установку бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0). Минимум в `.env` бота:
 
 ```env
 CABINET_ENABLED=true
@@ -249,7 +249,7 @@ example.com
 **Бот:**
 
 ```bash
-cd /root/bro-bot
+cd /root/remnawave-bro-bot
 git pull origin main
 docker compose up -d --build bot
 ```
