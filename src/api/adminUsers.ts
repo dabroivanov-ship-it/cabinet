@@ -143,6 +143,30 @@ export interface UserDetailResponse {
   remnawave_uuid: string | null;
 }
 
+export interface DuplicateRegistrationItem {
+  id: number;
+  telegram_id: number | null;
+  username: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  full_name: string;
+  email: string | null;
+  status: string;
+  created_at: string;
+  balance_kopeks: number;
+  balance_rubles: number;
+  registration_ip: string | null;
+  registration_user_agent: string | null;
+  match_by: 'ip_and_software' | 'ip_only' | string;
+}
+
+export interface DuplicateRegistrationsResponse {
+  registration_ip: string | null;
+  registration_user_agent: string | null;
+  total: number;
+  matches: DuplicateRegistrationItem[];
+}
+
 export interface ConnectionKeyItem {
   label: string;
   value: string;
@@ -470,6 +494,12 @@ export const adminUsersApi = {
   // Get user detail
   getUser: async (userId: number): Promise<UserDetailResponse> => {
     const response = await apiClient.get(`/cabinet/admin/users/${userId}`);
+    return response.data;
+  },
+
+  // Possible re-registrations (same registration IP / software)
+  getDuplicateRegistrations: async (userId: number): Promise<DuplicateRegistrationsResponse> => {
+    const response = await apiClient.get(`/cabinet/admin/users/${userId}/duplicate-registrations`);
     return response.data;
   },
 
