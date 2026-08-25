@@ -3756,6 +3756,16 @@
           "saved": "Профиль обновлён",
           "invalidTelegramId": "Некорректный Telegram ID"
         },
+        "duplicateRegistrations": {
+          "title": "Возможные повторные регистрации",
+          "subtitle": "Аккаунты с тем же IP регистрации (и устройством)",
+          "ip": "IP регистрации",
+          "software": "Софт",
+          "noFingerprint": "Нет данных IP/устройства регистрации",
+          "empty": "Совпадений не найдено",
+          "matchIpSoftware": "IP + софт",
+          "matchIpOnly": "Только IP"
+        },
         "promoGroup": "Промо-группа",
         "noPromoGroup": "Не задана",
         "changePromoGroup": "Изменить",

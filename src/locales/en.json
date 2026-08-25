@@ -3311,6 +3311,16 @@
           "title": "Actions",
           "areYouSure": "Are you sure?"
         },
+        "duplicateRegistrations": {
+          "title": "Possible re-registrations",
+          "subtitle": "Accounts with the same registration IP (and device)",
+          "ip": "Registration IP",
+          "software": "Software",
+          "noFingerprint": "No registration IP/device data",
+          "empty": "No matches found",
+          "matchIpSoftware": "IP + software",
+          "matchIpOnly": "IP only"
+        },
         "promoGroup": "Promo group",
         "noPromoGroup": "Not set",
         "changePromoGroup": "Change",
