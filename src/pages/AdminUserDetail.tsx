@@ -16,6 +16,8 @@ import {
   type AdminUserGiftsResponse,
   type SubscriptionRequestRecord,
   type UserTransactionItem,
+  type DuplicateRegistrationItem,
+  type DuplicateRegistrationsResponse,
 } from '../api/adminUsers';
 import { adminApi, type AdminTicket, type AdminTicketDetail } from '../api/admin';
 import { promocodesApi, type PromoGroup } from '../api/promocodes';
@@ -421,6 +423,10 @@ export default function AdminUserDetail() {
   const [topupsOffset, setTopupsOffset] = useState(0);
   const [topupsLoading, setTopupsLoading] = useState(false);
 
+  // Possible duplicate registrations
+  const [duplicateRegs, setDuplicateRegs] = useState<DuplicateRegistrationsResponse | null>(null);
+  const [duplicateRegsLoading, setDuplicateRegsLoading] = useState(false);
+
   const userId = id ? parseInt(id, 10) : null;
 
   const loadUser = useCallback(async () => {
@@ -461,6 +467,20 @@ export default function AdminUserDetail() {
     },
     [userId],
   );
+
+  const loadDuplicateRegistrations = useCallback(async () => {
+    if (!userId) return;
+    try {
+      setDuplicateRegsLoading(true);
+      const data = await adminUsersApi.getDuplicateRegistrations(userId);
+      setDuplicateRegs(data);
+    } catch (error) {
+      console.error('Failed to load duplicate registrations:', error);
+      setDuplicateRegs(null);
+    } finally {
+      setDuplicateRegsLoading(false);
+    }
+  }, [userId]);
 
   const loadSyncStatus = useCallback(async () => {
     if (!userId) return;
@@ -664,7 +684,8 @@ export default function AdminUserDetail() {
     }
     loadUser();
     loadTopups();
-  }, [userId, loadUser, loadTopups, navigate]);
+    loadDuplicateRegistrations();
+  }, [userId, loadUser, loadTopups, loadDuplicateRegistrations, navigate]);
 
   // Load panel info when subscription changes (separate from mount to avoid redundant loadUser)
   useEffect(() => {
@@ -720,7 +741,7 @@ export default function AdminUserDetail() {
             ? t('admin.users.detail.balance.addByAdmin')
             : t('admin.users.detail.balance.subtractByAdmin')),
       });
-      await Promise.all([loadUser(), loadTopups()]);
+      await Promise.all([loadUser(), loadTopups(), loadDuplicateRegistrations()]);
       setBalanceAmount('');
       setBalanceDescription('');
     } catch (error) {
@@ -4120,6 +4141,110 @@ export default function AdminUserDetail() {
               >
                 {topupsLoading ? 'Загрузка…' : 'Показать ещё'}
               </button>
+            </div>
+          )}
+        </section>
+
+        {/* Possible re-registrations — always shown at the bottom of the user page */}
+        <section className="mt-6 overflow-hidden rounded-2xl border border-dark-700/30 bg-dark-800/40">
+          <div className="flex items-center justify-between border-b border-dark-700/30 px-4 py-4 sm:px-5">
+            <div>
+              <h2 className="font-semibold text-dark-100">
+                {t('admin.users.detail.duplicateRegistrations.title')}
+              </h2>
+              <p className="mt-1 text-xs text-dark-500">
+                {t('admin.users.detail.duplicateRegistrations.subtitle')}
+              </p>
+              {(duplicateRegs?.registration_ip || duplicateRegs?.registration_user_agent) && (
+                <div className="mt-2 space-y-1 text-xs text-dark-400">
+                  {duplicateRegs.registration_ip && (
+                    <div>
+                      <span className="text-dark-500">
+                        {t('admin.users.detail.duplicateRegistrations.ip')}:{' '}
+                      </span>
+                      <span className="font-mono text-dark-200">{duplicateRegs.registration_ip}</span>
+                    </div>
+                  )}
+                  {duplicateRegs.registration_user_agent && (
+                    <div className="line-clamp-2">
+                      <span className="text-dark-500">
+                        {t('admin.users.detail.duplicateRegistrations.software')}:{' '}
+                      </span>
+                      <span className="font-mono text-dark-300">
+                        {duplicateRegs.registration_user_agent}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <span className="rounded-full bg-warning-500/10 px-3 py-1 text-xs font-medium text-warning-400">
+              {duplicateRegs?.total ?? 0}
+            </span>
+          </div>
+
+          {duplicateRegsLoading && !duplicateRegs ? (
+            <div className="flex items-center justify-center py-10">
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
+            </div>
+          ) : !duplicateRegs?.registration_ip ? (
+            <div className="px-4 py-10 text-center text-sm text-dark-500">
+              {t('admin.users.detail.duplicateRegistrations.noFingerprint')}
+            </div>
+          ) : (duplicateRegs.matches?.length ?? 0) === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-dark-500">
+              {t('admin.users.detail.duplicateRegistrations.empty')}
+            </div>
+          ) : (
+            <div className="divide-y divide-dark-700/30">
+              {duplicateRegs.matches.map((match: DuplicateRegistrationItem) => (
+                <button
+                  key={match.id}
+                  type="button"
+                  onClick={() => navigate(`/admin/users/${match.id}`)}
+                  className="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-dark-700/20 sm:items-center sm:px-5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-dark-100">
+                        {match.username
+                          ? `@${match.username}`
+                          : match.full_name || match.email || `#${match.id}`}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          match.match_by === 'ip_and_software'
+                            ? 'bg-error-500/10 text-error-400'
+                            : 'bg-warning-500/10 text-warning-400'
+                        }`}
+                      >
+                        {match.match_by === 'ip_and_software'
+                          ? t('admin.users.detail.duplicateRegistrations.matchIpSoftware')
+                          : t('admin.users.detail.duplicateRegistrations.matchIpOnly')}
+                      </span>
+                      <span className="rounded-full bg-dark-700/60 px-2 py-0.5 text-[10px] text-dark-400">
+                        {match.status}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-dark-500">
+                      <span>ID: {match.id}</span>
+                      {match.telegram_id != null && <span>TG: {match.telegram_id}</span>}
+                      {match.email && <span className="truncate">{match.email}</span>}
+                      <span>{formatDate(match.created_at)}</span>
+                      <span>{formatWithCurrency(match.balance_rubles)}</span>
+                    </div>
+                  </div>
+                  <svg
+                    className="mt-1 h-4 w-4 shrink-0 text-dark-500"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  </svg>
+                </button>
+              ))}
             </div>
           )}
         </section>
