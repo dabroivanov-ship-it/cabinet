@@ -219,6 +219,8 @@ export interface FinancialStats {
   income_total_rubles: number;
   subscription_income_kopeks: number;
   subscription_income_rubles: number;
+  router_income_kopeks: number;
+  router_income_rubles: number;
 }
 
 export interface ServerStats {
