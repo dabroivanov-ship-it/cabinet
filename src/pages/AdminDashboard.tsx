@@ -331,7 +331,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <RevenueChart data={stats?.revenue_chart || []} />
-          <div className="mt-4 grid grid-cols-2 gap-4 border-t border-dark-700 pt-4">
+          <div className="mt-4 grid grid-cols-1 gap-4 border-t border-dark-700 pt-4 sm:grid-cols-3">
             <div>
               <div className="mb-1 text-xs text-dark-500">
                 {t('adminDashboard.stats.incomeTotal')}
@@ -346,6 +346,14 @@ export default function AdminDashboard() {
               </div>
               <div className="text-xl font-bold text-accent-400">
                 {formatAmount(stats?.financial.subscription_income_rubles || 0)} {currencySymbol}
+              </div>
+            </div>
+            <div>
+              <div className="mb-1 text-xs text-dark-500">
+                {t('adminDashboard.stats.routerIncome')}
+              </div>
+              <div className="text-xl font-bold text-warning-400">
+                {formatAmount(stats?.financial.router_income_rubles || 0)} {currencySymbol}
               </div>
             </div>
           </div>

@@ -2040,7 +2040,6 @@
       "favorites": "Favorites",
       "branding": "Themes",
       "site-content": "Site content",
-      "site-content": "Site content",
       "theme": "Theme",
       "main": "Main",
       "payments": "Payments",
@@ -4358,6 +4357,7 @@
       "incomeMonth": "Monthly Income",
       "incomeTotal": "Total Income",
       "subscriptionIncome": "Subscription Income",
+      "routerIncome": "Router Income",
       "total": "total"
     },
     "topReferrers": {
