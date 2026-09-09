@@ -59,39 +59,83 @@ export default function AdminSecurity() {
         </div>
       </div>
 
-      <PermissionGate permission="audit_log:read">
-        <div className="space-y-3">
-          <h2 className="text-sm font-medium uppercase tracking-wide text-dark-500">
-            {t('admin.security.logsSection')}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <LogCard
-              title={t('admin.nav.loginAttempts')}
-              description={t('admin.security.loginAttemptsDesc')}
-              to="/admin/security/login-attempts"
-              onClick={() => navigate('/admin/security/login-attempts')}
-            />
-            <LogCard
-              title={t('admin.nav.auditErrors')}
-              description={t('admin.security.auditErrorsDesc')}
-              to="/admin/security/errors"
-              onClick={() => navigate('/admin/security/errors')}
-            />
-            <LogCard
-              title={t('admin.nav.auditLog')}
-              description={t('admin.security.auditLogDesc')}
-              to="/admin/security/audit-log"
-              onClick={() => navigate('/admin/security/audit-log')}
-            />
-            <LogCard
-              title={t('admin.nav.siteErrors')}
-              description={t('admin.security.siteErrorsDesc')}
-              to="/admin/security/site-errors"
-              onClick={() => navigate('/admin/security/site-errors')}
-            />
+      <div className="space-y-8">
+        <PermissionGate permissions={['roles:read', 'roles:assign', 'users:read']}>
+          <div className="space-y-3">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-dark-500">
+              {t('admin.security.accessSection')}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <PermissionGate permission="roles:read">
+                <LogCard
+                  title={t('admin.nav.roles')}
+                  description={t('admin.panel.rolesDesc')}
+                  to="/admin/roles"
+                  onClick={() => navigate('/admin/roles')}
+                />
+              </PermissionGate>
+              <PermissionGate permission="roles:assign">
+                <LogCard
+                  title={t('admin.nav.roleAssign')}
+                  description={t('admin.panel.roleAssignDesc')}
+                  to="/admin/roles/assign"
+                  onClick={() => navigate('/admin/roles/assign')}
+                />
+              </PermissionGate>
+              <PermissionGate permission="roles:read">
+                <LogCard
+                  title={t('admin.nav.policies')}
+                  description={t('admin.panel.policiesDesc')}
+                  to="/admin/policies"
+                  onClick={() => navigate('/admin/policies')}
+                />
+              </PermissionGate>
+              <PermissionGate permission="users:read">
+                <LogCard
+                  title={t('admin.nav.ipControl')}
+                  description={t('admin.panel.ipControlDesc')}
+                  to="/admin/security/ip-control"
+                  onClick={() => navigate('/admin/security/ip-control')}
+                />
+              </PermissionGate>
+            </div>
           </div>
-        </div>
-      </PermissionGate>
+        </PermissionGate>
+
+        <PermissionGate permission="audit_log:read">
+          <div className="space-y-3">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-dark-500">
+              {t('admin.security.logsSection')}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <LogCard
+                title={t('admin.nav.loginAttempts')}
+                description={t('admin.security.loginAttemptsDesc')}
+                to="/admin/security/login-attempts"
+                onClick={() => navigate('/admin/security/login-attempts')}
+              />
+              <LogCard
+                title={t('admin.nav.auditErrors')}
+                description={t('admin.security.auditErrorsDesc')}
+                to="/admin/security/errors"
+                onClick={() => navigate('/admin/security/errors')}
+              />
+              <LogCard
+                title={t('admin.nav.auditLog')}
+                description={t('admin.security.auditLogDesc')}
+                to="/admin/security/audit-log"
+                onClick={() => navigate('/admin/security/audit-log')}
+              />
+              <LogCard
+                title={t('admin.nav.siteErrors')}
+                description={t('admin.security.siteErrorsDesc')}
+                to="/admin/security/site-errors"
+                onClick={() => navigate('/admin/security/site-errors')}
+              />
+            </div>
+          </div>
+        </PermissionGate>
+      </div>
     </div>
   );
 }

@@ -43,7 +43,7 @@ export const TAX_SETTINGS_KEYS = [
   'NALOGO_PROXY_URL',
 ] as const;
 
-// Hierarchical settings tree — all 61 backend category keys mapped into 7 groups
+// Hierarchical settings tree — backend category keys mapped into sidebar groups
 export const SETTINGS_TREE: SettingsTreeConfig = {
   specialItems: [
     { id: 'favorites', iconType: 'star' },
@@ -152,11 +152,15 @@ export const SETTINGS_TREE: SettingsTreeConfig = {
         { id: 'sys_webapi', categories: ['WEB_API', 'EXTERNAL_ADMIN'] },
         { id: 'sys_webhook', categories: ['WEBHOOK'] },
         { id: 'sys_server', categories: ['SERVER_STATUS'] },
-        { id: 'sys_monitoring', categories: ['MONITORING'] },
         { id: 'sys_maintenance', categories: ['MAINTENANCE'] },
         { id: 'sys_backup', categories: ['BACKUP'] },
         { id: 'sys_logging', categories: ['LOG'] },
       ],
+    },
+    {
+      id: 'security',
+      icon: '🛡️',
+      children: [{ id: 'sys_monitoring', categories: ['MONITORING'] }],
     },
   ],
 };
