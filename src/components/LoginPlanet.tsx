@@ -301,7 +301,7 @@ interface LoginPlanetProps {
 
 function cameraDistance(width: number, height: number): number {
   const short = Math.max(1, Math.min(width, height));
-  const fill = short < 320 ? 0.78 : 0.54;
+  const fill = short < 320 ? 0.86 : 0.68;
   const fovTan = Math.tan((32 * Math.PI) / 180 / 2);
   return 1.08 / (fovTan * fill);
 }
@@ -706,12 +706,6 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
         hidden
         className="absolute inset-0 h-full w-full object-contain opacity-90"
       />
-      <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
-        <i className="absolute left-2 top-2 h-5 w-5 border-l border-t border-[#49b3ff]/50" />
-        <i className="absolute right-2 top-2 h-5 w-5 border-r border-t border-[#49b3ff]/50" />
-        <i className="absolute bottom-2 left-2 h-5 w-5 border-b border-l border-[#49b3ff]/50" />
-        <i className="absolute bottom-2 right-2 h-5 w-5 border-b border-r border-[#49b3ff]/50" />
-      </div>
     </div>
   );
 }
