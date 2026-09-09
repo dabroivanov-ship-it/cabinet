@@ -115,6 +115,10 @@ if ('requestIdleCallback' in window) {
 
 installGlobalErrorReporting();
 
+// Crawler fallback must not stay in the live DOM: duplicate guide HTML + CSS :has()
+// and any injected assets freeze the tab on /guides and article routes.
+document.getElementById('seo-static')?.remove();
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

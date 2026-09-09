@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -73,17 +72,13 @@ export default function MarketingLayout({
     <div className="relative min-h-dvh text-dark-100">
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-dark-950 via-dark-900 to-dark-950" />
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent-500/10 via-transparent to-transparent" />
-      <motion.div
+      <div
         aria-hidden
         className="pointer-events-none fixed -left-24 -top-24 h-64 w-64 rounded-full bg-accent-500/20 blur-3xl sm:h-96 sm:w-96"
-        animate={{ x: [0, 30, 0], y: [0, 24, 0], opacity: [0.35, 0.55, 0.35] }}
-        transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
       />
-      <motion.div
+      <div
         aria-hidden
         className="pointer-events-none fixed -bottom-24 -right-24 h-64 w-64 rounded-full bg-accent-400/15 blur-3xl sm:h-96 sm:w-96"
-        animate={{ x: [0, -28, 0], y: [0, -18, 0], opacity: [0.25, 0.45, 0.25] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
       />
 
       <header className="sticky top-0 z-40 border-b border-dark-700/40 bg-dark-950/70 backdrop-blur-xl">
