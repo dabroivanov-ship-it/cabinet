@@ -1,173 +1,52 @@
 import { useEffect, useRef } from 'react';
 import {
-  AmbientLight,
+  AdditiveBlending,
+  BackSide,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
   Color,
-  DirectionalLight,
   Group,
+  Line,
+  LineBasicMaterial,
+  LineLoop,
+  LineSegments,
   Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
+  Points,
   Scene,
   ShaderMaterial,
   SphereGeometry,
-  SRGBColorSpace,
-  Vector2,
+  Sprite,
+  SpriteMaterial,
+  Vector3,
   WebGLRenderer,
 } from 'three';
-import ThreeGlobe from 'three-globe';
 import { getMobileDpr } from '@/hooks/useAnimationLoop';
 
-/** Cap pixel ratio — decorative globe doesn't need full retina cost */
-function globeDpr(): number {
-  return Math.min(getMobileDpr(), 1.25);
-}
-
-/** Visual config mirrored from ton.org globe defaults */
-const TON = {
-  backgroundColor: '#10161f',
-  globeColor: '#071127',
-  globeEmissive: '#030713',
-  globeOpacity: 0.12,
-  atmosphereColor: '#90a6bb',
-  atmosphereAltitude: 0.15,
-  continentAreaColor: '#4a5d78',
-  continentAreaOpacity: 0.72,
-  continentAreaAltitude: 0.007,
-  continentPerimeterColor: '#c5d6e8',
-  continentPerimeterOpacity: 0.85,
-  continentPerimeterAltitude: 0.01,
-  oceanGlowColor: '#6aa8d7',
-  oceanGlowRimOpacity: 0.25,
-  oceanGlowRimPower: 1.55,
-  oceanGlowCenterPower: 0.4,
-  oceanGlowRadius: 1.006,
-  plasmaGlowColor: '#67d8ff',
-  plasmaGlowHotColor: '#f1fbff',
-  plasmaGlowOpacity: 0.68,
-  plasmaGlowArcCenter: 2.28,
-  plasmaGlowArcSpan: 0.62,
-  plasmaGlowWidth: 0.48,
-  plasmaGlowRimPower: 2.05,
-  plasmaGlowRadius: 1.026,
-  plasmaGlowNoise: 0.32,
-  plasmaGlowSpeed: 0.85,
-  rotationSpeed: 0.16,
-  globeRotationX: 0.44,
-  globeRotationY: -0.29,
-  globeRotationZ: 0.06,
-  cameraDistance: 430,
-  cameraFov: 44,
-  ambientIntensity: 0.74,
-  keyLightColor: '#9bdcff',
-  keyLightIntensity: 1.8,
-  rimLightColor: '#ff6db8',
-  rimLightIntensity: 0.7,
-  arcColor: '#ff8a3d',
-  arcColorFlash: '#ffb347',
-  pointColor: '#ffd4a8',
+const BG = '#10161f';
+const COLORS = {
+  deep: '#050b14',
+  sea: '#12314f',
+  land: '#4c9ada',
+  landNight: '#16324e',
+  city: '#ffb85c',
+  coast: '#8fd0ff',
+  grid: '#2b465e',
+  air: '#49b3ff',
+  accent: '#49b3ff',
+  warn: '#ffb547',
 } as const;
 
-const OCEAN_VERT = /* glsl */ `
-  varying vec3 vWorldNormal;
-  varying vec3 vViewDirection;
-  void main() {
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
-    vViewDirection = normalize(cameraPosition - worldPosition.xyz);
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
-  }
-`;
-
-const OCEAN_FRAG = /* glsl */ `
-  uniform vec3 glowColor;
-  uniform float glowOpacity;
-  uniform float rimOpacity;
-  uniform float rimPower;
-  uniform float centerPower;
-  varying vec3 vWorldNormal;
-  varying vec3 vViewDirection;
-  void main() {
-    float facing = clamp(dot(normalize(vWorldNormal), normalize(vViewDirection)), 0.0, 1.0);
-    float centerGlow = pow(facing, centerPower) * glowOpacity;
-    float rimGlow = pow(1.0 - facing, rimPower) * rimOpacity;
-    gl_FragColor = vec4(glowColor, centerGlow + rimGlow);
-  }
-`;
-
-const PLASMA_VERT = /* glsl */ `
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPosition;
-  varying vec3 vViewNormal;
-  void main() {
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    vWorldPosition = worldPosition.xyz;
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
-    vViewNormal = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
-  }
-`;
-
-const PLASMA_FRAG = /* glsl */ `
-  uniform vec3 glowColor;
-  uniform vec3 hotColor;
-  uniform float glowOpacity;
-  uniform float arcCenter;
-  uniform float arcSpan;
-  uniform float glowWidth;
-  uniform float rimPower;
-  uniform float noiseAmount;
-  uniform float flowSpeed;
-  uniform float time;
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPosition;
-  varying vec3 vViewNormal;
-
-  float angleDistance(float a, float b) {
-    return abs(atan(sin(a - b), cos(a - b)));
-  }
-
-  void main() {
-    vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
-    float facing = clamp(dot(normalize(vWorldNormal), viewDirection), 0.0, 1.0);
-    float horizon = 1.0 - facing;
-    float rimBand = smoothstep(1.0 - glowWidth, 1.0, horizon);
-    float rimCore = smoothstep(1.0 - glowWidth * 0.38, 1.0, horizon);
-    float screenAngle = atan(vViewNormal.y, vViewNormal.x);
-    float arcDistance = angleDistance(screenAngle, arcCenter);
-    float arcMask = 1.0 - smoothstep(arcSpan * 0.5, arcSpan + 0.66, arcDistance);
-    float upperBias = smoothstep(-0.42, 0.28, vViewNormal.y);
-    float leftBias = 1.0 - smoothstep(0.38, 0.92, vViewNormal.x);
-    float waveA = sin(screenAngle * 28.0 + time * flowSpeed * 2.1);
-    float waveB = sin(vViewNormal.y * 34.0 - time * flowSpeed * 3.7);
-    float plasma = 1.0 + (waveA * waveB) * noiseAmount;
-    float filament = pow(max(0.0, sin((screenAngle - arcCenter) * 18.0 - time * flowSpeed * 4.2)), 5.0) * noiseAmount;
-    float alpha = glowOpacity * rimBand * arcMask * upperBias * leftBias * plasma;
-    alpha += glowOpacity * filament * arcMask * upperBias * leftBias * rimCore;
-    alpha = clamp(alpha, 0.0, 1.0);
-    vec3 color = mix(glowColor, hotColor, clamp(filament + rimCore * 0.36, 0.0, 0.75));
-    gl_FragColor = vec4(color, alpha);
-  }
-`;
+const RADIUS = 1;
+const DEG = Math.PI / 180;
+const TRAIL = 14;
+const TRAIL_SPAN = 0.16;
 
 type GeoFeature = {
-  type: string;
   properties?: { name?: string };
   geometry?: { type: string; coordinates: unknown };
-};
-
-type NodePoint = {
-  lat: number;
-  lng: number;
-  size: number;
-};
-
-type ArcLink = {
-  id: number;
-  startLat: number;
-  startLng: number;
-  endLat: number;
-  endLng: number;
-  opacity: number;
-  altitude: number;
 };
 
 type LandPoly = {
@@ -177,8 +56,79 @@ type LandPoly = {
   maxLng: number;
   minLat: number;
   maxLat: number;
-  weight: number;
 };
+
+type City = { name: string; lng: number; lat: number; v: number };
+
+const CITIES: City[] = [
+  { name: 'Москва', lng: 37.6, lat: 55.8, v: 88 },
+  { name: 'Лондон', lng: -0.1, lat: 51.5, v: 82 },
+  { name: 'Париж', lng: 2.4, lat: 48.9, v: 70 },
+  { name: 'Берлин', lng: 13.4, lat: 52.5, v: 64 },
+  { name: 'Дубай', lng: 55.3, lat: 25.3, v: 76 },
+  { name: 'Сингапур', lng: 103.8, lat: 1.3, v: 80 },
+  { name: 'Токио', lng: 139.7, lat: 35.7, v: 86 },
+  { name: 'Нью-Йорк', lng: -74, lat: 40.7, v: 90 },
+  { name: 'Лос-Анджелес', lng: -118.2, lat: 34.1, v: 68 },
+  { name: 'Сан-Паулу', lng: -46.6, lat: -23.6, v: 62 },
+  { name: 'Сидней', lng: 151.2, lat: -33.9, v: 58 },
+  { name: 'Стамбул', lng: 28.98, lat: 41.01, v: 60 },
+  { name: 'Мумбаи', lng: 72.9, lat: 19.1, v: 66 },
+  { name: 'Сеул', lng: 127, lat: 37.6, v: 72 },
+  { name: 'Бангкок', lng: 100.5, lat: 13.8, v: 54 },
+  { name: 'Гонконг', lng: 114.2, lat: 22.3, v: 74 },
+  { name: 'Торонто', lng: -79.4, lat: 43.7, v: 56 },
+];
+
+const ROUTES: [string, string][] = [
+  ['Москва', 'Лондон'],
+  ['Дубай', 'Сингапур'],
+  ['Токио', 'Нью-Йорк'],
+  ['Париж', 'Нью-Йорк'],
+  ['Сингапур', 'Сидней'],
+  ['Лос-Анджелес', 'Токио'],
+  ['Москва', 'Дубай'],
+  ['Сеул', 'Берлин'],
+  ['Гонконг', 'Лондон'],
+  ['Сан-Паулу', 'Торонто'],
+];
+
+const CITY_BY_NAME = Object.fromEntries(CITIES.map((c) => [c.name, c]));
+
+function latLngToVec(lng: number, lat: number, r = RADIUS): Vector3 {
+  return new Vector3(
+    r * Math.cos(lat * DEG) * Math.cos(lng * DEG),
+    r * Math.sin(lat * DEG),
+    -r * Math.cos(lat * DEG) * Math.sin(lng * DEG),
+  );
+}
+
+function greatArc(from: [number, number], to: [number, number], steps = 72, lift = 0.58): Vector3[] {
+  const toCart = ([lng, lat]: [number, number]) => {
+    const x = Math.cos(lat * DEG) * Math.cos(lng * DEG);
+    const y = Math.sin(lat * DEG);
+    const z = Math.cos(lat * DEG) * Math.sin(lng * DEG);
+    return [x, y, z] as const;
+  };
+  const a = toCart(from);
+  const b = toCart(to);
+  const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const omega = Math.acos(dot);
+  const sin = Math.sin(omega) || 1e-6;
+  const out: Vector3[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const s0 = Math.sin((1 - t) * omega) / sin;
+    const s1 = Math.sin(t * omega) / sin;
+    let x = a[0] * s0 + b[0] * s1;
+    let y = a[1] * s0 + b[1] * s1;
+    let z = a[2] * s0 + b[2] * s1;
+    const len = Math.hypot(x, y, z) || 1;
+    const amp = 1 + Math.sin(t * Math.PI) * lift * Math.sqrt(omega / Math.PI);
+    out.push(new Vector3((x / len) * amp, (y / len) * amp, -(z / len) * amp));
+  }
+  return out;
+}
 
 function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
   let inside = false;
@@ -187,22 +137,20 @@ function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
     const yi = ring[i][1];
     const xj = ring[j][0];
     const yj = ring[j][1];
-    const intersect =
-      yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi;
-    if (intersect) inside = !inside;
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi) {
+      inside = !inside;
+    }
   }
   return inside;
 }
 
 function pointInLandPoly(lng: number, lat: number, poly: LandPoly): boolean {
+  if (lng < poly.minLng || lng > poly.maxLng || lat < poly.minLat || lat > poly.maxLat) return false;
   if (!pointInRing(lng, lat, poly.outer)) return false;
-  for (const hole of poly.holes) {
-    if (pointInRing(lng, lat, hole)) return false;
-  }
-  return true;
+  return !poly.holes.some((hole) => pointInRing(lng, lat, hole));
 }
 
-function pushPolygonRings(coords: number[][][], out: LandPoly[]) {
+function pushPolygon(coords: number[][][], out: LandPoly[]) {
   const outer = coords[0];
   if (!outer || outer.length < 3) return;
   let minLng = Infinity;
@@ -210,140 +158,141 @@ function pushPolygonRings(coords: number[][][], out: LandPoly[]) {
   let minLat = Infinity;
   let maxLat = -Infinity;
   for (const [lng, lat] of outer) {
-    if (lng < minLng) minLng = lng;
-    if (lng > maxLng) maxLng = lng;
-    if (lat < minLat) minLat = lat;
-    if (lat > maxLat) maxLat = lat;
+    minLng = Math.min(minLng, lng);
+    maxLng = Math.max(maxLng, lng);
+    minLat = Math.min(minLat, lat);
+    maxLat = Math.max(maxLat, lat);
   }
-  // Skip Antarctica / far south
   if (maxLat < -55) return;
-  const weight = Math.max(0.0001, (maxLng - minLng) * (maxLat - minLat));
-  out.push({
-    outer,
-    holes: coords.slice(1),
-    minLng,
-    maxLng,
-    minLat,
-    maxLat,
-    weight,
-  });
+  out.push({ outer, holes: coords.slice(1), minLng, maxLng, minLat, maxLat });
 }
 
-function extractLandPolys(features: GeoFeature[]): LandPoly[] {
+function extractLand(features: GeoFeature[]): LandPoly[] {
   const out: LandPoly[] = [];
   for (const f of features) {
-    const name = (f.properties?.name || '').toLowerCase();
-    if (name.includes('antarctica')) continue;
+    if ((f.properties?.name || '').toLowerCase().includes('antarctica')) continue;
     const g = f.geometry;
     if (!g) continue;
-    if (g.type === 'Polygon') {
-      pushPolygonRings(g.coordinates as number[][][], out);
-    } else if (g.type === 'MultiPolygon') {
-      for (const poly of g.coordinates as number[][][][]) {
-        pushPolygonRings(poly, out);
-      }
+    if (g.type === 'Polygon') pushPolygon(g.coordinates as number[][][], out);
+    else if (g.type === 'MultiPolygon') {
+      for (const poly of g.coordinates as number[][][][]) pushPolygon(poly, out);
     }
   }
   return out;
 }
 
-function sampleLandPoints(features: GeoFeature[], count: number): NodePoint[] {
-  const polys = extractLandPolys(features);
-  if (!polys.length) return [];
-  const totalWeight = polys.reduce((s, p) => s + p.weight, 0);
-  const pts: NodePoint[] = [];
-  let guard = 0;
-  while (pts.length < count && guard < count * 80) {
-    guard += 1;
-    let r = Math.random() * totalWeight;
-    let poly = polys[0];
-    for (const p of polys) {
-      r -= p.weight;
-      if (r <= 0) {
-        poly = p;
-        break;
-      }
+function sampleLandPoints(polys: LandPoly[], step: number): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let lat = -72; lat <= 83; lat += step) {
+    const cols = Math.max(1, Math.round(360 / (step / Math.max(0.2, Math.cos(lat * DEG)))));
+    for (let i = 0; i < cols; i++) {
+      const lng = -180 + (i * 360) / cols;
+      if (polys.some((p) => pointInLandPoly(lng, lat, p))) pts.push([lng, lat]);
     }
-    const lng = poly.minLng + Math.random() * (poly.maxLng - poly.minLng);
-    const lat = poly.minLat + Math.random() * (poly.maxLat - poly.minLat);
-    if (lat < -55) continue;
-    if (!pointInLandPoly(lng, lat, poly)) continue;
-    pts.push({ lat, lng, size: 0.16 + (pts.length % 5) * 0.028 });
   }
   return pts;
 }
 
-function haversineKm(a: NodePoint, b: NodePoint): number {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const lat1 = toRad(a.lat);
-  const lat2 = toRad(b.lat);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+function makeGlowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, '#fff');
+  g.addColorStop(0.3, 'rgba(255,255,255,.9)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(c);
 }
 
-type CityPoint = NodePoint & { name: string };
+function makeRingTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d')!;
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(32, 32, 29, 0, Math.PI * 2);
+  ctx.stroke();
+  return new CanvasTexture(c);
+}
 
-type GlobeLabel = {
-  lat: number;
-  lng: number;
-  text: string;
-};
-
-const WORLD_CITIES: CityPoint[] = [
-  { name: 'Москва', lat: 55.7558, lng: 37.6173, size: 0.2 },
-  { name: 'Лондон', lat: 51.5074, lng: -0.1278, size: 0.18 },
-  { name: 'Париж', lat: 48.8566, lng: 2.3522, size: 0.18 },
-  { name: 'Берлин', lat: 52.52, lng: 13.405, size: 0.17 },
-  { name: 'Дубай', lat: 25.2048, lng: 55.2708, size: 0.17 },
-  { name: 'Сингапур', lat: 1.3521, lng: 103.8198, size: 0.16 },
-  { name: 'Токио', lat: 35.6762, lng: 139.6503, size: 0.18 },
-  { name: 'Нью-Йорк', lat: 40.7128, lng: -74.006, size: 0.19 },
-  { name: 'Sao Paulo', lat: -23.5505, lng: -46.6333, size: 0.17 },
-  { name: 'Сидней', lat: -33.8688, lng: 151.2093, size: 0.17 },
-  { name: 'Стамбул', lat: 41.0082, lng: 28.9784, size: 0.17 },
-  { name: 'Алматы', lat: 43.222, lng: 76.8512, size: 0.16 },
-  { name: 'Мумбаи', lat: 19.076, lng: 72.8777, size: 0.17 },
-  { name: 'Торонто', lat: 43.6532, lng: -79.3832, size: 0.16 },
-  { name: 'Сеул', lat: 37.5665, lng: 126.978, size: 0.17 },
-  { name: 'Бангкок', lat: 13.7563, lng: 100.5018, size: 0.16 },
-  { name: 'Гонконг', lat: 22.3193, lng: 114.1694, size: 0.16 },
-  { name: 'Лос-Анджелес', lat: 34.0522, lng: -118.2437, size: 0.17 },
-  { name: 'Мадрид', lat: 40.4168, lng: -3.7038, size: 0.16 },
-  { name: 'Рим', lat: 41.9028, lng: 12.4964, size: 0.16 },
-];
-
-function pickTravelPair(points: NodePoint[]): { from: NodePoint; to: NodePoint } | null {
-  if (points.length < 2) return null;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const from = points[Math.floor(Math.random() * points.length)];
-    const to = points[Math.floor(Math.random() * points.length)];
-    if (from === to) continue;
-    const dist = haversineKm(from, to);
-    if (dist > 800 && dist < 12000) return { from, to };
+const SEA_VERT = /* glsl */ `
+  varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main(){
+    vN = normalize(normalMatrix * normal);
+    vW = normalize(mat3(modelMatrix) * normal);
+    vec4 mv = modelViewMatrix * vec4(position,1.); vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
   }
-  const from = points[Math.floor(Math.random() * points.length)];
-  let to = points[Math.floor(Math.random() * points.length)];
-  if (to === from) to = points[(points.indexOf(from) + 1) % points.length];
-  return { from, to };
-}
+`;
 
-function pickCityPair(cities: CityPoint[]): { from: CityPoint; to: CityPoint } | null {
-  if (cities.length < 2) return null;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const from = cities[Math.floor(Math.random() * cities.length)];
-    const to = cities[Math.floor(Math.random() * cities.length)];
-    if (from === to) continue;
-    const dist = haversineKm(from, to);
-    if (dist > 800 && dist < 12000) return { from, to };
+const SEA_FRAG = /* glsl */ `
+  uniform vec3 uDeep, uSea, uSun; uniform float uNight;
+  varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main(){
+    float day = smoothstep(-0.18, 0.32, dot(vW, uSun));
+    float fres = pow(1.0 - max(dot(vN, vV), 0.0), 2.6);
+    vec3 c = mix(uDeep * uNight, mix(uDeep, uSea, 0.55), day);
+    c += uSea * fres * (0.25 + day * 0.5);
+    gl_FragColor = vec4(c, 1.0);
   }
-  const from = cities[Math.floor(Math.random() * cities.length)];
-  let to = cities[Math.floor(Math.random() * cities.length)];
-  if (to === from) to = cities[(cities.indexOf(from) + 1) % cities.length];
-  return { from, to };
-}
+`;
+
+const AIR_FRAG = /* glsl */ `
+  uniform vec3 uCol; uniform vec3 uSun; uniform float uA;
+  varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main(){
+    float rim = pow(max(1.0 - abs(dot(vN, vV)), 0.0), 5.5);
+    float lit = smoothstep(-0.55, 0.45, dot(vW, uSun));
+    gl_FragColor = vec4(uCol, rim * (0.22 + lit * 0.78) * uA);
+  }
+`;
+
+const LAND_VERT = /* glsl */ `
+  uniform float uSize; uniform vec3 uSun;
+  attribute float aCity;
+  varying float vFace; varying float vDay; varying float vCity;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFace = smoothstep(-0.12, 0.5, normalize(mat3(modelViewMatrix) * position).z);
+    vDay  = smoothstep(-0.14, 0.3, dot(normalize(mat3(modelMatrix) * position), uSun));
+    vCity = aCity;
+    gl_PointSize = uSize * (2.6 / -mv.z) * (1.0 + aCity * (1.0 - vDay) * 0.5);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const LAND_FRAG = /* glsl */ `
+  uniform vec3 uDay, uDark, uCity;
+  varying float vFace; varying float vDay; varying float vCity;
+  void main(){
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    float night = 1.0 - vDay;
+    vec3 c = mix(uDark, uDay, vDay);
+    float glow = vCity * night;
+    c = mix(c, uCity, glow * 0.9);
+    float a = (1.0 - d * 1.25) * vFace * (0.55 + vDay * 0.45 + glow * 0.6);
+    gl_FragColor = vec4(c, a);
+  }
+`;
+
+const COAST_VERT = /* glsl */ `
+  uniform vec3 uSun; varying float vFace; varying float vDay;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFace = smoothstep(-0.05, 0.42, normalize(mat3(modelViewMatrix) * position).z);
+    vDay  = smoothstep(-0.2, 0.35, dot(normalize(mat3(modelMatrix) * position), uSun));
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const COAST_FRAG = /* glsl */ `
+  uniform vec3 uCol; uniform float uA; varying float vFace; varying float vDay;
+  void main(){ gl_FragColor = vec4(uCol, vFace * (0.3 + vDay * 0.7) * uA); }
+`;
 
 interface LoginPlanetProps {
   className?: string;
@@ -358,13 +307,11 @@ export default function LoginPlanet({
 }: LoginPlanetProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLImageElement>(null);
-  // Mobile backdrop: skip WebGL entirely — static image is enough behind the form
   const staticOnly = variant === 'backdrop';
 
   useEffect(() => {
     if (staticOnly) {
-      const img = fallbackRef.current;
-      if (img) img.hidden = false;
+      if (fallbackRef.current) fallbackRef.current.hidden = false;
       return;
     }
 
@@ -379,329 +326,360 @@ export default function LoginPlanet({
     let cleanupScene: (() => void) | null = null;
 
     const showFallback = () => {
-      const img = fallbackRef.current;
-      if (img) img.hidden = false;
-      if (renderer) {
-        renderer.domElement.style.visibility = 'hidden';
-      }
+      if (fallbackRef.current) fallbackRef.current.hidden = false;
+      if (renderer) renderer.domElement.style.visibility = 'hidden';
     };
 
     const boot = async () => {
-      let countries: GeoFeature[] = [];
+      let features: GeoFeature[] = [];
       try {
         const res = await fetch('/globe/countries.geojson');
         const json = await res.json();
-        countries = (json.features || []) as GeoFeature[];
+        features = (json.features || []) as GeoFeature[];
       } catch {
-        countries = [];
+        features = [];
       }
       if (disposed) return;
 
-      const w = wrap.clientWidth || 1;
-      const h = wrap.clientHeight || 1;
-      const dpr = globeDpr();
-
       try {
         renderer = new WebGLRenderer({
-          antialias: false,
+          antialias: isPanel,
           alpha: true,
-          powerPreference: isPanel ? 'high-performance' : 'low-power',
+          powerPreference: 'high-performance',
         });
       } catch {
         showFallback();
         return;
       }
 
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(w, h, false);
-      renderer.setClearColor(new Color(TON.backgroundColor), 1);
-      renderer.outputColorSpace = SRGBColorSpace;
-      renderer.domElement.style.display = 'block';
-      renderer.domElement.style.width = '100%';
-      renderer.domElement.style.height = '100%';
-      // Decorative only — clicks must not zoom / drag the camera
-      renderer.domElement.style.pointerEvents = 'none';
-      wrap.appendChild(renderer.domElement);
+      const canvas = renderer.domElement;
+      canvas.style.cssText =
+        'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab';
+      wrap.appendChild(canvas);
 
       const scene = new Scene();
-      const camera = new PerspectiveCamera(TON.cameraFov, w / h, 0.1, 2000);
-      camera.position.z = TON.cameraDistance;
+      const camera = new PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 0, 3.7);
 
-      const ambient = new AmbientLight('#ffffff', TON.ambientIntensity);
-      const key = new DirectionalLight(TON.keyLightColor, TON.keyLightIntensity);
-      key.position.set(-1.4, 1.1, 0);
-      const rim = new DirectionalLight(TON.rimLightColor, TON.rimLightIntensity);
-      rim.position.set(1.6, -0.6, -1.2);
-      scene.add(ambient, key, rim);
+      const world = new Group();
+      world.rotation.x = 0.32;
+      scene.add(world);
 
-      const axis = new Group();
-      axis.rotation.set(TON.globeRotationX, TON.globeRotationY, TON.globeRotationZ);
-      scene.add(axis);
+      const sun = new Vector3(1, 0.22, 0.45).normalize();
 
-      const points = isPanel ? WORLD_CITIES : sampleLandPoints(countries as GeoFeature[], 28);
-      let flashTimer = 0;
-      let beamId = 0;
+      const seaMat = new ShaderMaterial({
+        uniforms: {
+          uDeep: { value: new Color(COLORS.deep) },
+          uSea: { value: new Color(COLORS.sea) },
+          uSun: { value: sun },
+          uNight: { value: 0.26 },
+        },
+        vertexShader: SEA_VERT,
+        fragmentShader: SEA_FRAG,
+      });
+      world.add(new Mesh(new SphereGeometry(RADIUS * 0.995, 96, 64), seaMat));
 
-      const setCityLabels = (labels: GlobeLabel[]) => {
-        globe
-          .labelsData(labels)
-          .labelLat('lat')
-          .labelLng('lng')
-          .labelText('text')
-          .labelSize(1.35)
-          .labelDotRadius(0.28)
-          .labelColor(() => 'rgba(255, 220, 180, 0.95)')
-          .labelResolution(3)
-          .labelsTransitionDuration(650);
-      };
-
-      const globe = new ThreeGlobe({ waitForGlobeReady: true, animateIn: false })
-        .showGlobe(true)
-        .showAtmosphere(true)
-        .atmosphereColor(TON.atmosphereColor)
-        .atmosphereAltitude(TON.atmosphereAltitude)
-        .showGraticules(false)
-        .globeCurvatureResolution(8)
-        .polygonsData(countries)
-        .polygonCapColor(() => {
-          const c = new Color(TON.continentAreaColor);
-          return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${TON.continentAreaOpacity})`;
-        })
-        .polygonSideColor(() => 'rgba(0,0,0,0)')
-        .polygonStrokeColor(() => {
-          const c = new Color(TON.continentPerimeterColor);
-          return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${TON.continentPerimeterOpacity})`;
-        })
-        .polygonAltitude(() => TON.continentAreaAltitude)
-        .polygonsTransitionDuration(0)
-        .pointsData(points)
-        .pointLat('lat')
-        .pointLng('lng')
-        .pointColor(() => TON.pointColor)
-        .pointAltitude(0.01)
-        .pointRadius((d: NodePoint) => d.size)
-        .pointsMerge(true)
-        .pointsTransitionDuration(0)
-        .arcsData([])
-        .arcStartLat('startLat')
-        .arcStartLng('startLng')
-        .arcEndLat('endLat')
-        .arcEndLng('endLng')
-        .arcColor(() => TON.arcColorFlash)
-        .arcAltitude('altitude')
-        .arcStroke(0.52)
-        .arcDashLength(0.3)
-        .arcDashGap(1.35)
-        .arcDashInitialGap(1)
-        .arcDashAnimateTime(2200)
-        .arcsTransitionDuration(0)
-        .ringsData([])
-        .ringLat('lat')
-        .ringLng('lng')
-        .ringColor(() => (t: number) => `rgba(255, 179, 71, ${Math.max(0, 0.65 * (1 - t))})`)
-        .ringMaxRadius(2.4)
-        .ringPropagationSpeed(2.2)
-        .ringRepeatPeriod(0);
-
-      let arrivalTimer = 0;
-
-      const clearBeam = () => {
-        globe.arcsData([]);
-        globe.ringsData([]);
-        if (isPanel) setCityLabels([]);
-      };
-
-      const startTravelBeam = () => {
-        if (disposed || reduced || points.length < 2) return;
-        window.clearTimeout(arrivalTimer);
-        clearBeam();
-
-        const pair = isPanel
-          ? pickCityPair(points as CityPoint[])
-          : pickTravelPair(points);
-        if (!pair) return;
-
-        beamId += 1;
-        const dist = haversineKm(pair.from, pair.to);
-        const travelMs = 1800 + Math.min(900, dist / 8);
-        const altitude = 0.14 + Math.min(0.3, dist / 38000);
-
-        const beam: ArcLink = {
-          id: beamId,
-          startLat: pair.from.lat,
-          startLng: pair.from.lng,
-          endLat: pair.to.lat,
-          endLng: pair.to.lng,
-          opacity: 1,
-          altitude,
-        };
-
-        globe
-          .arcDashLength(0.28)
-          .arcDashGap(1.5)
-          .arcDashInitialGap(1)
-          .arcDashAnimateTime(travelMs);
-
-        if (isPanel) {
-          const fromName = (pair.from as CityPoint).name;
-          setCityLabels([{ lat: pair.from.lat, lng: pair.from.lng, text: fromName }]);
-        }
-
-        globe.ringsData([{ lat: pair.from.lat, lng: pair.from.lng }]);
-        globe.arcsData([beam]);
-
-        arrivalTimer = window.setTimeout(() => {
-          if (disposed) return;
-          globe.ringsData([{ lat: pair.to.lat, lng: pair.to.lng }]);
-          if (isPanel) {
-            const fromName = (pair.from as CityPoint).name;
-            const toName = (pair.to as CityPoint).name;
-            setCityLabels([
-              { lat: pair.from.lat, lng: pair.from.lng, text: fromName },
-              { lat: pair.to.lat, lng: pair.to.lng, text: toName },
-            ]);
-          }
-        }, Math.max(400, travelMs * 0.88));
-
-        flashTimer = window.setTimeout(() => {
-          if (disposed) return;
-          clearBeam();
-          flashTimer = window.setTimeout(startTravelBeam, 1600 + Math.random() * 1400);
-        }, travelMs + 480);
-      };
-
-      if (!reduced) {
-        flashTimer = window.setTimeout(startTravelBeam, 1200 + Math.random() * 900);
-      }
-
-      const mat = globe.globeMaterial();
-      mat.color.set(TON.globeColor);
-      mat.emissive.set(TON.globeEmissive);
-      mat.shininess = 0;
-      mat.transparent = true;
-      mat.opacity = TON.globeOpacity;
-      mat.map = null;
-
-      axis.add(globe);
-
-      const globeRadius = globe.getGlobeRadius?.() ?? 100;
-
-      const oceanMat = new ShaderMaterial({
-        vertexShader: OCEAN_VERT,
-        fragmentShader: OCEAN_FRAG,
+      const airMat = new ShaderMaterial({
+        uniforms: {
+          uCol: { value: new Color(COLORS.air) },
+          uSun: { value: sun },
+          uA: { value: 1 },
+        },
+        vertexShader: SEA_VERT,
+        fragmentShader: AIR_FRAG,
+        side: BackSide,
+        blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
-        uniforms: {
-          glowColor: { value: new Color(TON.oceanGlowColor) },
-          glowOpacity: { value: 0 },
-          rimOpacity: { value: TON.oceanGlowRimOpacity },
-          rimPower: { value: TON.oceanGlowRimPower },
-          centerPower: { value: TON.oceanGlowCenterPower },
-        },
       });
-      const sphereSeg = isPanel ? 40 : 24;
-      const ocean = new Mesh(
-        new SphereGeometry(globeRadius * TON.oceanGlowRadius, sphereSeg, sphereSeg),
-        oceanMat,
-      );
-      axis.add(ocean);
+      world.add(new Mesh(new SphereGeometry(RADIUS * 1.035, 64, 44), airMat));
 
-      // Plasma is the heaviest shader — keep only on desktop panel
-      let plasmaMat: ShaderMaterial | null = null;
-      let plasma: Mesh | null = null;
-      if (isPanel) {
-        plasmaMat = new ShaderMaterial({
-          vertexShader: PLASMA_VERT,
-          fragmentShader: PLASMA_FRAG,
-          transparent: true,
-          depthWrite: false,
-          uniforms: {
-            glowColor: { value: new Color(TON.plasmaGlowColor) },
-            hotColor: { value: new Color(TON.plasmaGlowHotColor) },
-            glowOpacity: { value: TON.plasmaGlowOpacity },
-            arcCenter: { value: TON.plasmaGlowArcCenter },
-            arcSpan: { value: TON.plasmaGlowArcSpan },
-            glowWidth: { value: TON.plasmaGlowWidth },
-            rimPower: { value: TON.plasmaGlowRimPower },
-            noiseAmount: { value: TON.plasmaGlowNoise },
-            flowSpeed: { value: TON.plasmaGlowSpeed },
-            time: { value: 0 },
-          },
-        });
-        plasma = new Mesh(
-          new SphereGeometry(globeRadius * TON.plasmaGlowRadius, sphereSeg, sphereSeg),
-          plasmaMat,
+      const polys = extractLand(features);
+      const landPts = sampleLandPoints(polys, isPanel ? 1.7 : 2.4);
+      const pos = new Float32Array(landPts.length * 3);
+      const cityAttr = new Float32Array(landPts.length);
+      landPts.forEach(([lng, lat], i) => {
+        latLngToVec(lng, lat, RADIUS * 1.002).toArray(pos, i * 3);
+        const noise = Math.abs(Math.sin(lng * 12.9898 + lat * 78.233) * 43758.5453) % 1;
+        cityAttr[i] = noise < 0.34 * (1 - Math.min(1, Math.abs(lat) / 72) * 0.75) ? 1 : 0;
+      });
+      const landGeo = new BufferGeometry();
+      landGeo.setAttribute('position', new BufferAttribute(pos, 3));
+      landGeo.setAttribute('aCity', new BufferAttribute(cityAttr, 1));
+      const landMat = new ShaderMaterial({
+        uniforms: {
+          uDay: { value: new Color(COLORS.land) },
+          uDark: { value: new Color(COLORS.landNight) },
+          uCity: { value: new Color(COLORS.city) },
+          uSun: { value: sun },
+          uSize: { value: 2.4 * Math.min(getMobileDpr(), 2) },
+        },
+        vertexShader: LAND_VERT,
+        fragmentShader: LAND_FRAG,
+        transparent: true,
+        depthWrite: false,
+      });
+      world.add(new Points(landGeo, landMat));
+
+      const coastPos: number[] = [];
+      for (const poly of polys) {
+        const ring = poly.outer;
+        for (let i = 1; i < ring.length; i++) {
+          if (Math.abs(ring[i][0] - ring[i - 1][0]) > 170) continue;
+          const a = latLngToVec(ring[i - 1][0], ring[i - 1][1], RADIUS * 1.006);
+          const b = latLngToVec(ring[i][0], ring[i][1], RADIUS * 1.006);
+          coastPos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        }
+      }
+      const coastGeo = new BufferGeometry();
+      coastGeo.setAttribute('position', new BufferAttribute(new Float32Array(coastPos), 3));
+      const coastMat = new ShaderMaterial({
+        uniforms: {
+          uCol: { value: new Color(COLORS.coast) },
+          uSun: { value: sun },
+          uA: { value: 0.9 },
+        },
+        vertexShader: COAST_VERT,
+        fragmentShader: COAST_FRAG,
+        transparent: true,
+        depthWrite: false,
+      });
+      world.add(new LineSegments(coastGeo, coastMat));
+
+      const gridPos: number[] = [];
+      const pushSeg = (a: Vector3, b: Vector3) => gridPos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      for (let lat = -60; lat <= 60; lat += 30) {
+        for (let i = 0; i < 120; i++) {
+          pushSeg(
+            latLngToVec(i * 3 - 180, lat, RADIUS * 1.003),
+            latLngToVec((i + 1) * 3 - 180, lat, RADIUS * 1.003),
+          );
+        }
+      }
+      for (let lng = -180; lng < 180; lng += 30) {
+        for (let i = 0; i < 60; i++) {
+          pushSeg(
+            latLngToVec(lng, i * 3 - 90, RADIUS * 1.003),
+            latLngToVec(lng, (i + 1) * 3 - 90, RADIUS * 1.003),
+          );
+        }
+      }
+      const gridGeo = new BufferGeometry();
+      gridGeo.setAttribute('position', new BufferAttribute(new Float32Array(gridPos), 3));
+      world.add(
+        new LineSegments(
+          gridGeo,
+          new LineBasicMaterial({
+            color: COLORS.grid,
+            transparent: true,
+            opacity: 0.1,
+            depthWrite: false,
+          }),
+        ),
+      );
+
+      const orbit = new Group();
+      orbit.rotation.set(1.16, 0, 0.34);
+      scene.add(orbit);
+      const orbitPts: number[] = [];
+      for (let i = 0; i <= 240; i++) {
+        const a = (i / 240) * Math.PI * 2;
+        orbitPts.push(Math.cos(a) * RADIUS * 1.42, 0, Math.sin(a) * RADIUS * 1.42);
+      }
+      const orbitGeo = new BufferGeometry();
+      orbitGeo.setAttribute('position', new BufferAttribute(new Float32Array(orbitPts), 3));
+      orbit.add(
+        new LineLoop(
+          orbitGeo,
+          new LineBasicMaterial({
+            color: COLORS.accent,
+            transparent: true,
+            opacity: 0.34,
+            depthWrite: false,
+          }),
+        ),
+      );
+      const satObjs = [0, 0.38, 0.71].map((phase, i) => {
+        const mesh = new Mesh(
+          new SphereGeometry(0.016, 10, 8),
+          new MeshBasicMaterial({ color: COLORS.accent, transparent: true, opacity: 0.95 }),
         );
-        axis.add(plasma);
+        orbit.add(mesh);
+        return { mesh, phase, speed: 0.06 + i * 0.017 };
+      });
+
+      const routesGroup = new Group();
+      world.add(routesGroup);
+      type RouteAnim = { head: Line; curve: Vector3[]; phase: number; speed: number };
+      const routeAnims: RouteAnim[] = [];
+      ROUTES.forEach(([fromName, toName], i) => {
+        const from = CITY_BY_NAME[fromName];
+        const to = CITY_BY_NAME[toName];
+        if (!from || !to) return;
+        const curve = greatArc([from.lng, from.lat], [to.lng, to.lat], 72, 0.58);
+        const color = i % 4 === 3 ? COLORS.warn : COLORS.accent;
+        routesGroup.add(
+          new Line(
+            new BufferGeometry().setFromPoints(curve),
+            new LineBasicMaterial({ color, transparent: true, opacity: 0.34, depthWrite: false }),
+          ),
+        );
+        const headGeo = new BufferGeometry();
+        headGeo.setAttribute('position', new BufferAttribute(new Float32Array(TRAIL * 3), 3));
+        const head = new Line(
+          headGeo,
+          new LineBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 0.95,
+            blending: AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
+        routesGroup.add(head);
+        routeAnims.push({ head, curve, phase: (i * 0.173) % 1, speed: 0.16 + (i % 5) * 0.012 });
+      });
+
+      const glowTex = makeGlowTexture();
+      const ringTex = makeRingTexture();
+      const markers = CITIES.map((city, i) => {
+        const p = latLngToVec(city.lng, city.lat, RADIUS * 1.012);
+        const color = city.v > 80 ? COLORS.warn : COLORS.accent;
+        const glow = new Sprite(
+          new SpriteMaterial({
+            map: glowTex,
+            color,
+            transparent: true,
+            depthWrite: false,
+            blending: AdditiveBlending,
+          }),
+        );
+        glow.position.copy(p);
+        glow.scale.setScalar(0.07 + (city.v / 100) * 0.05);
+        world.add(glow);
+        const ring = new Sprite(
+          new SpriteMaterial({
+            map: ringTex,
+            color,
+            transparent: true,
+            opacity: 0.7,
+            depthWrite: false,
+            blending: AdditiveBlending,
+          }),
+        );
+        ring.position.copy(p);
+        world.add(ring);
+        return { ring, phase: (i * 0.29) % 1, base: 0.06 + (city.v / 100) * 0.06 };
+      });
+
+      let dragging: { x: number; y: number } | null = null;
+      let spinVel = 0;
+      const onDown = (e: PointerEvent) => {
+        dragging = { x: e.clientX, y: e.clientY };
+        canvas.style.cursor = 'grabbing';
+        canvas.setPointerCapture(e.pointerId);
+      };
+      const onMove = (e: PointerEvent) => {
+        if (!dragging) return;
+        const dx = (e.clientX - dragging.x) * 0.006;
+        const dy = (e.clientY - dragging.y) * 0.005;
+        world.rotation.y += dx;
+        world.rotation.x = Math.max(-1.1, Math.min(1.1, world.rotation.x + dy));
+        spinVel = dx * 0.35;
+        dragging = { x: e.clientX, y: e.clientY };
+      };
+      const onUp = () => {
+        dragging = null;
+        canvas.style.cursor = 'grab';
+      };
+      if (isPanel) {
+        canvas.addEventListener('pointerdown', onDown);
+        canvas.addEventListener('pointermove', onMove);
+        canvas.addEventListener('pointerup', onUp);
+        canvas.addEventListener('pointercancel', onUp);
+      } else {
+        canvas.style.pointerEvents = 'none';
       }
 
-      // Soft parallax only — no OrbitControls (click/zoom caused square crop + zoom-in)
-      const pointer = new Vector2(0, 0);
-      const onPointer = (e: PointerEvent) => {
-        const rect = wrap.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      const resize = () => {
+        if (!renderer || disposed) return;
+        const w = Math.max(1, wrap.clientWidth);
+        const h = Math.max(1, wrap.clientHeight);
+        renderer.setPixelRatio(Math.min(getMobileDpr(), 2));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
       };
-      if (isPanel) window.addEventListener('pointermove', onPointer, { passive: true });
+      const ro = new ResizeObserver(resize);
+      ro.observe(wrap);
+      resize();
 
-      const baseZ = TON.cameraDistance;
-      camera.position.set(0, 0, baseZ);
-
-      // ~30fps is enough for a decorative slow-rotating globe
-      const frameInterval = 1000 / 30;
-      let last = performance.now();
-      let lastFrame = 0;
+      let running = true;
+      const t0 = performance.now();
       const tick = (now: number) => {
-        if (disposed || !renderer) return;
+        if (disposed || !renderer || !running) return;
         raf = requestAnimationFrame(tick);
         if (document.hidden) return;
-        if (now - lastFrame < frameInterval) return;
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        lastFrame = now;
-
-        if (!reduced) {
-          axis.rotation.y += dt * TON.rotationSpeed * 0.35;
-          if (plasmaMat) plasmaMat.uniforms.time.value = now * 0.001;
+        const t = (now - t0) / 1000;
+        if (!dragging) {
+          world.rotation.y += (reduced ? 0 : 0.03) * 0.016 + spinVel;
+          spinVel *= 0.94;
         }
+        const sunT = reduced ? 0.6 : t * ((Math.PI * 2) / 90);
+        sun.set(Math.cos(sunT), 0.22, Math.sin(sunT)).normalize();
 
-        const targetX = pointer.x * 14;
-        const targetY = -pointer.y * 10;
-        camera.position.x += (targetX - camera.position.x) * 0.04;
-        camera.position.y += (targetY - camera.position.y) * 0.04;
-        camera.position.z = baseZ;
-        camera.lookAt(0, 0, 0);
+        routeAnims.forEach((rt) => {
+          const n = rt.curve.length;
+          const headT = (t * rt.speed + rt.phase) % 1;
+          const attr = rt.head.geometry.getAttribute('position') as BufferAttribute;
+          for (let i = 0; i < TRAIL; i++) {
+            const f = Math.max(0, headT - i * (TRAIL_SPAN / TRAIL)) * (n - 1);
+            const k = Math.min(n - 2, f | 0);
+            const u = f - k;
+            const a = rt.curve[k];
+            const b = rt.curve[k + 1];
+            attr.setXYZ(i, a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u);
+          }
+          attr.needsUpdate = true;
+          (rt.head.material as LineBasicMaterial).opacity =
+            0.95 * Math.min(1, Math.sin(headT * Math.PI) * 2.4);
+        });
+
+        markers.forEach((m) => {
+          const p = (t * 0.5 + m.phase) % 1;
+          m.ring.scale.setScalar(m.base * (1 + p * 3.2));
+          (m.ring.material as SpriteMaterial).opacity = (1 - p) * 0.55;
+        });
+
+        satObjs.forEach((s) => {
+          const a = ((t * s.speed + s.phase) % 1) * Math.PI * 2;
+          s.mesh.position.set(Math.cos(a) * RADIUS * 1.42, 0, Math.sin(a) * RADIUS * 1.42);
+        });
+
+        renderer.setClearColor(new Color(BG), 0);
         renderer.render(scene, camera);
       };
       raf = requestAnimationFrame(tick);
 
-      const onResize = () => {
-        if (!renderer || disposed) return;
-        const nw = wrap.clientWidth || 1;
-        const nh = wrap.clientHeight || 1;
-        camera.aspect = nw / nh;
-        camera.updateProjectionMatrix();
-        renderer.setPixelRatio(globeDpr());
-        renderer.setSize(nw, nh, false);
-      };
-      const ro = new ResizeObserver(onResize);
-      ro.observe(wrap);
-
       cleanupScene = () => {
+        running = false;
         cancelAnimationFrame(raf);
-        window.clearTimeout(flashTimer);
-        window.clearTimeout(arrivalTimer);
         ro.disconnect();
-        if (isPanel) window.removeEventListener('pointermove', onPointer);
-        ocean.geometry.dispose();
-        oceanMat.dispose();
-        plasma?.geometry.dispose();
-        plasmaMat?.dispose();
+        canvas.removeEventListener('pointerdown', onDown);
+        canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerup', onUp);
+        canvas.removeEventListener('pointercancel', onUp);
+        seaMat.dispose();
+        airMat.dispose();
+        landMat.dispose();
+        landGeo.dispose();
+        coastMat.dispose();
+        coastGeo.dispose();
+        gridGeo.dispose();
+        glowTex.dispose();
+        ringTex.dispose();
         renderer?.dispose();
-        if (renderer?.domElement.parentElement === wrap) {
-          wrap.removeChild(renderer.domElement);
-        }
+        if (canvas.parentElement === wrap) wrap.removeChild(canvas);
       };
 
       if (disposed) {
@@ -720,11 +698,7 @@ export default function LoginPlanet({
   }, [ready, variant, staticOnly]);
 
   return (
-    <div
-      ref={wrapRef}
-      className={`absolute inset-0 overflow-hidden ${className}`}
-      aria-hidden
-    >
+    <div ref={wrapRef} className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden>
       <img
         ref={fallbackRef}
         src="/globe/ton-fallback.webp"
@@ -733,7 +707,15 @@ export default function LoginPlanet({
         className="absolute inset-0 h-full w-full object-contain opacity-90"
       />
       {variant === 'panel' ? (
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#10161f]/40" />
+        <>
+          <div className="pointer-events-none absolute inset-0 z-10">
+            <i className="absolute left-3 top-3 h-6 w-6 border-l border-t border-[#49b3ff]/55" />
+            <i className="absolute right-3 top-3 h-6 w-6 border-r border-t border-[#49b3ff]/55" />
+            <i className="absolute bottom-3 left-3 h-6 w-6 border-b border-l border-[#49b3ff]/55" />
+            <i className="absolute bottom-3 right-3 h-6 w-6 border-b border-r border-[#49b3ff]/55" />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#10161f]/40" />
+        </>
       ) : (
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#10161f]/55 via-[#10161f]/25 to-[#10161f]/90" />
       )}
