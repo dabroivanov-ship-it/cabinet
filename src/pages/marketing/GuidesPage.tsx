@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ReactElement } from 'react';
 import { guidesApi, type GuideCategoryPublic } from '../../api/guides';
 import MarketingLayout from './MarketingLayout';
+import { sanitizeMarketingHtml } from '@/utils/sanitizeMarketingHtml';
 
 const CATEGORY_ICONS: Record<string, ReactElement> = {
   routers: (
@@ -89,7 +90,7 @@ function mapApiCategory(cat: GuideCategoryPublic, locale: string) {
       href: `/${page.slug}`,
       label: resolveText(page.link_label, locale),
     })),
-    footerHtml: resolveText(cat.footer_html || undefined, locale),
+    footerHtml: sanitizeMarketingHtml(resolveText(cat.footer_html || undefined, locale)),
   };
 }
 
@@ -180,7 +181,7 @@ export default function GuidesPage() {
               {cat.footerHtml ? (
                 <p
                   className="mt-auto border-t border-dark-700/50 pt-4 text-xs leading-relaxed text-dark-500"
-                  dangerouslySetInnerHTML={{ __html: cat.footerHtml }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeMarketingHtml(cat.footerHtml) }}
                 />
               ) : (
                 <div className="mt-auto" />

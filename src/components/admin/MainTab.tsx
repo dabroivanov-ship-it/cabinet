@@ -1,14 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { brandingApi } from '../../api/branding';
 import { Toggle } from './Toggle';
-import {
-  DEFAULT_HOME_RECOMMENDED_APPS,
-  HOME_APP_PROVIDER_OPTIONS,
-  type HomeAppProviderId,
-} from '../../pages/marketing/homeRecommendedApps';
 
-/** Core product toggles: email auth, gift, routers, guides, server status, home apps. */
+/** Core product toggles: email auth, gift, routers, guides, server status. */
 export function MainTab() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -36,11 +32,6 @@ export function MainTab() {
   const { data: serverStatusSettings } = useQuery({
     queryKey: ['server-status-enabled'],
     queryFn: brandingApi.getServerStatusEnabled,
-  });
-
-  const { data: recommendedApps } = useQuery({
-    queryKey: ['home-recommended-apps'],
-    queryFn: brandingApi.getHomeRecommendedApps,
   });
 
   const updateEmailAuthMutation = useMutation({
@@ -80,26 +71,6 @@ export function MainTab() {
       queryClient.invalidateQueries({ queryKey: ['site-features'] });
     },
   });
-
-  const updateRecommendedAppsMutation = useMutation({
-    mutationFn: (data: { enabled?: boolean; apps?: string[] }) =>
-      brandingApi.updateHomeRecommendedApps(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['home-recommended-apps'] });
-      queryClient.invalidateQueries({ queryKey: ['site-features'] });
-    },
-  });
-
-  const appsEnabled = recommendedApps?.enabled ?? DEFAULT_HOME_RECOMMENDED_APPS.enabled;
-  const selectedApps = (recommendedApps?.apps ?? DEFAULT_HOME_RECOMMENDED_APPS.apps) as HomeAppProviderId[];
-
-  const toggleApp = (appId: HomeAppProviderId) => {
-    const next = selectedApps.includes(appId)
-      ? selectedApps.filter((id) => id !== appId)
-      : [...selectedApps, appId];
-    if (next.length === 0) return;
-    updateRecommendedAppsMutation.mutate({ apps: next });
-  };
 
   return (
     <div className="space-y-6">
@@ -172,60 +143,22 @@ export function MainTab() {
               disabled={updateServerStatusMutation.isPending}
             />
           </div>
-
-          <div className="rounded-xl bg-dark-700/30 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <span className="font-medium text-dark-100">
-                  {t('admin.settings.recommendedAppsEnabled')}
-                </span>
-                <p className="text-sm text-dark-400">
-                  {t('admin.settings.recommendedAppsEnabledDesc')}
-                </p>
-              </div>
-              <Toggle
-                checked={appsEnabled}
-                onChange={() => updateRecommendedAppsMutation.mutate({ enabled: !appsEnabled })}
-                disabled={updateRecommendedAppsMutation.isPending}
-              />
-            </div>
-
-            {appsEnabled && (
-              <div className="mt-4 border-t border-dark-600/50 pt-4">
-                <p className="mb-3 text-sm font-medium text-dark-200">
-                  {t('admin.settings.recommendedAppsSelect')}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {HOME_APP_PROVIDER_OPTIONS.map((option) => {
-                    const active = selectedApps.includes(option.id);
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => toggleApp(option.id)}
-                        disabled={
-                          updateRecommendedAppsMutation.isPending ||
-                          (active && selectedApps.length === 1)
-                        }
-                        className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                          active
-                            ? 'border-accent-500/50 bg-accent-500/15 text-accent-300'
-                            : 'border-dark-600 bg-dark-800/60 text-dark-400 hover:border-dark-500 hover:text-dark-200'
-                        } disabled:cursor-not-allowed disabled:opacity-50`}
-                      >
-                        {option.name}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-2 text-xs text-dark-500">
-                  {t('admin.settings.recommendedAppsSelectHint')}
-                </p>
-              </div>
-            )}
-          </div>
         </div>
       </div>
+
+      <p className="text-sm text-dark-400">
+        {t(
+          'admin.settings.homepageFromMain',
+          'Блок рекомендуемых приложений на главной — в разделе',
+        )}{' '}
+        <Link
+          to="/admin/settings?section=homepage"
+          className="text-accent-400 hover:text-accent-300"
+        >
+          {t('admin.settings.homepage', 'Главная страница')}
+        </Link>
+        .
+      </p>
     </div>
   );
 }

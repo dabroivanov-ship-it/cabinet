@@ -49,6 +49,7 @@ export const SETTINGS_TREE: SettingsTreeConfig = {
     { id: 'favorites', iconType: 'star' },
     { id: 'main', icon: '⚙️' },
     { id: 'branding', icon: '🎨' },
+    { id: 'homepage', icon: '🏠' },
     { id: 'site-content', icon: '📚' },
     { id: 'analytics', icon: '📊' },
     { id: 'buttons', icon: '📱' },

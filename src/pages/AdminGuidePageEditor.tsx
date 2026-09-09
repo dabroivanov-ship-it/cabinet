@@ -11,9 +11,8 @@ import {
   MARKETING_TITLES,
 } from '../pages/marketing/contentMap';
 import { AdminRichTextEditor } from '../components/admin/AdminRichTextEditor';
-import type { MarketingPageId } from '../pages/marketing/pages';
 
-function isMarketingPageId(value: string): value is MarketingPageId {
+function isMarketingPageId(value: string): value is keyof typeof MARKETING_CONTENT {
   return value in MARKETING_CONTENT;
 }
 

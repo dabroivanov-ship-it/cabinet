@@ -3,8 +3,6 @@ import seoManifest from './seoManifest.json';
 
 import routers from './content/routers.html?raw';
 import guides from './content/guides.html?raw';
-import privacy from './content/privacy.html?raw';
-import offer from './content/offer.html?raw';
 import openwrt_routers from './content/openwrt-routers.html?raw';
 import keenetic from './content/keenetic.html?raw';
 import netis from './content/netis.html?raw';
@@ -15,11 +13,11 @@ import zapret from './content/zapret.html?raw';
 import youtube_8k from './content/youtube-8k.html?raw';
 import happ_android_tv from './content/happ-android-tv.html?raw';
 
-const RAW_BY_ID: Record<MarketingPageId, string> = {
+type StaticMarketingPageId = Exclude<MarketingPageId, 'privacy' | 'offer'>;
+
+const RAW_BY_ID: Record<StaticMarketingPageId, string> = {
   routers,
   guides,
-  privacy,
-  offer,
   'openwrt-routers': openwrt_routers,
   keenetic,
   netis,
@@ -31,7 +29,7 @@ const RAW_BY_ID: Record<MarketingPageId, string> = {
   'happ-android-tv': happ_android_tv,
 };
 
-export const MARKETING_CONTENT: Record<MarketingPageId, string> = { ...RAW_BY_ID };
+export const MARKETING_CONTENT: Record<StaticMarketingPageId, string> = { ...RAW_BY_ID };
 
 export const MARKETING_TITLES = Object.fromEntries(
   (Object.keys(seoManifest.pages) as MarketingPageId[]).map((id) => [

@@ -75,12 +75,21 @@ export function AppWithNavigator() {
             <TooltipProvider>
               <ToastProvider>
                 <WebSocketProvider>
-                  <Twemoji options={TWEMOJI_OPTIONS}>
-                    {/* Global: works even on pages without AppShell (e.g. TopUpResult) */}
-                    <WebSocketNotifications />
-                    <SuccessNotificationModal />
-                    <App />
-                  </Twemoji>
+                  {/* Twemoji walks the whole tree on every DOM change — skip it on the
+                      public site so /guides and articles stay responsive. */}
+                  {isTelegram ? (
+                    <Twemoji options={TWEMOJI_OPTIONS}>
+                      <WebSocketNotifications />
+                      <SuccessNotificationModal />
+                      <App />
+                    </Twemoji>
+                  ) : (
+                    <>
+                      <WebSocketNotifications />
+                      <SuccessNotificationModal />
+                      <App />
+                    </>
+                  )}
                 </WebSocketProvider>
               </ToastProvider>
             </TooltipProvider>

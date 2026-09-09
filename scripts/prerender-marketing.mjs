@@ -56,14 +56,27 @@ function applySeoHead(html, { title, description, canonical }) {
   return out;
 }
 
+function sanitizeSeoBody(inner) {
+  return String(inner)
+    .replace(/<(script|iframe|object|embed|link|style|meta|base)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(script|iframe|object|embed|link|style|meta|base)\b[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/<\/noscript>/gi, '')
+    .replace(/<noscript/gi, '<span');
+}
+
 function injectSeoFallback(html, inner) {
   const cleaned = html.replace(
     /<div id="root">\s*<div id="prerender"[\s\S]*?<\/div>\s*<\/div>/i,
     '<div id="root"></div>',
   );
-  const seoBlock = `<div id="seo-static" class="seo-static-fallback" aria-hidden="true">${inner}</div>`;
-  if (/<div id="seo-static"/i.test(cleaned)) {
-    return cleaned.replace(/<div id="seo-static"[\s\S]*?<\/div>/i, seoBlock);
+  // noscript: crawlers without JS see the article; browsers do not parse it as live DOM
+  const seoBlock = `<noscript id="seo-static">${sanitizeSeoBody(inner)}</noscript>`;
+  if (/id="seo-static"/i.test(cleaned)) {
+    return cleaned.replace(
+      /<noscript id="seo-static">[\s\S]*?<\/noscript>|<div id="seo-static"[^>]*>[\s\S]*?<\/div>/i,
+      seoBlock,
+    );
   }
   return cleaned.replace(/<div id="root"><\/div>/i, `<div id="root"></div>\n    ${seoBlock}`);
 }
@@ -162,7 +175,13 @@ function main() {
   );
   count += 1;
 
+  const skipPrerender = new Set(['privacy', 'offer']);
+
   for (const [slug, meta] of Object.entries(manifest.pages)) {
+    if (skipPrerender.has(slug)) {
+      console.log(`[prerender] skip ${slug}: served from admin info pages`);
+      continue;
+    }
     const filePath = path.join(contentDir, meta.file);
     if (!fs.existsSync(filePath)) {
       console.warn(`[prerender] skip ${slug}: missing ${meta.file}`);

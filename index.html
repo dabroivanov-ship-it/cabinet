@@ -55,7 +55,7 @@
       body {
         background-color: #0a0f1a;
       }
-      /* Crawler-only fallback: visible in HTML source, hidden for users before/after React */
+      /* Legacy crawler fallback (older SEO HTML used a live #seo-static div). */
       .seo-static-fallback,
       #root #prerender {
         position: absolute !important;
@@ -72,6 +72,12 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        var n = document.getElementById('seo-static');
+        if (n) n.parentNode.removeChild(n);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
