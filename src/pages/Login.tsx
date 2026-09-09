@@ -430,9 +430,9 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Split layout: planet left / form right (stacked on mobile) */}
+        {/* Split layout: compact globe on phones, smaller globe on desktop */}
         <div
-          className="relative z-10 mx-auto grid min-h-[100dvh] w-full max-w-7xl grid-cols-1 lg:grid-cols-2"
+          className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 lg:min-h-[100dvh] lg:grid-cols-2"
           style={{
             paddingTop:
               safeTop > 0
@@ -440,31 +440,25 @@ export default function Login() {
                 : 'calc(5rem + env(safe-area-inset-top, 0px))',
           }}
         >
-          {/* Left: planet panel */}
           <motion.div
-            className="relative hidden min-h-[calc(100dvh-5rem)] lg:block"
-            initial={{ opacity: 0, x: -24 }}
-            animate={splashDone ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.12 : 0 }}
+            className="relative mx-auto h-[200px] w-full max-w-sm sm:h-[240px] lg:mx-0 lg:h-auto lg:min-h-[calc(100dvh-5rem)] lg:max-w-none"
+            initial={{ opacity: 0, y: -12 }}
+            animate={splashDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.12 : 0 }}
           >
-            <div className="absolute inset-0">
-              <LoginPlanet ready={splashDone} variant="panel" />
+            <div className="absolute inset-0 lg:inset-[14%_10%]">
+              <LoginPlanet ready={splashDone} />
             </div>
           </motion.div>
 
-          {/* Right: auth form */}
           <motion.div
-            className="relative flex min-h-[calc(100dvh-5rem)] items-start justify-center border-dark-700/20 px-4 pb-8 pt-2 sm:items-center sm:px-8 sm:pb-10 lg:border-l lg:px-10 xl:px-14"
+            className="relative flex items-start justify-center border-dark-700/20 px-4 pb-8 pt-1 sm:items-center sm:px-8 sm:pb-10 lg:min-h-[calc(100dvh-5rem)] lg:border-l lg:px-10 lg:pt-2 xl:px-14"
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={
               splashDone ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.98 }
             }
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.16 : 0 }}
           >
-            {/* Mobile planet backdrop */}
-            <div className="pointer-events-none absolute inset-0 opacity-50 lg:hidden">
-              <LoginPlanet ready={splashDone} variant="backdrop" />
-            </div>
 
             <div className="relative w-full max-w-md space-y-4 sm:space-y-6">
           {/* Referral Banner */}
