@@ -441,12 +441,12 @@ export default function Login() {
           }}
         >
           <motion.div
-            className="relative mx-auto h-[200px] w-full max-w-sm sm:h-[240px] lg:mx-0 lg:h-auto lg:min-h-[calc(100dvh-5rem)] lg:max-w-none"
+            className="relative mx-auto h-[240px] w-full max-w-sm sm:h-[280px] lg:mx-0 lg:h-auto lg:min-h-[calc(100dvh-5rem)] lg:max-w-none"
             initial={{ opacity: 0, y: -12 }}
             animate={splashDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.12 : 0 }}
           >
-            <div className="absolute inset-0 lg:inset-[14%_10%]">
+            <div className="absolute inset-0 lg:inset-[6%_4%]">
               <LoginPlanet ready={splashDone} />
             </div>
           </motion.div>
