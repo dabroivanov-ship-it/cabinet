@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import apiClient from './client';
 
 export type InfoPageType = 'page' | 'faq';
@@ -82,6 +83,20 @@ export const infoPagesApi = {
       `/cabinet/info-pages/${encodeURIComponent(slug)}`,
     );
     return response.data;
+  },
+
+  getForTab: async (tab: ReplacesTab): Promise<InfoPage | null> => {
+    try {
+      const response = await apiClient.get<InfoPage>(
+        `/cabinet/info-pages/for-tab/${encodeURIComponent(tab)}`,
+      );
+      return response.data;
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 404) {
+        return null;
+      }
+      throw err;
+    }
   },
 
   // Admin endpoints

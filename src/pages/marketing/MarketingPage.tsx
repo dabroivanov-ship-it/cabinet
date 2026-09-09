@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type MouseEvent as ReactMouseEvent } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -7,10 +7,11 @@ import MarketingLayout from './MarketingLayout';
 import MarketingLegalPage from './MarketingLegalPage';
 import { MARKETING_CONTENT, MARKETING_DESCRIPTIONS, MARKETING_TITLES } from './contentMap';
 import type { MarketingPageId } from './pages';
+import { needsFontAwesome, sanitizeMarketingHtml } from '@/utils/sanitizeMarketingHtml';
 
 const FA_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
 
-function isMarketingPageId(value: string): value is MarketingPageId {
+function isMarketingPageId(value: string): value is keyof typeof MARKETING_CONTENT {
   return value in MARKETING_CONTENT;
 }
 
@@ -117,21 +118,12 @@ export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) 
     staleTime: 60_000,
   });
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (!document.querySelector('link[data-mh-fa="1"]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = FA_CSS;
-      link.dataset.mhFa = '1';
-      document.head.appendChild(link);
-    }
-  }, [id]);
-
   const staticFallback = id && isMarketingPageId(id);
-  const htmlContent =
-    resolveText(apiPage?.content, locale) ||
-    (staticFallback ? MARKETING_CONTENT[id] : '');
+  const htmlContent = useMemo(() => {
+    const raw =
+      resolveText(apiPage?.content, locale) || (staticFallback ? MARKETING_CONTENT[id] : '');
+    return sanitizeMarketingHtml(raw);
+  }, [apiPage?.content, locale, staticFallback, id]);
   const pageTitle =
     resolveText(apiPage?.meta_title, locale) ||
     resolveText(apiPage?.title, locale) ||
@@ -139,6 +131,21 @@ export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) 
   const pageDescription =
     resolveText(apiPage?.meta_description, locale) ||
     (staticFallback ? MARKETING_DESCRIPTIONS[id] : '');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (!needsFontAwesome(htmlContent)) return;
+    if (document.querySelector('link[data-mh-fa="1"]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = FA_CSS;
+    link.media = 'print';
+    link.onload = () => {
+      link.media = 'all';
+    };
+    link.dataset.mhFa = '1';
+    document.head.appendChild(link);
+  }, [id, htmlContent]);
 
   useEffect(() => {
     if (articleRef.current) prepareCopyButtons(articleRef.current);
@@ -172,7 +179,13 @@ export default function MarketingPage({ pageId }: { pageId?: MarketingPageId }) 
 
   const hasStatic = isMarketingPageId(id);
   if (isLoading) {
-    return null;
+    return (
+      <MarketingLayout title={pageTitle} description={pageDescription} path={`/${id}`}>
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center text-sm text-dark-400">
+          Загрузка…
+        </div>
+      </MarketingLayout>
+    );
   }
   if (!hasStatic && !apiPage) {
     return <Navigate to="/" replace />;

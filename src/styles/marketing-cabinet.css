@@ -116,8 +116,7 @@
   @apply border-success-500/40 bg-success-500/15 text-success-400;
 }
 
-.mh-prose .mh-code,
-.mh-prose [class~='relative']:has(> pre) {
+.mh-prose .mh-code {
   position: relative;
   display: block;
   margin: 0.85rem 0 1.25rem;

@@ -16,6 +16,7 @@ import { SettingsTab } from '../components/admin/SettingsTab';
 import { SettingsTreeSidebar } from '../components/admin/SettingsTreeSidebar';
 import { SettingsMobileTabs } from '../components/admin/SettingsMobileTabs';
 import { SettingsSearchMobile, SettingsSearchResults } from '../components/admin/SettingsSearch';
+import { HomepageTab } from '../components/admin/HomepageTab';
 import { SiteContentTab } from '../components/admin/SiteContentTab';
 import AdminChannelSubscriptions from './AdminChannelSubscriptions';
 import { PermissionGate } from '../components/auth/PermissionGate';
@@ -63,7 +64,7 @@ const isVersionSetting = (setting: SettingDefinition) =>
 export default function AdminSettings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { capabilities } = usePlatform();
 
   const sectionFromUrl = searchParams.get('section');
@@ -85,6 +86,21 @@ export default function AdminSettings() {
       setActiveSection(sectionFromUrl);
     }
   }, [sectionFromUrl, activeSection]);
+
+  const handleSectionChange = useCallback(
+    (sectionId: string) => {
+      setActiveSection(sectionId);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('section', sectionId);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   // Queries
   const { data: themeColors } = useQuery({
@@ -207,11 +223,11 @@ export default function AdminSettings() {
     (setting: SettingDefinition) => {
       const location = findTreeLocation(setting.category.key);
       if (location) {
-        setActiveSection(location.subItemId);
+        handleSectionChange(location.subItemId);
       }
       setSearchQuery(setting.key);
     },
-    [setActiveSection, setSearchQuery],
+    [handleSectionChange, setSearchQuery],
   );
 
   // Get the display title for the current section
@@ -250,6 +266,8 @@ export default function AdminSettings() {
         return <BrandingTab accentColor={themeColors?.accent} />;
       case 'main':
         return <MainTab />;
+      case 'homepage':
+        return <HomepageTab />;
       case 'buttons':
         return <MenuEditorTab />;
       case 'site-content':
@@ -281,7 +299,7 @@ export default function AdminSettings() {
           );
         }
         // Unknown section — fallback to branding
-        setActiveSection('branding');
+        handleSectionChange('branding');
         return null;
     }
   };
@@ -292,7 +310,7 @@ export default function AdminSettings() {
       <div className="space-y-4 pb-4 lg:hidden">
         <SettingsMobileTabs
           activeSection={activeSection}
-          setActiveSection={setActiveSection}
+          setActiveSection={handleSectionChange}
           favoritesCount={favorites.length}
         />
         <SettingsSearchMobile
@@ -326,7 +344,7 @@ export default function AdminSettings() {
           </div>
           <SettingsTreeSidebar
             activeSection={activeSection}
-            onSectionChange={setActiveSection}
+            onSectionChange={handleSectionChange}
             favoritesCount={favorites.length}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -341,7 +359,7 @@ export default function AdminSettings() {
           {activeTreeInfo && !searchQuery.trim() && (
             <div className="mb-2 flex items-center gap-1.5 text-xs">
               <button
-                onClick={() => setActiveSection(activeTreeInfo.group.children[0].id)}
+                onClick={() => handleSectionChange(activeTreeInfo.group.children[0].id)}
                 className="text-dark-500 transition-colors hover:text-dark-300"
               >
                 {t(`admin.settings.groups.${activeTreeInfo.group.id}`)}

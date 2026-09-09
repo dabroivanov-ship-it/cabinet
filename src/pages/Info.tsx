@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { isAxiosError } from 'axios';
 import DOMPurify from 'dompurify';
 import { infoApi, FaqPage } from '../api/info';
 import { infoPagesApi } from '../api/infoPages';
@@ -416,24 +417,35 @@ export default function Info() {
   const isCustomTab = !BUILTIN_TABS.has(activeTab);
   const customTabSlug = isCustomTab ? activeTab : null;
 
+  // Wait for tab replacements before firing built-in queries (also proceed on error — graceful degradation)
+  const replacementsLoaded = tabReplacements !== undefined || replacementsError;
+
   // Check if current built-in tab has a replacement
   const currentTabSlug =
-    !isCustomTab && activeTab !== 'loyalty'
+    !isCustomTab && activeTab !== 'loyalty' && activeTab !== 'serverStatus'
       ? (tabReplacements?.[activeTab as ReplacesTab] ?? null)
       : null;
 
-  // Slug to fetch: either a custom page tab or a tab replacement
-  const pageSlugToFetch = customTabSlug ?? currentTabSlug;
+  // Privacy/offer always come from info pages (replacement slug, else slug=tab)
+  const legalTabFallback =
+    replacementsLoaded && (activeTab === 'privacy' || activeTab === 'offer') ? activeTab : null;
 
-  // Wait for tab replacements before firing built-in queries (also proceed on error — graceful degradation)
-  const replacementsLoaded = tabReplacements !== undefined || replacementsError;
+  // Slug to fetch: custom tab, tab replacement, or privacy/offer fallback slug
+  const pageSlugToFetch = customTabSlug ?? currentTabSlug ?? legalTabFallback;
 
   // Fetch the InfoPage when needed (replacement or custom tab)
   const { data: infoPage, isLoading: infoPageLoading } = useQuery({
     queryKey: ['info-pages', 'page', pageSlugToFetch],
-    queryFn: () => {
+    queryFn: async () => {
       if (!pageSlugToFetch) throw new Error('No slug');
-      return infoPagesApi.getPageBySlug(pageSlugToFetch);
+      try {
+        return await infoPagesApi.getPageBySlug(pageSlugToFetch);
+      } catch (err) {
+        if (isAxiosError(err) && err.response?.status === 404) {
+          return null;
+        }
+        throw err;
+      }
     },
     enabled: !!pageSlugToFetch,
     staleTime: 60_000,
@@ -472,22 +484,6 @@ export default function Info() {
     queryKey: ['rules'],
     queryFn: infoApi.getRules,
     enabled: activeTab === 'rules' && !currentTabSlug && replacementsLoaded,
-    staleTime: 0,
-    refetchOnMount: 'always',
-  });
-
-  const { data: privacy, isLoading: privacyLoading } = useQuery({
-    queryKey: ['privacy-policy'],
-    queryFn: infoApi.getPrivacyPolicy,
-    enabled: activeTab === 'privacy' && !currentTabSlug && replacementsLoaded,
-    staleTime: 0,
-    refetchOnMount: 'always',
-  });
-
-  const { data: offer, isLoading: offerLoading } = useQuery({
-    queryKey: ['public-offer'],
-    queryFn: infoApi.getPublicOffer,
-    enabled: activeTab === 'offer' && !currentTabSlug && replacementsLoaded,
     staleTime: 0,
     refetchOnMount: 'always',
   });
@@ -583,8 +579,8 @@ export default function Info() {
       );
     }
 
-    // Built-in tab replaced by an InfoPage
-    if (currentTabSlug) {
+    // Built-in tab replaced by an InfoPage; privacy/offer always use info pages
+    if (currentTabSlug || activeTab === 'privacy' || activeTab === 'offer') {
       return renderInfoPageContent();
     }
 
@@ -645,62 +641,6 @@ export default function Info() {
           {rules.updated_at && (
             <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
               {t('info.updatedAt')}: {new Date(rules.updated_at).toLocaleDateString()}
-            </p>
-          )}
-        </div>
-      );
-    }
-
-    if (activeTab === 'privacy') {
-      if (privacyLoading) {
-        return (
-          <div className="flex justify-center py-8">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
-          </div>
-        );
-      }
-
-      if (!privacy?.content) {
-        return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
-      }
-
-      return (
-        <div className="bento-card prose prose-invert max-w-none">
-          <div
-            className="overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: formatContent(privacy.content) }}
-          />
-          {privacy.updated_at && (
-            <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
-              {t('info.updatedAt')}: {new Date(privacy.updated_at).toLocaleDateString()}
-            </p>
-          )}
-        </div>
-      );
-    }
-
-    if (activeTab === 'offer') {
-      if (offerLoading) {
-        return (
-          <div className="flex justify-center py-8">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
-          </div>
-        );
-      }
-
-      if (!offer?.content) {
-        return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
-      }
-
-      return (
-        <div className="bento-card prose prose-invert max-w-none">
-          <div
-            className="overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: formatContent(offer.content) }}
-          />
-          {offer.updated_at && (
-            <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
-              {t('info.updatedAt')}: {new Date(offer.updated_at).toLocaleDateString()}
             </p>
           )}
         </div>
