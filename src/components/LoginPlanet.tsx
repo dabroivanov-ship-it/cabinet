@@ -297,29 +297,26 @@ const COAST_FRAG = /* glsl */ `
 interface LoginPlanetProps {
   className?: string;
   ready?: boolean;
-  variant?: 'panel' | 'backdrop';
 }
 
-export default function LoginPlanet({
-  className = '',
-  ready = true,
-  variant = 'panel',
-}: LoginPlanetProps) {
+function cameraDistance(width: number, height: number): number {
+  const short = Math.max(1, Math.min(width, height));
+  const fill = short < 320 ? 0.78 : 0.54;
+  const fovTan = Math.tan((32 * Math.PI) / 180 / 2);
+  return 1.08 / (fovTan * fill);
+}
+
+export default function LoginPlanet({ className = '', ready = true }: LoginPlanetProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLImageElement>(null);
-  const staticOnly = variant === 'backdrop';
 
   useEffect(() => {
-    if (staticOnly) {
-      if (fallbackRef.current) fallbackRef.current.hidden = false;
-      return;
-    }
-
     const wrap = wrapRef.current;
     if (!wrap || !ready) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isPanel = variant === 'panel';
+    const compact = wrap.clientHeight < 320;
+    const isPanel = !compact;
     let disposed = false;
     let raf = 0;
     let renderer: WebGLRenderer | null = null;
@@ -345,7 +342,7 @@ export default function LoginPlanet({
         renderer = new WebGLRenderer({
           antialias: isPanel,
           alpha: true,
-          powerPreference: 'high-performance',
+          powerPreference: compact ? 'low-power' : 'high-performance',
         });
       } catch {
         showFallback();
@@ -353,13 +350,14 @@ export default function LoginPlanet({
       }
 
       const canvas = renderer.domElement;
-      canvas.style.cssText =
-        'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab';
+      canvas.style.cssText = compact
+        ? 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'
+        : 'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab';
       wrap.appendChild(canvas);
 
       const scene = new Scene();
       const camera = new PerspectiveCamera(32, 1, 0.1, 100);
-      camera.position.set(0, 0, 3.7);
+      camera.position.set(0, 0, cameraDistance(wrap.clientWidth || 1, wrap.clientHeight || 1));
 
       const world = new Group();
       world.rotation.x = 0.32;
@@ -377,7 +375,7 @@ export default function LoginPlanet({
         vertexShader: SEA_VERT,
         fragmentShader: SEA_FRAG,
       });
-      world.add(new Mesh(new SphereGeometry(RADIUS * 0.995, 96, 64), seaMat));
+      world.add(new Mesh(new SphereGeometry(RADIUS * 0.995, compact ? 48 : 72, compact ? 32 : 48), seaMat));
 
       const airMat = new ShaderMaterial({
         uniforms: {
@@ -392,10 +390,10 @@ export default function LoginPlanet({
         transparent: true,
         depthWrite: false,
       });
-      world.add(new Mesh(new SphereGeometry(RADIUS * 1.035, 64, 44), airMat));
+      world.add(new Mesh(new SphereGeometry(RADIUS * 1.035, compact ? 32 : 48, compact ? 24 : 32), airMat));
 
       const polys = extractLand(features);
-      const landPts = sampleLandPoints(polys, isPanel ? 1.7 : 2.4);
+      const landPts = sampleLandPoints(polys, compact ? 2.6 : 2.0);
       const pos = new Float32Array(landPts.length * 3);
       const cityAttr = new Float32Array(landPts.length);
       landPts.forEach(([lng, lat], i) => {
@@ -412,7 +410,7 @@ export default function LoginPlanet({
           uDark: { value: new Color(COLORS.landNight) },
           uCity: { value: new Color(COLORS.city) },
           uSun: { value: sun },
-          uSize: { value: 2.4 * Math.min(getMobileDpr(), 2) },
+          uSize: { value: (compact ? 1.8 : 2.2) * Math.min(getMobileDpr(), compact ? 1.25 : 1.5) },
         },
         vertexShader: LAND_VERT,
         fragmentShader: LAND_FRAG,
@@ -512,7 +510,8 @@ export default function LoginPlanet({
       world.add(routesGroup);
       type RouteAnim = { head: Line; curve: Vector3[]; phase: number; speed: number };
       const routeAnims: RouteAnim[] = [];
-      ROUTES.forEach(([fromName, toName], i) => {
+      const visibleRoutes = compact ? ROUTES.slice(0, 5) : ROUTES;
+      visibleRoutes.forEach(([fromName, toName], i) => {
         const from = CITY_BY_NAME[fromName];
         const to = CITY_BY_NAME[toName];
         if (!from || !to) return;
@@ -605,9 +604,10 @@ export default function LoginPlanet({
         if (!renderer || disposed) return;
         const w = Math.max(1, wrap.clientWidth);
         const h = Math.max(1, wrap.clientHeight);
-        renderer.setPixelRatio(Math.min(getMobileDpr(), 2));
+        renderer.setPixelRatio(Math.min(getMobileDpr(), compact ? 1.25 : 1.5));
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
+        camera.position.z = cameraDistance(w, h);
         camera.updateProjectionMatrix();
       };
       const ro = new ResizeObserver(resize);
@@ -695,7 +695,7 @@ export default function LoginPlanet({
       cancelAnimationFrame(raf);
       cleanupScene?.();
     };
-  }, [ready, variant, staticOnly]);
+  }, [ready]);
 
   return (
     <div ref={wrapRef} className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden>
@@ -703,22 +703,15 @@ export default function LoginPlanet({
         ref={fallbackRef}
         src="/globe/ton-fallback.webp"
         alt=""
-        hidden={!staticOnly}
+        hidden
         className="absolute inset-0 h-full w-full object-contain opacity-90"
       />
-      {variant === 'panel' ? (
-        <>
-          <div className="pointer-events-none absolute inset-0 z-10">
-            <i className="absolute left-3 top-3 h-6 w-6 border-l border-t border-[#49b3ff]/55" />
-            <i className="absolute right-3 top-3 h-6 w-6 border-r border-t border-[#49b3ff]/55" />
-            <i className="absolute bottom-3 left-3 h-6 w-6 border-b border-l border-[#49b3ff]/55" />
-            <i className="absolute bottom-3 right-3 h-6 w-6 border-b border-r border-[#49b3ff]/55" />
-          </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#10161f]/40" />
-        </>
-      ) : (
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#10161f]/55 via-[#10161f]/25 to-[#10161f]/90" />
-      )}
+      <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
+        <i className="absolute left-2 top-2 h-5 w-5 border-l border-t border-[#49b3ff]/50" />
+        <i className="absolute right-2 top-2 h-5 w-5 border-r border-t border-[#49b3ff]/50" />
+        <i className="absolute bottom-2 left-2 h-5 w-5 border-b border-l border-[#49b3ff]/50" />
+        <i className="absolute bottom-2 right-2 h-5 w-5 border-b border-r border-[#49b3ff]/50" />
+      </div>
     </div>
   );
 }
