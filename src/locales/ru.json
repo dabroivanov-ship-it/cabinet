@@ -1143,6 +1143,7 @@
       "securityLogs": "Журналы безопасности",
       "auditErrors": "Ошибки и отказы",
       "siteErrors": "Ошибки сайта",
+      "ipControl": "Контроль IP",
       "balances": "Балансы"
     },
     "panel": {
@@ -1191,7 +1192,8 @@
       "landingsDesc": "Страницы быстрой покупки",
       "referralNetworkDesc": "Визуализация графа рефералов и РК",
       "newsDesc": "Управление новостями и статьями",
-      "securityLogsDesc": "Входы админов, ошибки действий и полный журнал аудита"
+      "securityLogsDesc": "Роли, политики доступа, входы админов и журнал действий",
+      "ipControlDesc": "Уникальные IP из Remnawave и уведомления о шаринге подписок"
     },
     "salesStats": {
       "title": "Статистика продаж",
@@ -2002,6 +2004,8 @@
       "favoritesEmpty": "Нет избранных настроек",
       "favoritesHint": "Нажмите ⭐ рядом с настройкой, чтобы добавить её сюда",
       "branding": "Темы",
+      "homepage": "Главная страница",
+      "homepageFromMain": "Блок рекомендуемых приложений на главной — в разделе",
       "site-content": "Наполнение сайта",
       "theme": "Тема",
       "main": "Основное",
@@ -2082,7 +2086,8 @@
         "users": "Пользователи",
         "notifications": "Уведомления",
         "database": "База данных",
-        "system": "Система"
+        "system": "Система",
+        "security": "Безопасность"
       },
       "tree": {
         "payments_general": "Основные",
@@ -2608,6 +2613,12 @@
         "Traffic Monitored Nodes": "Мониторимые ноды",
         "Traffic Monitoring Enabled": "Мониторинг трафика",
         "Traffic Monitoring Interval Hours": "Интервал (час)",
+        "Suspicious Notifications Topic Id": "ID топика подозрительной активности",
+        "Ip Control Enabled": "Контроль IP",
+        "Ip Control Unique Ip Threshold": "Порог уникальных IP",
+        "Ip Control Window Hours": "Окно контроля IP (час)",
+        "Ip Control Interval Minutes": "Интервал контроля IP (мин)",
+        "Ip Control Cooldown Hours": "Кулдаун уведомлений IP (час)",
         "Traffic Snapshot Ttl Hours": "TTL снапшота (час)",
         "Server Status External Url": "Внешний URL",
         "Server Status Items Per Page": "На странице",
@@ -4699,6 +4710,8 @@
       }
     },
     "siteContent": {
+      "homepageIntro": "Тексты и блоки публичной главной страницы сайта (/).",
+      "homepageMoved": "Настройки блоков главной страницы перенесены в раздел «Главная страница».",
       "homeFaqTitle": "FAQ на главной",
       "homeFaqDescription": "Блок «Частые вопросы» на главной странице сайта.",
       "homeHeroTitle": "Бейдж на главной",
@@ -4909,14 +4922,48 @@
       }
     },
     "security": {
-      "title": "Безопасность — журналы",
-      "subtitle": "Входы администраторов, ошибки и полный журнал действий",
+      "title": "Безопасность",
+      "subtitle": "Роли, политики доступа и журналы действий",
       "back": "Назад",
+      "accessSection": "Доступ",
       "logsSection": "Журналы",
       "loginAttemptsDesc": "Попытки входа в админку и неудачные авторизации",
       "auditErrorsDesc": "Ошибки и отклонённые действия администраторов",
       "auditLogDesc": "Просмотр активности системы и истории доступа",
       "siteErrorsDesc": "Ошибки кабинета и админ-панели с фронтенда"
+    },
+    "ipControl": {
+      "title": "Контроль IP",
+      "subtitle": "Поиск шаринга подписок по уникальным IP из Remnawave",
+      "back": "Назад",
+      "scanNow": "Проверить сейчас",
+      "scanning": "Проверка...",
+      "never": "Ещё не было",
+      "enabled": "Включено",
+      "settingsTitle": "Параметры",
+      "settingsHint": "При превышении порога уникальных IP админу приходит уведомление в Telegram.",
+      "remnawaveMissing": "Remnawave не настроен — данные IP получить нельзя.",
+      "offendersTitle": "Подписки с большим числом IP",
+      "noOffenders": "Подозрительных подписок нет. Запустите проверку или дождитесь фонового сканирования.",
+      "unknownUser": "Пользователь",
+      "uniqueIps": "{{count}} IP",
+      "devices": "{{count}} HWID",
+      "stats": {
+        "offenders": "Подозрительных",
+        "checked": "Проверено",
+        "threshold": "Порог IP",
+        "lastScan": "Последняя проверка"
+      },
+      "fields": {
+        "threshold": "Порог уникальных IP",
+        "window": "Окно, часов",
+        "interval": "Интервал, минут"
+      },
+      "errors": {
+        "loadFailed": "Не удалось загрузить контроль IP",
+        "scanFailed": "Не удалось запустить проверку",
+        "saveFailed": "Не удалось сохранить настройки"
+      }
     },
     "siteErrors": {
       "title": "Ошибки сайта и панели",

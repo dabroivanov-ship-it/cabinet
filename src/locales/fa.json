@@ -1484,6 +1484,7 @@
       "statusColors": "رنگ‌های وضعیت",
       "favorites": "علاقه‌مندی‌ها",
       "branding": "پوسته‌ها",
+      "homepage": "صفحه اصلی",
       "theme": "پوسته",
       "main": "اصلی",
       "payments": "پرداخت‌ها",
@@ -1507,7 +1508,8 @@
         "users": "کاربران",
         "notifications": "اعلان‌ها",
         "database": "پایگاه داده",
-        "system": "سیستم"
+        "system": "سیستم",
+        "security": "امنیت"
       },
       "tree": {
         "payments_general": "عمومی",
@@ -1578,7 +1580,8 @@
         "Telegram Widget Request Access": "درخواست دسترسی",
         "telegramOidcEnabled": "فعال‌سازی OIDC",
         "telegramOidcClientId": "Client ID (شناسه ربات)",
-        "telegramOidcClientSecret": "Client Secret"
+        "telegramOidcClientSecret": "Client Secret",
+        "Suspicious Notifications Topic Id": "شناسه موضوع اعلان‌های مشکوک"
       },
       "offlineConv": "تبدیل‌های آفلاین",
       "apiKey": "کلید API"

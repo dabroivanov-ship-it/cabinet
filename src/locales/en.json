@@ -1124,6 +1124,7 @@
       "securityLogs": "Security logs",
       "auditErrors": "Errors & denials",
       "siteErrors": "Site errors",
+      "ipControl": "IP control",
       "balances": "Balances"
     },
     "panel": {
@@ -1172,7 +1173,8 @@
       "landingsDesc": "Quick purchase landing pages",
       "referralNetworkDesc": "Referral graph and campaign visualization",
       "newsDesc": "Manage news articles and publications",
-      "securityLogsDesc": "Admin logins, action errors, and full audit history"
+      "securityLogsDesc": "Roles, access policies, admin sign-ins, and action history",
+      "ipControlDesc": "Unique Remnawave IPs and subscription-sharing alerts"
     },
     "salesStats": {
       "title": "Sales Statistics",
@@ -2039,6 +2041,8 @@
       "statusColors": "Status colors",
       "favorites": "Favorites",
       "branding": "Themes",
+      "homepage": "Homepage",
+      "homepageFromMain": "The homepage recommended-apps block is in",
       "site-content": "Site content",
       "theme": "Theme",
       "main": "Main",
@@ -2061,7 +2065,8 @@
         "users": "Users",
         "notifications": "Notifications",
         "database": "Database",
-        "system": "System"
+        "system": "System",
+        "security": "Security"
       },
       "tree": {
         "payments_general": "General",
@@ -2147,7 +2152,13 @@
         "Webhook Notify Infra Billing Topic Id": "Remnawave billing — topic ID",
         "Admin Notifications Infra Billing Topic Id": "Remnawave billing — topic ID (legacy)",
         "Admin Notifications Infra Billing Enabled": "Remnawave billing — category on",
-        "Admin Notifications Infrastructure Topic Id": "Nodes / infrastructure — topic ID"
+        "Admin Notifications Infrastructure Topic Id": "Nodes / infrastructure — topic ID",
+        "Suspicious Notifications Topic Id": "Suspicious activity topic ID",
+        "Ip Control Enabled": "IP control",
+        "Ip Control Unique Ip Threshold": "Unique IP threshold",
+        "Ip Control Window Hours": "IP control window (hours)",
+        "Ip Control Interval Minutes": "IP control interval (min)",
+        "Ip Control Cooldown Hours": "IP alert cooldown (hours)"
       },
       "offlineConv": "Offline Conversions",
       "apiKey": "API Key"
@@ -4255,14 +4266,48 @@
       }
     },
     "security": {
-      "title": "Security — logs",
-      "subtitle": "Admin sign-ins, errors, and full action history",
+      "title": "Security",
+      "subtitle": "Roles, access policies, and activity logs",
       "back": "Back",
+      "accessSection": "Access",
       "logsSection": "Logs",
       "loginAttemptsDesc": "Successful and failed admin cabinet sign-in attempts",
       "auditErrorsDesc": "Errors and denied admin actions",
       "auditLogDesc": "Review system activity and access history",
       "siteErrorsDesc": "Cabinet and admin panel frontend errors"
+    },
+    "ipControl": {
+      "title": "IP control",
+      "subtitle": "Detect subscription sharing by unique Remnawave IPs",
+      "back": "Back",
+      "scanNow": "Scan now",
+      "scanning": "Scanning...",
+      "never": "Not yet",
+      "enabled": "Enabled",
+      "settingsTitle": "Settings",
+      "settingsHint": "When a subscription uses too many unique IPs, admins get a Telegram alert.",
+      "remnawaveMissing": "Remnawave is not configured, so IP data cannot be loaded.",
+      "offendersTitle": "Subscriptions with many IPs",
+      "noOffenders": "No suspicious subscriptions. Run a scan or wait for the background check.",
+      "unknownUser": "User",
+      "uniqueIps": "{{count}} IPs",
+      "devices": "{{count}} HWID",
+      "stats": {
+        "offenders": "Flagged",
+        "checked": "Checked",
+        "threshold": "IP threshold",
+        "lastScan": "Last scan"
+      },
+      "fields": {
+        "threshold": "Unique IP threshold",
+        "window": "Window, hours",
+        "interval": "Interval, minutes"
+      },
+      "errors": {
+        "loadFailed": "Failed to load IP control",
+        "scanFailed": "Failed to start a scan",
+        "saveFailed": "Failed to save settings"
+      }
     },
     "siteErrors": {
       "title": "Site & panel errors",

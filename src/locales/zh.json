@@ -1522,6 +1522,7 @@
       "statusColors": "状态颜色",
       "favorites": "收藏",
       "branding": "主题",
+      "homepage": "首页",
       "theme": "主题",
       "main": "主要",
       "payments": "支付",
@@ -1545,7 +1546,8 @@
         "users": "用户",
         "notifications": "通知",
         "database": "数据库",
-        "system": "系统"
+        "system": "系统",
+        "security": "安全"
       },
       "tree": {
         "payments_general": "通用",
@@ -1616,7 +1618,8 @@
         "Telegram Widget Request Access": "请求访问权限",
         "telegramOidcEnabled": "启用 OIDC",
         "telegramOidcClientId": "Client ID（机器人 ID）",
-        "telegramOidcClientSecret": "Client Secret"
+        "telegramOidcClientSecret": "Client Secret",
+        "Suspicious Notifications Topic Id": "可疑活动通知主题 ID"
       },
       "offlineConv": "离线转化",
       "apiKey": "API 密钥"

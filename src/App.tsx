@@ -155,6 +155,7 @@ const AdminAuditErrors = lazyWithRetry(() => import('./pages/AdminAuditErrors'))
 const AdminSiteErrors = lazyWithRetry(() => import('./pages/AdminSiteErrors'));
 const AdminLoginAttempts = lazyWithRetry(() => import('./pages/AdminLoginAttempts'));
 const AdminSecurity = lazyWithRetry(() => import('./pages/AdminSecurity'));
+const AdminIpControl = lazyWithRetry(() => import('./pages/AdminIpControl'));
 const AdminLandings = lazyWithRetry(() => import('./pages/AdminLandings'));
 const AdminLandingEditor = lazyWithRetry(() => import('./pages/AdminLandingEditor'));
 const AdminLandingStats = lazyWithRetry(() => import('./pages/AdminLandingStats'));
@@ -1521,9 +1522,20 @@ function App() {
         <Route
           path="/admin/security"
           element={
-            <PermissionRoute permission="audit_log:read">
+            <PermissionRoute permissions={['audit_log:read', 'roles:read', 'roles:assign', 'users:read']}>
               <LazyPage>
                 <AdminSecurity />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+
+        <Route
+          path="/admin/security/ip-control"
+          element={
+            <PermissionRoute permission="users:read">
+              <LazyPage>
+                <AdminIpControl />
               </LazyPage>
             </PermissionRoute>
           }

@@ -354,6 +354,8 @@ interface AdminNavItem {
   icon: IconName;
   to: string;
   permission: string;
+  /** If set, any of these permissions is enough (OR). */
+  permissions?: string[];
 }
 
 interface AdminNavSubgroup {
@@ -575,19 +577,12 @@ const sections: AdminSection[] = [
     accent: 'rgb(var(--color-error-400))',
     gradient: 'linear-gradient(135deg, rgb(var(--color-error-400)), rgb(var(--color-accent-600)))',
     items: [
-      { name: 'admin.nav.roles', icon: 'shield', to: '/admin/roles', permission: 'roles:read' },
-      {
-        name: 'admin.nav.roleAssign',
-        icon: 'user-check',
-        to: '/admin/roles/assign',
-        permission: 'roles:assign',
-      },
-      { name: 'admin.nav.policies', icon: 'lock', to: '/admin/policies', permission: 'roles:read' },
       {
         name: 'admin.nav.securityLogs',
         icon: 'scroll',
         to: '/admin/security',
         permission: 'audit_log:read',
+        permissions: ['audit_log:read', 'roles:read', 'roles:assign', 'users:read'],
       },
     ],
   },
@@ -720,6 +715,7 @@ interface GlassCardProps {
 const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassCardProps) {
   const { t } = useTranslation();
   const hasPermission = usePermissionStore((state) => state.hasPermission);
+  const hasAnyPermission = usePermissionStore((state) => state.hasAnyPermission);
   const [hoveredItem, setHoveredItem] = useState<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -749,11 +745,15 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
   const filterItems = useCallback(
     (items: AdminNavItem[]) =>
       items.filter((item) => {
-        if (!hasPermission(item.permission)) return false;
+        if (item.permissions?.length) {
+          if (!hasAnyPermission(...item.permissions)) return false;
+        } else if (!hasPermission(item.permission)) {
+          return false;
+        }
         if (!searchTerm) return true;
         return t(item.name).toLowerCase().includes(searchTerm.toLowerCase());
       }),
-    [hasPermission, searchTerm, t],
+    [hasPermission, hasAnyPermission, searchTerm, t],
   );
 
   const visibleItems = useMemo(() => filterItems(section.items), [filterItems, section.items]);
