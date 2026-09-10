@@ -2619,6 +2619,8 @@
         "Ip Control Window Hours": "Окно контроля IP (час)",
         "Ip Control Interval Minutes": "Интервал контроля IP (мин)",
         "Ip Control Cooldown Hours": "Кулдаун уведомлений IP (час)",
+        "Ip Control Chat Id": "Чат уведомлений IP",
+        "Ip Control Topic Id": "Топик уведомлений IP",
         "Traffic Snapshot Ttl Hours": "TTL снапшота (час)",
         "Server Status External Url": "Внешний URL",
         "Server Status Items Per Page": "На странице",
@@ -4958,7 +4960,13 @@
       "fields": {
         "threshold": "Порог источников",
         "window": "Окно, часов",
-        "interval": "Интервал, минут"
+        "interval": "Интервал, минут",
+        "chatId": "Чат уведомлений",
+        "topicId": "Топик",
+        "chatPlaceholder": "Общий чат админов",
+        "topicPlaceholder": "Топик подозрительной активности",
+        "chatHint": "Пусто — слать в общий чат админ-уведомлений.",
+        "topicHint": "Пусто — топик подозрительной активности или корень чата."
       },
       "errors": {
         "loadFailed": "Не удалось загрузить контроль IP",
