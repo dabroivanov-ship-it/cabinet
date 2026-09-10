@@ -206,6 +206,55 @@ export default function AdminIpControl() {
                   />
                 </label>
               </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="text-sm text-dark-300">
+                  {t('admin.ipControl.fields.chatId')}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    defaultValue={data.chat_id ?? ''}
+                    key={`chat-${data.chat_id ?? ''}`}
+                    placeholder={data.default_chat_id ?? t('admin.ipControl.fields.chatPlaceholder')}
+                    onBlur={(event) => {
+                      const value = event.target.value.trim() || null;
+                      if (value !== (data.chat_id ?? null)) {
+                        saveMutation.mutate({ chat_id: value });
+                      }
+                    }}
+                    className="mt-1 w-full rounded-lg border border-dark-600 bg-dark-900 px-3 py-2 text-dark-100"
+                  />
+                  <span className="mt-1 block text-xs text-dark-500">
+                    {t('admin.ipControl.fields.chatHint')}
+                  </span>
+                </label>
+                <label className="text-sm text-dark-300">
+                  {t('admin.ipControl.fields.topicId')}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    defaultValue={data.topic_id ?? ''}
+                    key={`topic-${data.topic_id ?? ''}`}
+                    placeholder={
+                      data.default_topic_id != null
+                        ? String(data.default_topic_id)
+                        : t('admin.ipControl.fields.topicPlaceholder')
+                    }
+                    onBlur={(event) => {
+                      const raw = event.target.value.trim();
+                      const next = raw === '' ? null : Number(raw);
+                      if (raw !== '' && Number.isNaN(next)) return;
+                      const current = data.topic_id ?? null;
+                      if (next !== current) {
+                        saveMutation.mutate({ topic_id: next });
+                      }
+                    }}
+                    className="mt-1 w-full rounded-lg border border-dark-600 bg-dark-900 px-3 py-2 text-dark-100"
+                  />
+                  <span className="mt-1 block text-xs text-dark-500">
+                    {t('admin.ipControl.fields.topicHint')}
+                  </span>
+                </label>
+              </div>
             </div>
           </PermissionGate>
 
