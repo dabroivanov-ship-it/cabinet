@@ -22,7 +22,12 @@ export interface IpControlStatus {
   cooldown_hours: number;
   scheduler_running: boolean;
   remnawave_configured: boolean;
+  chat_id: string | null;
   topic_id: number | null;
+  default_chat_id?: string | null;
+  default_topic_id?: number | null;
+  effective_chat_id?: string | null;
+  effective_topic_id?: number | null;
   scanned_at: string | null;
   users_checked: number;
   offender_count: number;
@@ -36,6 +41,8 @@ export interface IpControlSettingsUpdate {
   window_hours?: number;
   interval_minutes?: number;
   cooldown_hours?: number;
+  chat_id?: string | null;
+  topic_id?: number | null;
 }
 
 export const adminIpControlApi = {

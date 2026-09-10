@@ -2158,7 +2158,9 @@
         "Ip Control Unique Ip Threshold": "IP source threshold",
         "Ip Control Window Hours": "IP control window (hours)",
         "Ip Control Interval Minutes": "IP control interval (min)",
-        "Ip Control Cooldown Hours": "IP alert cooldown (hours)"
+        "Ip Control Cooldown Hours": "IP alert cooldown (hours)",
+        "Ip Control Chat Id": "IP control chat ID",
+        "Ip Control Topic Id": "IP control topic ID"
       },
       "offlineConv": "Offline Conversions",
       "apiKey": "API Key"
@@ -4302,7 +4304,13 @@
       "fields": {
         "threshold": "Source threshold",
         "window": "Window, hours",
-        "interval": "Interval, minutes"
+        "interval": "Interval, minutes",
+        "chatId": "Notification chat",
+        "topicId": "Topic",
+        "chatPlaceholder": "Admin notifications chat",
+        "topicPlaceholder": "Suspicious activity topic",
+        "chatHint": "Leave empty to use the general admin notifications chat.",
+        "topicHint": "Leave empty to use the suspicious-activity topic or the chat root."
       },
       "errors": {
         "loadFailed": "Failed to load IP control",
