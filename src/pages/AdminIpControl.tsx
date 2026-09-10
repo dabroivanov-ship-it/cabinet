@@ -243,6 +243,8 @@ export default function AdminIpControl() {
                     <div className="sm:text-right">
                       <div className="text-sm font-semibold text-error-400">
                         {t('admin.ipControl.uniqueIps', { count: item.unique_ip_count })}
+                        {(item.address_count ?? item.ips.length) > item.unique_ip_count &&
+                          ` · ${t('admin.ipControl.addresses', { count: item.address_count ?? item.ips.length })}`}
                       </div>
                       <div className="mt-1 max-w-xl font-mono text-xs text-dark-400">
                         {item.ips.slice(0, 6).join(', ')}
