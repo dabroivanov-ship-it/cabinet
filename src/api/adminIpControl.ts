@@ -3,6 +3,7 @@ import apiClient from './client';
 export interface IpControlOffender {
   panel_user_id: number;
   unique_ip_count: number;
+  address_count?: number;
   device_count: number;
   ips: string[];
   telegram_id: number | null;
