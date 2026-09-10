@@ -1193,7 +1193,7 @@
       "referralNetworkDesc": "Визуализация графа рефералов и РК",
       "newsDesc": "Управление новостями и статьями",
       "securityLogsDesc": "Роли, политики доступа, входы админов и журнал действий",
-      "ipControlDesc": "Уникальные IP из Remnawave и уведомления о шаринге подписок"
+      "ipControlDesc": "Источники IP из Remnawave и уведомления о шаринге подписок"
     },
     "salesStats": {
       "title": "Статистика продаж",
@@ -2615,7 +2615,7 @@
         "Traffic Monitoring Interval Hours": "Интервал (час)",
         "Suspicious Notifications Topic Id": "ID топика подозрительной активности",
         "Ip Control Enabled": "Контроль IP",
-        "Ip Control Unique Ip Threshold": "Порог уникальных IP",
+        "Ip Control Unique Ip Threshold": "Порог источников IP",
         "Ip Control Window Hours": "Окно контроля IP (час)",
         "Ip Control Interval Minutes": "Интервал контроля IP (мин)",
         "Ip Control Cooldown Hours": "Кулдаун уведомлений IP (час)",
@@ -4934,28 +4934,29 @@
     },
     "ipControl": {
       "title": "Контроль IP",
-      "subtitle": "Поиск шаринга подписок по уникальным IP из Remnawave",
+      "subtitle": "Поиск шаринга подписок по источникам IP из Remnawave (/24, /64)",
       "back": "Назад",
       "scanNow": "Проверить сейчас",
       "scanning": "Проверка...",
       "never": "Ещё не было",
       "enabled": "Включено",
       "settingsTitle": "Параметры",
-      "settingsHint": "При превышении порога уникальных IP админу приходит уведомление в Telegram.",
+      "settingsHint": "Соседние адреса одной сети (/24 IPv4, /64 IPv6) считаются одним источником. При превышении порога админу приходит уведомление в Telegram.",
       "remnawaveMissing": "Remnawave не настроен — данные IP получить нельзя.",
-      "offendersTitle": "Подписки с большим числом IP",
+      "offendersTitle": "Подписки с большим числом источников IP",
       "noOffenders": "Подозрительных подписок нет. Запустите проверку или дождитесь фонового сканирования.",
       "unknownUser": "Пользователь",
-      "uniqueIps": "{{count}} IP",
+      "uniqueIps": "{{count}} источников",
+      "addresses": "{{count}} адресов",
       "devices": "{{count}} HWID",
       "stats": {
         "offenders": "Подозрительных",
         "checked": "Проверено",
-        "threshold": "Порог IP",
+        "threshold": "Порог источников",
         "lastScan": "Последняя проверка"
       },
       "fields": {
-        "threshold": "Порог уникальных IP",
+        "threshold": "Порог источников",
         "window": "Окно, часов",
         "interval": "Интервал, минут"
       },

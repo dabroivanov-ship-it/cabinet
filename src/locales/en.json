@@ -1174,7 +1174,7 @@
       "referralNetworkDesc": "Referral graph and campaign visualization",
       "newsDesc": "Manage news articles and publications",
       "securityLogsDesc": "Roles, access policies, admin sign-ins, and action history",
-      "ipControlDesc": "Unique Remnawave IPs and subscription-sharing alerts"
+      "ipControlDesc": "Remnawave IP sources and subscription-sharing alerts"
     },
     "salesStats": {
       "title": "Sales Statistics",
@@ -2155,7 +2155,7 @@
         "Admin Notifications Infrastructure Topic Id": "Nodes / infrastructure — topic ID",
         "Suspicious Notifications Topic Id": "Suspicious activity topic ID",
         "Ip Control Enabled": "IP control",
-        "Ip Control Unique Ip Threshold": "Unique IP threshold",
+        "Ip Control Unique Ip Threshold": "IP source threshold",
         "Ip Control Window Hours": "IP control window (hours)",
         "Ip Control Interval Minutes": "IP control interval (min)",
         "Ip Control Cooldown Hours": "IP alert cooldown (hours)"
@@ -4278,28 +4278,29 @@
     },
     "ipControl": {
       "title": "IP control",
-      "subtitle": "Detect subscription sharing by unique Remnawave IPs",
+      "subtitle": "Detect subscription sharing by Remnawave IP sources (/24, /64)",
       "back": "Back",
       "scanNow": "Scan now",
       "scanning": "Scanning...",
       "never": "Not yet",
       "enabled": "Enabled",
       "settingsTitle": "Settings",
-      "settingsHint": "When a subscription uses too many unique IPs, admins get a Telegram alert.",
+      "settingsHint": "Neighbor addresses in the same network (/24 IPv4, /64 IPv6) count as one source. Admins get a Telegram alert when the source count exceeds the threshold.",
       "remnawaveMissing": "Remnawave is not configured, so IP data cannot be loaded.",
-      "offendersTitle": "Subscriptions with many IPs",
+      "offendersTitle": "Subscriptions with many IP sources",
       "noOffenders": "No suspicious subscriptions. Run a scan or wait for the background check.",
       "unknownUser": "User",
-      "uniqueIps": "{{count}} IPs",
+      "uniqueIps": "{{count}} sources",
+      "addresses": "{{count}} addresses",
       "devices": "{{count}} HWID",
       "stats": {
         "offenders": "Flagged",
         "checked": "Checked",
-        "threshold": "IP threshold",
+        "threshold": "Source threshold",
         "lastScan": "Last scan"
       },
       "fields": {
-        "threshold": "Unique IP threshold",
+        "threshold": "Source threshold",
         "window": "Window, hours",
         "interval": "Interval, minutes"
       },
