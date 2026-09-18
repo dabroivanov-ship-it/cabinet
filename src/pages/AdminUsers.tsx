@@ -59,28 +59,38 @@ interface StatCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  color: 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+  color: 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'gray';
+  active?: boolean;
+  onClick?: () => void;
 }
 
-function StatCard({ title, value, subtitle, color }: StatCardProps) {
+function StatCard({ title, value, subtitle, color, active, onClick }: StatCardProps) {
   const colors = {
     blue: 'bg-accent-500/20 text-accent-400 border-accent-500/30',
     green: 'bg-success-500/20 text-success-400 border-success-500/30',
     yellow: 'bg-warning-500/20 text-warning-400 border-warning-500/30',
     red: 'bg-error-500/20 text-error-400 border-error-500/30',
     purple: 'bg-accent-500/20 text-accent-400 border-accent-500/30',
+    gray: 'bg-dark-600/40 text-dark-300 border-dark-500',
   };
 
   return (
-    <div className={`rounded-xl border p-4 ${colors[color]}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-xl border p-4 text-left transition-colors ${colors[color]} ${
+        onClick ? 'cursor-pointer hover:brightness-110' : ''
+      } ${active ? 'ring-2 ring-accent-500/60' : ''}`}
+    >
       <div className="mb-1 text-2xl font-bold">{value}</div>
       <div className="text-sm opacity-80">{title}</div>
       {subtitle && <div className="mt-1 text-xs opacity-60">{subtitle}</div>}
-    </div>
+    </button>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   const styles: Record<string, string> = {
     active: 'bg-success-500/20 text-success-400 border-success-500/30',
     blocked: 'bg-error-500/20 text-error-400 border-error-500/30',
@@ -92,7 +102,7 @@ function StatusBadge({ status }: { status: string }) {
 
   return (
     <span className={`rounded-full border px-2 py-0.5 text-xs ${styles[status] || styles.active}`}>
-      {status}
+      {t(`admin.users.status.${status}`, status)}
     </span>
   );
 }
@@ -105,6 +115,7 @@ interface UserRowProps {
 
 function UserRow({ user, onClick, formatAmount }: UserRowProps) {
   const { t } = useTranslation();
+  const isTrial = user.subscription_is_trial || user.subscription_status === 'trial';
   return (
     <div
       onClick={onClick}
@@ -137,19 +148,19 @@ function UserRow({ user, onClick, formatAmount }: UserRowProps) {
           {user.has_subscription && user.subscription_status && (
             <span
               className={`rounded-full border px-2 py-0.5 text-xs ${
-                user.subscription_status === 'active'
-                  ? 'border-success-500/30 bg-success-500/20 text-success-400'
-                  : user.subscription_status === 'trial'
-                    ? 'border-accent-500/30 bg-accent-500/20 text-accent-400'
+                isTrial
+                  ? 'border-accent-500/30 bg-accent-500/20 text-accent-400'
+                  : user.subscription_status === 'active'
+                    ? 'border-success-500/30 bg-success-500/20 text-success-400'
                     : user.subscription_status === 'limited'
                       ? 'border-yellow-500/30 bg-yellow-500/20 text-yellow-400'
                       : 'border-warning-500/30 bg-warning-500/20 text-warning-400'
               }`}
             >
-              {user.subscription_status === 'active'
-                ? t('admin.users.status.subscription')
-                : user.subscription_status === 'trial'
-                  ? t('admin.users.status.trial')
+              {isTrial
+                ? t('admin.users.status.trial')
+                : user.subscription_status === 'active'
+                  ? t('admin.users.status.subscription')
                   : user.subscription_status === 'limited'
                     ? t('subscription.trafficLimited')
                     : t('admin.users.status.expired')}
@@ -187,6 +198,7 @@ export default function AdminUsers() {
   const [search, setSearch] = useState('');
   const [emailSearch, setEmailSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
+  const [subscriptionFilter, setSubscriptionFilter] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('created_at');
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
@@ -200,6 +212,7 @@ export default function AdminUsers() {
       if (search) params.search = search;
       if (emailSearch) params.email = emailSearch;
       if (statusFilter) params.status = statusFilter;
+      if (subscriptionFilter) params.subscription_status = subscriptionFilter;
 
       const data = await adminUsersApi.getUsers(
         params as Parameters<typeof adminUsersApi.getUsers>[0],
@@ -211,7 +224,7 @@ export default function AdminUsers() {
     } finally {
       setLoading(false);
     }
-  }, [offset, search, emailSearch, statusFilter, sortBy]);
+  }, [offset, search, emailSearch, statusFilter, subscriptionFilter, sortBy]);
 
   const loadStats = useCallback(async () => {
     try {
@@ -269,17 +282,38 @@ export default function AdminUsers() {
 
       {/* Stats */}
       {stats && (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <StatCard title={t('admin.users.stats.total')} value={stats.total_users} color="blue" />
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <StatCard
+            title={t('admin.users.stats.total')}
+            value={stats.total_users}
+            color="blue"
+            active={!statusFilter && !subscriptionFilter}
+            onClick={() => {
+              setStatusFilter('');
+              setSubscriptionFilter('');
+              setOffset(0);
+            }}
+          />
           <StatCard
             title={t('admin.users.stats.active')}
             value={stats.active_users}
             color="green"
+            active={statusFilter === 'active' && !subscriptionFilter}
+            onClick={() => {
+              setStatusFilter('active');
+              setSubscriptionFilter('');
+              setOffset(0);
+            }}
           />
           <StatCard
             title={t('admin.users.stats.withSubscription')}
             value={stats.users_with_active_subscription}
             color="purple"
+            active={subscriptionFilter === 'paid'}
+            onClick={() => {
+              setSubscriptionFilter(subscriptionFilter === 'paid' ? '' : 'paid');
+              setOffset(0);
+            }}
           />
           <StatCard
             title={t('admin.users.stats.newToday')}
@@ -290,6 +324,21 @@ export default function AdminUsers() {
             title={t('admin.users.stats.blocked')}
             value={stats.blocked_users}
             color="red"
+            active={statusFilter === 'blocked'}
+            onClick={() => {
+              setStatusFilter(statusFilter === 'blocked' ? '' : 'blocked');
+              setOffset(0);
+            }}
+          />
+          <StatCard
+            title={t('admin.users.stats.inactive')}
+            value={stats.deleted_users}
+            color="gray"
+            active={statusFilter === 'deleted'}
+            onClick={() => {
+              setStatusFilter(statusFilter === 'deleted' ? '' : 'deleted');
+              setOffset(0);
+            }}
           />
         </div>
       )}
@@ -349,6 +398,21 @@ export default function AdminUsers() {
             <option value="deleted">{t('admin.users.status.deleted')}</option>
           </select>
           <select
+            value={subscriptionFilter}
+            onChange={(e) => {
+              setSubscriptionFilter(e.target.value);
+              setOffset(0);
+            }}
+            className="rounded-xl border border-dark-700 bg-dark-800 px-3 py-2 text-dark-100"
+          >
+            <option value="">{t('admin.users.filters.allSubscriptions')}</option>
+            <option value="paid">{t('admin.users.filters.paidSubscription')}</option>
+            <option value="trial">{t('admin.users.filters.trialOnly')}</option>
+            <option value="expired">{t('admin.users.filters.expiredSubscription')}</option>
+            <option value="none">{t('admin.users.filters.noSubscription')}</option>
+            <option value="limited">{t('admin.users.filters.limited')}</option>
+          </select>
+          <select
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value);
@@ -360,6 +424,8 @@ export default function AdminUsers() {
             <option value="balance">{t('admin.users.filters.byBalance')}</option>
             <option value="last_activity">{t('admin.users.filters.byActivity')}</option>
             <option value="total_spent">{t('admin.users.filters.bySpent')}</option>
+            <option value="purchase_count">{t('admin.users.filters.byPurchases')}</option>
+            <option value="traffic">{t('admin.users.filters.byTraffic')}</option>
           </select>
         </div>
       </div>

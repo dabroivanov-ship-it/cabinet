@@ -2446,7 +2446,8 @@
         "active": "فعال",
         "withSubscription": "دارای اشتراک",
         "newToday": "جدید امروز",
-        "blocked": "مسدود شده"
+        "blocked": "مسدود شده",
+        "inactive": "غیرفعال"
       },
       "status": {
         "active": "فعال",
@@ -2458,10 +2459,18 @@
       },
       "filters": {
         "allStatuses": "همه وضعیت‌ها",
+        "allSubscriptions": "همه اشتراک‌ها",
+        "paidSubscription": "اشتراک پولی",
+        "trialOnly": "فقط آزمایشی",
+        "expiredSubscription": "منقضی شده",
+        "noSubscription": "بدون اشتراک",
+        "limited": "محدودیت ترافیک",
         "byDate": "بر اساس تاریخ",
         "byBalance": "بر اساس موجودی",
         "byActivity": "بر اساس فعالیت",
-        "bySpent": "بر اساس هزینه"
+        "bySpent": "بر اساس هزینه",
+        "byPurchases": "بر اساس خرید",
+        "byTraffic": "بر اساس ترافیک"
       },
       "pagination": {
         "showing": "نمایش {{from}}-{{to}} از {{total}}"

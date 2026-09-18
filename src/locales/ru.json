@@ -3627,7 +3627,8 @@
         "active": "Активных",
         "withSubscription": "С подпиской",
         "newToday": "Новых сегодня",
-        "blocked": "Заблокировано"
+        "blocked": "Заблокировано",
+        "inactive": "Неактивные"
       },
       "status": {
         "active": "Активные",
@@ -3639,10 +3640,18 @@
       },
       "filters": {
         "allStatuses": "Все статусы",
+        "allSubscriptions": "Все подписки",
+        "paidSubscription": "Платная подписка",
+        "trialOnly": "Только триал",
+        "expiredSubscription": "Истекла",
+        "noSubscription": "Без подписки",
+        "limited": "Лимит трафика",
         "byDate": "По дате",
         "byBalance": "По балансу",
         "byActivity": "По активности",
-        "bySpent": "По расходам"
+        "bySpent": "По расходам",
+        "byPurchases": "По покупкам",
+        "byTraffic": "По трафику"
       },
       "pagination": {
         "showing": "Показано {{from}}-{{to}} из {{total}}"
