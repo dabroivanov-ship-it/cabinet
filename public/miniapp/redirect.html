@@ -98,9 +98,25 @@
 
     <script>
         (function() {
-            const params = new URLSearchParams(window.location.search);
-            const url = params.get('url');
-            const lang = params.get('lang') || 'en';
+            // Parse raw query — URLSearchParams turns '+' into space and breaks
+            // base64 crypto links (happ://crypt…/…).
+            function getRawParam(key) {
+                var search = window.location.search.substring(1);
+                var pairs = search.split('&');
+                for (var i = 0; i < pairs.length; i++) {
+                    var pair = pairs[i];
+                    var idx = pair.indexOf('=');
+                    if (idx === -1) continue;
+                    if (decodeURIComponent(pair.substring(0, idx)) === key) {
+                        return decodeURIComponent(pair.substring(idx + 1));
+                    }
+                }
+                return '';
+            }
+
+            var url = getRawParam('url') || getRawParam('deeplink');
+            var lang = getRawParam('lang') || 'en';
+            if (lang.indexOf('-') !== -1) lang = lang.split('-')[0];
 
             const texts = {
                 en: {
@@ -152,14 +168,19 @@
                 return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
             }
 
+            function isAndroid() {
+                return /Android/i.test(navigator.userAgent || '');
+            }
+
             // Attempt to auto-launch the app. Two opposite fixes:
             // - iOS launches a custom scheme only from a top-level navigation; a hidden
             //   iframe is a silent no-op there, so use location.href.
+            // - Desktop Chrome/Safari also ignore iframe custom-scheme src.
             // - Android in-app browsers (Telegram/Yandex/…) paint a full-page
             //   net::ERR_UNKNOWN_URL_SCHEME on a top-level nav to an unresolved scheme
             //   (Telegram bug #654272), so a contained hidden iframe is used instead.
             // Either way the manual "Open app" button below stays as the reliable path.
-            if (isIOS()) {
+            if (isIOS() || !isAndroid()) {
                 window.location.href = url;
             } else {
                 try {
