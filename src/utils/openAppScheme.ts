@@ -31,6 +31,10 @@ function isIOS(): boolean {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 }
 
+function isAndroid(): boolean {
+  return typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+}
+
 export function openAppScheme(url: string): void {
   // Defense-in-depth: callers (DeepLinkRedirect allowlist, Connection config)
   // validate upstream, but the utility itself must not trust its input — a
@@ -49,7 +53,9 @@ export function openAppScheme(url: string): void {
 
   // iOS ignores custom-scheme launches from an iframe — it needs a gesture-bound
   // top-level navigation, which this is (called synchronously from the click handler).
-  if (isIOS()) {
+  // Desktop Chrome/Safari also ignore iframe custom-scheme src, so only Android
+  // in-app browsers (ERR_UNKNOWN_URL_SCHEME) need the contained iframe.
+  if (isIOS() || !isAndroid()) {
     window.location.href = url;
     return;
   }

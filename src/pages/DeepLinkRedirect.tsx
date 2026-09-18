@@ -4,43 +4,40 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { brandingApi } from '../api/branding';
 import { openAppScheme } from '../utils/openAppScheme';
+import { isValidDeepLink } from '../utils/deepLink';
 
 type Status = 'countdown' | 'fallback' | 'error';
 
-// App schemes configuration - same as miniapp
+// Names/icons only — validation is isValidDeepLink (any safe custom scheme).
 const appSchemes = [
   { scheme: 'incy://', icon: 'I', name: 'INCY' },
   { scheme: 'happ://', icon: 'H', name: 'Happ' },
   { scheme: 'flclash://', icon: 'F', name: 'FlClash' },
   { scheme: 'clash://', icon: 'C', name: 'Clash Meta' },
+  { scheme: 'clashmeta://', icon: 'C', name: 'Clash Meta' },
   { scheme: 'sing-box://', icon: 'S', name: 'sing-box' },
+  { scheme: 'singbox://', icon: 'S', name: 'sing-box' },
   { scheme: 'v2rayng://', icon: 'V', name: 'v2rayNG' },
+  { scheme: 'v2raytun://', icon: 'V', name: 'v2RayTun' },
+  { scheme: 'v2rayn://', icon: 'V', name: 'v2rayN' },
   { scheme: 'sub://', icon: 'R', name: 'Shadowrocket' },
   { scheme: 'shadowrocket://', icon: 'R', name: 'Shadowrocket' },
   { scheme: 'hiddify://', icon: 'H', name: 'Hiddify' },
   { scheme: 'streisand://', icon: 'S', name: 'Streisand' },
   { scheme: 'quantumult://', icon: 'Q', name: 'Quantumult X' },
+  { scheme: 'quantumult-x://', icon: 'Q', name: 'Quantumult X' },
   { scheme: 'surge://', icon: 'S', name: 'Surge' },
   { scheme: 'loon://', icon: 'L', name: 'Loon' },
   { scheme: 'nekobox://', icon: 'N', name: 'NekoBox' },
   { scheme: 'v2box://', icon: 'V', name: 'V2Box' },
+  { scheme: 'karing://', icon: 'K', name: 'Karing' },
+  { scheme: 'foxray://', icon: 'F', name: 'Foxray' },
+  { scheme: 'stash://', icon: 'S', name: 'Stash' },
+  { scheme: 'outline://', icon: 'O', name: 'Outline' },
+  { scheme: 'npv://', icon: 'N', name: 'NPV' },
 ];
 
 const COUNTDOWN_SECONDS = 5;
-
-// Validate deep link to prevent javascript: and other dangerous schemes
-const isValidDeepLink = (url: string): boolean => {
-  if (!url) return false;
-  const lowerUrl = url.toLowerCase().trim();
-  // Block dangerous schemes
-  // eslint-disable-next-line no-script-url -- listing dangerous schemes to block them
-  const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
-  if (dangerousSchemes.some((scheme) => lowerUrl.startsWith(scheme))) {
-    return false;
-  }
-  // Only allow known app schemes
-  return appSchemes.some((app) => lowerUrl.startsWith(app.scheme));
-};
 
 export default function DeepLinkRedirect() {
   const { t } = useTranslation();
