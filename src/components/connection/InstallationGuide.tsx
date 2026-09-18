@@ -17,7 +17,11 @@ const platformOrder = ['ios', 'android', 'windows', 'macos', 'linux', 'androidTV
 function detectPlatform(): string | null {
   if (typeof window === 'undefined' || !navigator?.userAgent) return null;
   const ua = navigator.userAgent.toLowerCase();
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  // iPadOS 13+ reports as Macintosh + desktop Safari; without this, iPad users
+  // get macOS apps whose deep links do not open on iPad.
+  const isIPadOS =
+    navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+  if (/iphone|ipad|ipod/.test(ua) || isIPadOS) return 'ios';
   if (/android/.test(ua)) return /tv|television/.test(ua) ? 'androidTV' : 'android';
   if (/macintosh|mac os x/.test(ua)) return 'macos';
   if (/windows/.test(ua)) return 'windows';
