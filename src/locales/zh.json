@@ -2445,7 +2445,8 @@
         "active": "活跃",
         "withSubscription": "有订阅",
         "newToday": "今日新增",
-        "blocked": "已封禁"
+        "blocked": "已封禁",
+        "inactive": "未激活"
       },
       "status": {
         "active": "活跃",
@@ -2457,10 +2458,18 @@
       },
       "filters": {
         "allStatuses": "所有状态",
+        "allSubscriptions": "全部订阅",
+        "paidSubscription": "付费订阅",
+        "trialOnly": "仅试用",
+        "expiredSubscription": "已过期",
+        "noSubscription": "无订阅",
+        "limited": "流量受限",
         "byDate": "按日期",
         "byBalance": "按余额",
         "byActivity": "按活跃度",
-        "bySpent": "按消费"
+        "bySpent": "按消费",
+        "byPurchases": "按购买",
+        "byTraffic": "按流量"
       },
       "pagination": {
         "showing": "显示 {{from}}-{{to}}，共 {{total}}"

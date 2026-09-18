@@ -3176,7 +3176,8 @@
         "active": "Active",
         "withSubscription": "With subscription",
         "newToday": "New today",
-        "blocked": "Blocked"
+        "blocked": "Blocked",
+        "inactive": "Inactive"
       },
       "status": {
         "active": "Active",
@@ -3188,10 +3189,18 @@
       },
       "filters": {
         "allStatuses": "All statuses",
+        "allSubscriptions": "All subscriptions",
+        "paidSubscription": "Paid subscription",
+        "trialOnly": "Trial only",
+        "expiredSubscription": "Expired",
+        "noSubscription": "No subscription",
+        "limited": "Traffic limited",
         "byDate": "By date",
         "byBalance": "By balance",
         "byActivity": "By activity",
-        "bySpent": "By spending"
+        "bySpent": "By spending",
+        "byPurchases": "By purchases",
+        "byTraffic": "By traffic"
       },
       "pagination": {
         "showing": "Showing {{from}}-{{to}} of {{total}}"
