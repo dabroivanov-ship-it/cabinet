@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { adminApi, AdminTicket, AdminTicketDetail } from '../api/admin';
 import { ticketsApi } from '../api/tickets';
 import { usePlatform } from '../platform/hooks/usePlatform';
+import { usePermissionStore } from '../store/permissions';
 import { useWebSocket, type WSMessage } from '../hooks/useWebSocket';
 
 interface MediaAttachment {
@@ -53,29 +54,13 @@ const BackIcon = () => (
   </svg>
 );
 
-const ArrowTopRightOnSquareIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className ?? 'h-4 w-4'}
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    aria-hidden
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5M19 5v6m0 0h-6m6 0l-8.25-8.25"
-    />
-  </svg>
-);
-
 export default function AdminTickets() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const { capabilities } = usePlatform();
+  const canDeleteTickets = usePermissionStore((state) => state.hasPermission('tickets:delete'));
 
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -158,6 +143,16 @@ export default function AdminTickets() {
       adminApi.updateTicketStatus(ticketId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-ticket', selectedTicketId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-ticket-stats'] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (ticketId: number) => adminApi.deleteTicket(ticketId),
+    onSuccess: (_data, ticketId) => {
+      setSelectedTicketId(null);
+      queryClient.removeQueries({ queryKey: ['admin-ticket', ticketId] });
       queryClient.invalidateQueries({ queryKey: ['admin-tickets'] });
       queryClient.invalidateQueries({ queryKey: ['admin-ticket-stats'] });
     },
@@ -447,20 +442,7 @@ export default function AdminTickets() {
                   </div>
                   <div className="flex items-center gap-2 text-xs text-dark-500">
                     <span className="min-w-0 flex-1 truncate">
-                      {ticket.user ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/admin/users/${ticket.user!.id}`);
-                          }}
-                          className="truncate text-left font-medium text-accent-400 underline decoration-accent-400/30 underline-offset-2 hover:text-accent-300"
-                        >
-                          {formatUser(ticket)}
-                        </button>
-                      ) : (
-                        <span>{formatUser(ticket)}</span>
-                      )}
+                      <span>{formatUser(ticket)}</span>
                       {ticket.user?.telegram_id && (
                         <button
                           type="button"
@@ -476,19 +458,6 @@ export default function AdminTickets() {
                       )}{' '}
                       | {new Date(ticket.updated_at).toLocaleDateString()}
                     </span>
-                    {ticket.user && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/admin/users/${ticket.user!.id}`);
-                        }}
-                        className="shrink-0 rounded-lg border border-dark-600/80 p-1.5 text-dark-400 transition-colors hover:border-accent-500/50 hover:text-accent-400"
-                        title={t('admin.tickets.viewUser')}
-                      >
-                        <ArrowTopRightOnSquareIcon />
-                      </button>
-                    )}
                   </div>
                   {ticket.last_message && (
                     <div className="mt-1 truncate text-xs text-dark-600">
@@ -578,17 +547,7 @@ export default function AdminTickets() {
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 text-sm text-dark-500">
                     <span className="text-dark-400">{t('admin.tickets.from')}: </span>
-                    {selectedTicket.user ? (
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/admin/users/${selectedTicket.user!.id}`)}
-                        className="font-medium text-accent-400 underline decoration-accent-400/30 underline-offset-2 hover:text-accent-300"
-                      >
-                        {formatUser(selectedTicket)}
-                      </button>
-                    ) : (
-                      formatUser(selectedTicket)
-                    )}
+                    {formatUser(selectedTicket)}
                     {selectedTicket.user?.telegram_id && (
                       <button
                         type="button"
@@ -602,14 +561,17 @@ export default function AdminTickets() {
                     | {t('admin.tickets.created')}:{' '}
                     {new Date(selectedTicket.created_at).toLocaleString()}
                   </div>
-                  {selectedTicket.user && (
+                  {canDeleteTickets && (
                     <button
                       type="button"
-                      onClick={() => navigate(`/admin/users/${selectedTicket.user!.id}`)}
-                      className="btn-secondary inline-flex shrink-0 items-center gap-2 self-start text-sm"
+                      onClick={() => {
+                        if (!window.confirm(t('admin.tickets.deleteConfirm'))) return;
+                        deleteMutation.mutate(selectedTicket.id);
+                      }}
+                      disabled={deleteMutation.isPending}
+                      className="btn-secondary inline-flex shrink-0 items-center gap-2 self-start text-sm text-error-400 hover:border-error-500/50 hover:text-error-300 disabled:opacity-50"
                     >
-                      <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                      {t('admin.tickets.viewUser')}
+                      {t('admin.tickets.delete')}
                     </button>
                   )}
                 </div>

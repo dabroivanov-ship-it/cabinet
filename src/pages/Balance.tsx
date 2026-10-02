@@ -16,6 +16,12 @@ import { ChevronDownIcon, ChevronRightIcon } from '@/components/icons';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import PaymentMethodIcon from '@/components/PaymentMethodIcon';
 import { isPaidStatus, isFailedStatus } from '../utils/paymentStatus';
+import {
+  inferTransactionCategory,
+  transactionBadgeClass,
+  transactionCategoryLabelKey,
+  type TransactionDirectionFilter,
+} from '../utils/transactionHistory';
 
 const WalletIcon = ({ className = 'h-8 w-8' }: { className?: string }) => (
   <svg
@@ -34,7 +40,7 @@ const WalletIcon = ({ className = 'h-8 w-8' }: { className?: string }) => (
 );
 
 export default function Balance() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const refreshUser = useAuthStore((state) => state.refreshUser);
   const queryClient = useQueryClient();
   const { formatAmount, currencySymbol } = useCurrency();
@@ -88,11 +94,17 @@ export default function Balance() {
   }> | null>(null);
   const [promoSelectCode, setPromoSelectCode] = useState<string | null>(null);
   const [transactionsPage, setTransactionsPage] = useState(1);
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(true);
+  const [historyFilter, setHistoryFilter] = useState<TransactionDirectionFilter>('all');
 
   const { data: transactions, isLoading } = useQuery<PaginatedResponse<Transaction>>({
-    queryKey: ['transactions', transactionsPage],
-    queryFn: () => balanceApi.getTransactions({ per_page: 20, page: transactionsPage }),
+    queryKey: ['transactions', transactionsPage, historyFilter],
+    queryFn: () =>
+      balanceApi.getTransactions({
+        per_page: 20,
+        page: transactionsPage,
+        ...(historyFilter === 'all' ? {} : { direction: historyFilter }),
+      }),
     placeholderData: (previousData) => previousData,
   });
 
@@ -110,36 +122,19 @@ export default function Balance() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const normalizeType = (type: string) => type?.toUpperCase?.() ?? type;
-
-  const getTypeBadge = (type: string) => {
-    switch (normalizeType(type)) {
-      case 'DEPOSIT':
-        return 'badge-success';
-      case 'SUBSCRIPTION_PAYMENT':
-        return 'badge-info';
-      case 'REFERRAL_REWARD':
-        return 'badge-warning';
-      case 'WITHDRAWAL':
-        return 'badge-error';
-      default:
-        return 'badge-neutral';
-    }
+  const getTypeBadge = (type: string, description?: string | null, category?: string) => {
+    const resolved = category || inferTransactionCategory(type, description);
+    return transactionBadgeClass(resolved);
   };
 
-  const getTypeLabel = (type: string) => {
-    switch (normalizeType(type)) {
-      case 'DEPOSIT':
-        return t('balance.deposit');
-      case 'SUBSCRIPTION_PAYMENT':
-        return t('balance.subscriptionPayment');
-      case 'REFERRAL_REWARD':
-        return t('balance.referralReward');
-      case 'WITHDRAWAL':
-        return t('balance.withdrawal');
-      default:
-        return type;
-    }
+  const getTypeLabel = (type: string, description?: string | null, category?: string) => {
+    const resolved = category || inferTransactionCategory(type, description);
+    return t(`balance.${transactionCategoryLabelKey(resolved)}`);
+  };
+
+  const setHistoryDirection = (next: TransactionDirectionFilter) => {
+    setHistoryFilter(next);
+    setTransactionsPage(1);
   };
 
   const handlePromocodeActivate = async (subscriptionId?: number) => {
@@ -383,6 +378,28 @@ export default function Balance() {
                 className="overflow-hidden"
               >
                 <div className="mt-4">
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {(
+                      [
+                        ['all', t('balance.historyFilterAll')],
+                        ['income', t('balance.historyFilterIncome')],
+                        ['expense', t('balance.historyFilterExpense')],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setHistoryDirection(value)}
+                        className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                          historyFilter === value
+                            ? 'bg-accent-500/20 text-accent-300'
+                            : 'bg-dark-800 text-dark-400 hover:text-dark-200'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                   {isLoading ? (
                     <div className="flex items-center justify-center py-12">
                       <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
@@ -413,11 +430,17 @@ export default function Balance() {
                           >
                             <div className="flex-1">
                               <div className="mb-1 flex items-center gap-3">
-                                <span className={getTypeBadge(tx.type)}>
-                                  {getTypeLabel(tx.type)}
+                                <span className={getTypeBadge(tx.type, tx.description, tx.category)}>
+                                  {getTypeLabel(tx.type, tx.description, tx.category)}
                                 </span>
                                 <span className="text-xs text-dark-500">
-                                  {new Date(tx.created_at).toLocaleDateString()}
+                                  {new Date(tx.created_at).toLocaleString(i18n.language, {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
                                 </span>
                               </div>
                               {tx.description && (

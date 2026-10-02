@@ -444,6 +444,7 @@ export interface Balance {
 export interface Transaction {
   id: number;
   type: string;
+  category?: string;
   amount_kopeks: number;
   amount_rubles: number;
   description: string | null;

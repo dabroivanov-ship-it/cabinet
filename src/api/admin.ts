@@ -153,6 +153,10 @@ export const adminApi = {
     return response.data;
   },
 
+  deleteTicket: async (ticketId: number): Promise<void> => {
+    await apiClient.delete(`/cabinet/admin/tickets/${ticketId}`);
+  },
+
   // Get ticket settings
   getTicketSettings: async (): Promise<TicketSettings> => {
     const response = await apiClient.get('/cabinet/admin/tickets/settings');
