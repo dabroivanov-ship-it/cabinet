@@ -2796,6 +2796,7 @@
       "copyTelegramId": "Нажмите чтобы скопировать Telegram ID",
       "delete": "Удалить тикет",
       "deleteConfirm": "Удалить этот тикет? Сообщения тоже будут удалены.",
+      "deleteError": "Не удалось удалить тикет",
       "cabinetNotifications": "Уведомления в кабинете",
       "userNotificationsEnabled": "Уведомления для пользователей",
       "userNotificationsEnabledDesc": "Отправлять уведомления пользователям об ответах админа",

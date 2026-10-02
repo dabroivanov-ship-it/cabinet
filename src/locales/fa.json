@@ -1754,6 +1754,7 @@
       "copyTelegramId": "برای کپی شناسه تلگرام کلیک کنید",
       "delete": "حذف تیکت",
       "deleteConfirm": "این تیکت حذف شود؟ پیام‌ها هم پاک می‌شوند.",
+      "deleteError": "حذف تیکت انجام نشد",
       "userNotificationsEnabled": "اعلان‌های کاربر",
       "userNotificationsEnabledDesc": "ارسال اعلان به کاربران درباره پاسخ‌های مدیر"
     },
