@@ -2358,6 +2358,7 @@
       "copyTelegramId": "Click to copy Telegram ID",
       "delete": "Delete ticket",
       "deleteConfirm": "Delete this ticket? Messages will be removed too.",
+      "deleteError": "Could not delete the ticket",
       "cabinetNotifications": "Cabinet Notifications",
       "userNotificationsEnabled": "User Notifications",
       "userNotificationsEnabledDesc": "Send notifications to users about admin replies",
