@@ -1792,6 +1792,7 @@
       "copyTelegramId": "点击复制Telegram ID",
       "delete": "删除工单",
       "deleteConfirm": "删除此工单？消息也会一并删除。",
+      "deleteError": "无法删除工单",
       "userNotificationsEnabled": "用户通知",
       "userNotificationsEnabledDesc": "向用户发送管理员回复通知"
     },

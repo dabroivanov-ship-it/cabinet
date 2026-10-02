@@ -10,6 +10,7 @@ import { adminApi, AdminTicket, AdminTicketDetail } from '../api/admin';
 import { ticketsApi } from '../api/tickets';
 import { usePlatform } from '../platform/hooks/usePlatform';
 import { usePermissionStore } from '../store/permissions';
+import { useToast } from '../components/Toast';
 import { useWebSocket, type WSMessage } from '../hooks/useWebSocket';
 
 interface MediaAttachment {
@@ -60,7 +61,10 @@ export default function AdminTickets() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const { capabilities } = usePlatform();
-  const canDeleteTickets = usePermissionStore((state) => state.hasPermission('tickets:delete'));
+  const { showToast } = useToast();
+  const canDeleteTickets = usePermissionStore((state) =>
+    state.hasAnyPermission('tickets:delete', 'tickets:*'),
+  );
 
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -155,6 +159,9 @@ export default function AdminTickets() {
       queryClient.removeQueries({ queryKey: ['admin-ticket', ticketId] });
       queryClient.invalidateQueries({ queryKey: ['admin-tickets'] });
       queryClient.invalidateQueries({ queryKey: ['admin-ticket-stats'] });
+    },
+    onError: () => {
+      showToast({ type: 'error', message: t('admin.tickets.deleteError') });
     },
   });
 
