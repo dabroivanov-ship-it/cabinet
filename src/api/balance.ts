@@ -23,6 +23,7 @@ export const balanceApi = {
     page?: number;
     per_page?: number;
     type?: string;
+    direction?: 'income' | 'expense';
   }): Promise<PaginatedResponse<Transaction>> => {
     const response = await apiClient.get<PaginatedResponse<Transaction>>(
       '/cabinet/balance/transactions',

@@ -138,7 +138,6 @@ const AdminTrafficUsage = lazyWithRetry(() => import('./pages/AdminTrafficUsage'
 const AdminBulkActions = lazyWithRetry(() => import('./pages/AdminBulkActions'));
 const AdminSalesStats = lazyWithRetry(() => import('./pages/AdminSalesStats'));
 const AdminAutopayments = lazyWithRetry(() => import('./pages/AdminAutopayments'));
-const AdminInfraBilling = lazyWithRetry(() => import('./pages/AdminInfraBilling'));
 const AdminBalances = lazyWithRetry(() => import('./pages/AdminBalances'));
 const AdminUserDetail = lazyWithRetry(() => import('./pages/AdminUserDetail'));
 const AdminBroadcastDetail = lazyWithRetry(() => import('./pages/AdminBroadcastDetail'));
@@ -1160,16 +1159,6 @@ function App() {
             <PermissionRoute permission="payments:read">
               <LazyPage>
                 <AdminAutopayments />
-              </LazyPage>
-            </PermissionRoute>
-          }
-        />
-        <Route
-          path="/admin/infra-billing"
-          element={
-            <PermissionRoute permission="infra_billing:read">
-              <LazyPage>
-                <AdminInfraBilling />
               </LazyPage>
             </PermissionRoute>
           }
