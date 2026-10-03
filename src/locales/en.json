@@ -1637,7 +1637,20 @@
         "traffic30days": "30 days",
         "trafficMonth": "Month",
         "trafficYear": "Year",
-        "usersByStatus": "Users by Status"
+        "usersByStatus": "Users by Status",
+        "live": "Live panel",
+        "updated": "Updated",
+        "liveThroughput": "Current traffic rate",
+        "totalUserTraffic": "User traffic",
+        "usersLastDay": "Online in last day",
+        "usersLastWeek": "Online in last week",
+        "neverOnline": "Never online",
+        "userStatus": {
+          "ACTIVE": "Active",
+          "DISABLED": "Disabled",
+          "LIMITED": "Limited",
+          "EXPIRED": "Expired"
+        }
       },
       "nodes": {
         "online": "Online",
