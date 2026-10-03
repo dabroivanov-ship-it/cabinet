@@ -1656,7 +1656,20 @@
         "traffic30days": "30 дней",
         "trafficMonth": "Месяц",
         "trafficYear": "Год",
-        "usersByStatus": "Пользователи по статусу"
+        "usersByStatus": "Пользователи по статусу",
+        "live": "Сейчас на панели",
+        "updated": "Обновлено",
+        "liveThroughput": "Текущая скорость трафика",
+        "totalUserTraffic": "Трафик пользователей",
+        "usersLastDay": "Заходили за сутки",
+        "usersLastWeek": "Заходили за неделю",
+        "neverOnline": "Никогда не были онлайн",
+        "userStatus": {
+          "ACTIVE": "Активные",
+          "DISABLED": "Отключенные",
+          "LIMITED": "Лимит",
+          "EXPIRED": "Истекшие"
+        }
       },
       "nodes": {
         "online": "Онлайн",

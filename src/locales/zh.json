@@ -2881,7 +2881,20 @@
         "upload": "上传",
         "uptime": "运行时间",
         "usersByStatus": "按状态分类的用户",
-        "usersOnline": "在线"
+        "usersOnline": "在线",
+        "live": "面板实时状态",
+        "updated": "更新于",
+        "liveThroughput": "当前流量速率",
+        "totalUserTraffic": "用户流量",
+        "usersLastDay": "近24小时在线",
+        "usersLastWeek": "近一周在线",
+        "neverOnline": "从未上线",
+        "userStatus": {
+          "ACTIVE": "活跃",
+          "DISABLED": "已禁用",
+          "LIMITED": "受限",
+          "EXPIRED": "已过期"
+        }
       },
       "squads": {
         "noSquads": "未找到小队",

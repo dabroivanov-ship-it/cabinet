@@ -323,6 +323,40 @@ function SyncCard({ title, description, onAction, isLoading, lastResult }: SyncC
   );
 }
 
+function Meter({
+  value,
+  max = 100,
+  barClassName = 'bg-accent-400',
+}: {
+  value: number;
+  max?: number;
+  barClassName?: string;
+}) {
+  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <div className="h-2 overflow-hidden rounded-full bg-dark-900/90">
+      <div
+        className={`h-full rounded-full transition-all duration-500 ${barClassName}`}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
+function statusTone(status: string): { bar: string; text: string; bg: string } {
+  switch (status.toUpperCase()) {
+    case 'ACTIVE':
+      return { bar: 'bg-success-400', text: 'text-success-400', bg: 'bg-success-500/10' };
+    case 'DISABLED':
+    case 'EXPIRED':
+      return { bar: 'bg-error-400', text: 'text-error-400', bg: 'bg-error-500/10' };
+    case 'LIMITED':
+      return { bar: 'bg-warning-400', text: 'text-warning-400', bg: 'bg-warning-500/10' };
+    default:
+      return { bar: 'bg-accent-400', text: 'text-accent-400', bg: 'bg-accent-500/10' };
+  }
+}
+
 interface OverviewTabProps {
   stats: SystemStatsResponse | undefined;
   isLoading: boolean;
@@ -355,152 +389,242 @@ function OverviewTab({ stats, isLoading, onRefresh }: OverviewTabProps) {
     stats.server_info.memory_total > 0
       ? Math.round((stats.server_info.memory_used / stats.server_info.memory_total) * 100)
       : 0;
+  const memoryTone =
+    memoryUsedPercent > 85 ? 'bg-error-400' : memoryUsedPercent > 70 ? 'bg-warning-400' : 'bg-success-400';
+
+  const download = stats.bandwidth.realtime_download;
+  const upload = stats.bandwidth.realtime_upload;
+  const liveTotal = stats.bandwidth.realtime_total || download + upload;
+  const downloadShare = liveTotal > 0 ? (download / liveTotal) * 100 : 50;
+
+  const trafficRows = [
+    { key: '2d', label: t('admin.remnawave.overview.traffic2days'), period: stats.traffic_periods.last_2_days },
+    { key: '7d', label: t('admin.remnawave.overview.traffic7days'), period: stats.traffic_periods.last_7_days },
+    { key: '30d', label: t('admin.remnawave.overview.traffic30days'), period: stats.traffic_periods.last_30_days },
+    { key: 'month', label: t('admin.remnawave.overview.trafficMonth'), period: stats.traffic_periods.current_month },
+    { key: 'year', label: t('admin.remnawave.overview.trafficYear'), period: stats.traffic_periods.current_year },
+  ];
+  const trafficMax = Math.max(...trafficRows.map((row) => row.period.current), 1);
+
+  const statusEntries = Object.entries(stats.users_by_status).sort((a, b) => b[1] - a[1]);
+  const statusTotal = statusEntries.reduce((sum, [, count]) => sum + count, 0) || 1;
+
+  const liveMetrics: {
+    label: string;
+    value: string | number;
+    hint?: string;
+    hintValue?: number;
+    icon: React.ReactNode;
+    accent: string;
+  }[] = [
+    {
+      label: t('admin.remnawave.overview.usersOnline'),
+      value: stats.system.users_online,
+      hint: t('admin.remnawave.overview.totalUsers'),
+      hintValue: stats.system.total_users,
+      icon: <UsersIcon className="h-5 w-5" />,
+      accent: 'text-success-400 bg-success-500/15',
+    },
+    {
+      label: t('admin.remnawave.overview.nodesOnline'),
+      value: stats.system.nodes_online,
+      icon: <GlobeIcon className="h-5 w-5" />,
+      accent: 'text-accent-400 bg-accent-500/15',
+    },
+    {
+      label: t('admin.remnawave.overview.connections'),
+      value: stats.system.active_connections,
+      icon: <ServerIcon className="h-5 w-5" />,
+      accent: 'text-warning-400 bg-warning-500/15',
+    },
+    {
+      label: t('admin.remnawave.overview.totalUserTraffic'),
+      value: formatBytes(stats.system.total_user_traffic),
+      icon: <ChartIcon className="h-5 w-5" />,
+      accent: 'text-accent-300 bg-dark-900/40',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* System Stats */}
-      <div>
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-medium text-dark-300">
-          <ChartIcon className="h-4 w-4" />
-          {t('admin.remnawave.overview.system', 'System')}
-        </h3>
+    <div className="space-y-5">
+      <div className="relative overflow-hidden rounded-2xl border border-accent-500/20 bg-gradient-to-br from-accent-500/15 via-dark-800/80 to-dark-900 p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-accent-500/10 blur-3xl" />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-400" />
+              </span>
+              <h3 className="text-sm font-medium text-dark-100">
+                {t('admin.remnawave.overview.live')}
+              </h3>
+            </div>
+            {stats.last_updated && (
+              <p className="mt-1 text-xs text-dark-500">
+                {t('admin.remnawave.overview.updated')}:{' '}
+                {new Date(stats.last_updated).toLocaleString()}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="inline-flex items-center gap-2 rounded-lg border border-dark-600/70 bg-dark-900/40 px-3 py-1.5 text-xs text-dark-300 transition-colors hover:border-accent-500/40 hover:text-accent-300"
+          >
+            <RefreshIcon />
+            {t('common.refresh', 'Refresh')}
+          </button>
+        </div>
+
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
-            label={t('admin.remnawave.overview.usersOnline', 'Users Online')}
-            value={stats.system.users_online}
-            icon={<UsersIcon />}
-            color="green"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.totalUsers', 'Total Users')}
-            value={stats.system.total_users}
-            icon={<UsersIcon />}
-            color="blue"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.nodesOnline', 'Nodes Online')}
-            value={stats.system.nodes_online}
-            icon={<GlobeIcon />}
-            color="purple"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.connections', 'Connections')}
-            value={stats.system.active_connections}
-            icon={<ServerIcon className="h-5 w-5" />}
-            color="orange"
-          />
+          {liveMetrics.map((metric) => (
+            <div
+              key={metric.label}
+              className="rounded-xl border border-white/5 bg-dark-900/35 p-4 backdrop-blur-sm"
+            >
+              <div className={`mb-3 inline-flex rounded-lg p-2 ${metric.accent}`}>{metric.icon}</div>
+              <p className="text-xs text-dark-400">{metric.label}</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-dark-50">{metric.value}</p>
+              {metric.hint && (
+                <p className="mt-1 text-xs text-dark-500">
+                  {metric.hintValue} {metric.hint.toLowerCase()}
+                </p>
+              )}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Bandwidth */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium text-dark-300">
-          {t('admin.remnawave.overview.bandwidth', 'Inbound Traffic')}
-        </h3>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard
-            label={t('admin.remnawave.overview.download', 'Download')}
-            value={formatBytes(stats.bandwidth.realtime_download)}
-            icon={<span className="text-lg">↓</span>}
-            color="green"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.upload', 'Upload')}
-            value={formatBytes(stats.bandwidth.realtime_upload)}
-            icon={<span className="text-lg">↑</span>}
-            color="blue"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.total', 'Total')}
-            value={formatBytes(stats.bandwidth.realtime_total)}
-            icon={<span className="text-lg">⇅</span>}
-            color="purple"
-          />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-5">
+          <h3 className="mb-4 text-sm font-medium text-dark-200">
+            {t('admin.remnawave.overview.bandwidth')}
+          </h3>
+          <p className="text-3xl font-semibold text-dark-50">{formatBytes(liveTotal)}</p>
+          <p className="mt-1 text-xs text-dark-500">{t('admin.remnawave.overview.liveThroughput')}</p>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-dark-900">
+            <div className="bg-success-400" style={{ width: `${downloadShare}%` }} />
+            <div className="bg-accent-400" style={{ width: `${100 - downloadShare}%` }} />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-dark-900/50 p-3">
+              <p className="text-xs text-success-400">{t('admin.remnawave.overview.download')}</p>
+              <p className="mt-1 text-lg font-medium text-dark-100">{formatBytes(download)}</p>
+            </div>
+            <div className="rounded-xl bg-dark-900/50 p-3">
+              <p className="text-xs text-accent-400">{t('admin.remnawave.overview.upload')}</p>
+              <p className="mt-1 text-lg font-medium text-dark-100">{formatBytes(upload)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-5">
+          <h3 className="mb-4 text-sm font-medium text-dark-200">
+            {t('admin.remnawave.overview.server')}
+          </h3>
+          <div className="space-y-4">
+            <div>
+              <div className="mb-2 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs text-dark-400">{t('admin.remnawave.overview.memory')}</p>
+                  <p className="text-lg font-medium text-dark-100">{memoryUsedPercent}%</p>
+                </div>
+                <p className="text-xs text-dark-500">
+                  {formatBytes(stats.server_info.memory_used)} /{' '}
+                  {formatBytes(stats.server_info.memory_total)}
+                </p>
+              </div>
+              <Meter value={memoryUsedPercent} barClassName={memoryTone} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-dark-900/50 p-3">
+                <p className="text-xs text-dark-400">{t('admin.remnawave.overview.cpu')}</p>
+                <p className="mt-1 text-lg font-medium text-dark-100">{stats.server_info.cpu_cores}</p>
+              </div>
+              <div className="rounded-xl bg-dark-900/50 p-3">
+                <p className="text-xs text-dark-400">{t('admin.remnawave.overview.uptime')}</p>
+                <p className="mt-1 text-lg font-medium text-dark-100">
+                  {formatUptime(stats.server_info.uptime_seconds)}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Server Info */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium text-dark-300">
-          {t('admin.remnawave.overview.server', 'Server')}
-        </h3>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          <StatCard
-            label={t('admin.remnawave.overview.cpu', 'CPU Cores')}
-            value={stats.server_info.cpu_cores}
-            icon={<span className="text-lg">⚡</span>}
-            color="accent"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.memory', 'Memory')}
-            value={`${memoryUsedPercent}%`}
-            subValue={`${formatBytes(stats.server_info.memory_used)} / ${formatBytes(stats.server_info.memory_total)}`}
-            icon={<span className="text-lg">💾</span>}
-            color={memoryUsedPercent > 80 ? 'red' : memoryUsedPercent > 60 ? 'orange' : 'green'}
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.uptime', 'Uptime')}
-            value={formatUptime(stats.server_info.uptime_seconds)}
-            icon={<span className="text-lg">⏱️</span>}
-            color="blue"
-          />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-4">
+          <p className="text-xs text-dark-400">{t('admin.remnawave.overview.usersLastDay')}</p>
+          <p className="mt-1 text-xl font-semibold text-dark-100">{stats.system.users_last_day}</p>
+        </div>
+        <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-4">
+          <p className="text-xs text-dark-400">{t('admin.remnawave.overview.usersLastWeek')}</p>
+          <p className="mt-1 text-xl font-semibold text-dark-100">{stats.system.users_last_week}</p>
+        </div>
+        <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-4">
+          <p className="text-xs text-dark-400">{t('admin.remnawave.overview.neverOnline')}</p>
+          <p className="mt-1 text-xl font-semibold text-dark-100">{stats.system.users_never_online}</p>
         </div>
       </div>
 
-      {/* Traffic Periods */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium text-dark-300">
-          {t('admin.remnawave.overview.traffic', 'Traffic Statistics')}
+      <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-5">
+        <h3 className="mb-4 text-sm font-medium text-dark-200">
+          {t('admin.remnawave.overview.traffic')}
         </h3>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <StatCard
-            label={t('admin.remnawave.overview.traffic2days', '2 days')}
-            value={formatBytes(stats.traffic_periods.last_2_days.current)}
-            icon={<span className="text-xs">📊</span>}
-            color="accent"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.traffic7days', '7 days')}
-            value={formatBytes(stats.traffic_periods.last_7_days.current)}
-            icon={<span className="text-xs">📊</span>}
-            color="blue"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.traffic30days', '30 days')}
-            value={formatBytes(stats.traffic_periods.last_30_days.current)}
-            icon={<span className="text-xs">📊</span>}
-            color="green"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.trafficMonth', 'Month')}
-            value={formatBytes(stats.traffic_periods.current_month.current)}
-            icon={<span className="text-xs">📊</span>}
-            color="purple"
-          />
-          <StatCard
-            label={t('admin.remnawave.overview.trafficYear', 'Year')}
-            value={formatBytes(stats.traffic_periods.current_year.current)}
-            icon={<span className="text-xs">📊</span>}
-            color="orange"
-          />
+        <div className="space-y-4">
+          {trafficRows.map((row) => {
+            const delta = row.period.difference;
+            const down = typeof delta === 'string' && delta.trim().startsWith('-');
+            return (
+              <div key={row.key}>
+                <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                  <p className="text-xs text-dark-400">{row.label}</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-medium text-dark-100">
+                      {formatBytes(row.period.current)}
+                    </span>
+                    {delta && (
+                      <span className={`text-xs ${down ? 'text-error-400' : 'text-success-400'}`}>
+                        {delta}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <Meter value={row.period.current} max={trafficMax} barClassName="bg-accent-400" />
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Users by Status */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium text-dark-300">
-          {t('admin.remnawave.overview.usersByStatus', 'Users by Status')}
+      <div className="rounded-2xl border border-dark-700/70 bg-dark-800/40 p-5">
+        <h3 className="mb-4 text-sm font-medium text-dark-200">
+          {t('admin.remnawave.overview.usersByStatus')}
         </h3>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Object.entries(stats.users_by_status).map(([status, count]) => (
-            <StatCard
+        <div className="mb-4 flex h-3 overflow-hidden rounded-full bg-dark-900">
+          {statusEntries.map(([status, count]) => (
+            <div
               key={status}
-              label={status}
-              value={count}
-              icon={<UsersIcon className="h-4 w-4" />}
-              color={status === 'ACTIVE' ? 'green' : status === 'DISABLED' ? 'red' : 'accent'}
+              className={statusTone(status).bar}
+              style={{ width: `${(count / statusTotal) * 100}%` }}
+              title={`${status}: ${count}`}
             />
           ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {statusEntries.map(([status, count]) => {
+            const tone = statusTone(status);
+            return (
+              <div key={status} className={`rounded-xl px-3 py-3 ${tone.bg}`}>
+                <p className={`text-xs ${tone.text}`}>
+                  {t(`admin.remnawave.overview.userStatus.${status}`, status)}
+                </p>
+                <p className="mt-1 text-lg font-semibold text-dark-100">{count}</p>
+                <p className="text-[11px] text-dark-500">{Math.round((count / statusTotal) * 100)}%</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
