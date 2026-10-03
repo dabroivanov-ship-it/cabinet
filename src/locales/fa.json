@@ -2873,7 +2873,20 @@
         "upload": "آپلود",
         "uptime": "زمان فعالیت",
         "usersByStatus": "کاربران بر اساس وضعیت",
-        "usersOnline": "آنلاین"
+        "usersOnline": "آنلاین",
+        "live": "وضعیت زنده پنل",
+        "updated": "به‌روزرسانی",
+        "liveThroughput": "سرعت فعلی ترافیک",
+        "totalUserTraffic": "ترافیک کاربران",
+        "usersLastDay": "آنلاین در ۲۴ ساعت",
+        "usersLastWeek": "آنلاین در هفته",
+        "neverOnline": "هرگز آنلاین نبوده",
+        "userStatus": {
+          "ACTIVE": "فعال",
+          "DISABLED": "غیرفعال",
+          "LIMITED": "محدود",
+          "EXPIRED": "منقضی"
+        }
       },
       "squads": {
         "noSquads": "گروهی یافت نشد",
