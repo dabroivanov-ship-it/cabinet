@@ -328,12 +328,24 @@ export interface RecentPaymentsResponse {
   total_week_kopeks: number;
 }
 
+export interface HostLoad {
+  cpu_percent: number | null;
+  cpu_count: number | null;
+  memory_total_bytes: number | null;
+  memory_used_bytes: number | null;
+  memory_percent: number | null;
+  load_1: number | null;
+  load_5: number | null;
+  load_15: number | null;
+}
+
 export interface SystemInfo {
   bot_version: string;
   python_version: string;
   uptime_seconds: number;
   users_total: number;
   subscriptions_active: number;
+  host?: HostLoad | null;
 }
 
 export const statsApi = {

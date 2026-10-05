@@ -3581,6 +3581,24 @@
         "totalBalance": "余额合计",
         "avgBalance": "平均余额"
       }
+    },
+    "requestMap": {
+      "title": "请求地图",
+      "subtitle": "用户连接或更新订阅的位置",
+      "missingDatabase": "未找到 GeoLite2 文件。请在机器人服务器上设置 GEOLITE2_DB_PATH。",
+      "empty": "最近 30 天没有点位。",
+      "loadError": "地图加载失败",
+      "connect": "连接",
+      "subscriptionUpdate": "订阅更新",
+      "total": "事件：{{count}}"
+    },
+    "remnawaveHub": {
+      "title": "Remnawave",
+      "subtitle": "",
+      "items": {
+        "requestMap": "请求地图",
+        "requestMapDesc": "用户连接或更新订阅的位置"
+      }
     }
   },
   "adminDashboard": {
@@ -3644,6 +3662,16 @@
       "uptime": "运行时间",
       "users": "用户",
       "activeSubs": "订阅"
+    },
+    "host": {
+      "title": "机器人服务器",
+      "subtitle": "运行机器人的机器的 CPU、内存和负载",
+      "cpu": "处理器",
+      "memory": "内存",
+      "load": "负载",
+      "cores": "{{count}} 核",
+      "loadWindow": "5 分钟 {{five}} · 15 分钟 {{fifteen}}",
+      "unavailable": "无法读取服务器负载。"
     }
   },
   "profile": {
