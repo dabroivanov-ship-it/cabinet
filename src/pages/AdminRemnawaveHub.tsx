@@ -49,6 +49,17 @@ const items = [
     permission: 'remnawave:read',
     icon: <RemnawaveIcon className="h-6 w-6" />,
   },
+  {
+    key: 'requestMap',
+    to: '/admin/remnawave/request-map',
+    permission: 'remnawave:read',
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z" />
+        <circle cx="12" cy="10" r="2.25" />
+      </svg>
+    ),
+  },
 ] as const;
 
 export default function AdminRemnawaveHub() {

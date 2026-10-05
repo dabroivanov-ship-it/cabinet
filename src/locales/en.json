@@ -1592,7 +1592,9 @@
         "apps": "Apps",
         "appsDesc": "VPN clients and connection links",
         "panel": "Panel management",
-        "panelDesc": "Nodes, traffic, Remnawave sync"
+        "panelDesc": "Nodes, traffic, Remnawave sync",
+        "requestMap": "Request map",
+        "requestMapDesc": "Where a user connected or updated a subscription"
       }
     },
     "remnawave": {
@@ -4344,6 +4346,16 @@
         "totalBalance": "Total balance",
         "avgBalance": "Average balance"
       }
+    },
+    "requestMap": {
+      "title": "Request map",
+      "subtitle": "Where users connected or updated a subscription",
+      "missingDatabase": "GeoLite2 file was not found. Set GEOLITE2_DB_PATH on the bot server.",
+      "empty": "No points in the last 30 days. They appear when a RemnaWave event includes an IP.",
+      "loadError": "Failed to load the map",
+      "connect": "Connection",
+      "subscriptionUpdate": "Subscription update",
+      "total": "Events: {{count}}"
     }
   },
   "adminDashboard": {
@@ -4419,6 +4431,16 @@
       "uptime": "Uptime",
       "users": "Users",
       "activeSubs": "Active Subs"
+    },
+    "host": {
+      "title": "Bot server",
+      "subtitle": "CPU, memory, and load of the machine running the bot",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "load": "Load",
+      "cores": "{{count}} cores",
+      "loadWindow": "5 min {{five}} · 15 min {{fifteen}}",
+      "unavailable": "Host load is unavailable. This machine does not expose /proc."
     }
   },
   "profile": {

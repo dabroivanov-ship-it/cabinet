@@ -452,6 +452,26 @@ export const adminRemnawaveApi = {
     const response = await apiClient.get('/cabinet/admin/remnawave/sync/recommendations');
     return response.data;
   },
+
+  getRequestMap: async (days = 30): Promise<RequestMapResponse> => {
+    const response = await apiClient.get('/cabinet/admin/remnawave/request-map', { params: { days } });
+    return response.data;
+  },
 };
+
+export interface RequestMapPoint {
+  latitude: number;
+  longitude: number;
+  country: string | null;
+  city: string | null;
+  event_type: string;
+  count: number;
+}
+
+export interface RequestMapResponse {
+  database_ready: boolean;
+  total_events: number;
+  points: RequestMapPoint[];
+}
 
 export default adminRemnawaveApi;

@@ -132,6 +132,7 @@ const AdminPromoOfferTemplateEdit = lazyWithRetry(
 const AdminPromoOfferSend = lazyWithRetry(() => import('./pages/AdminPromoOfferSend'));
 const AdminRemnawave = lazyWithRetry(() => import('./pages/AdminRemnawave'));
 const AdminRemnawaveHub = lazyWithRetry(() => import('./pages/AdminRemnawaveHub'));
+const AdminRequestMap = lazyWithRetry(() => import('./pages/AdminRequestMap'));
 const AdminRemnawaveSquadDetail = lazyWithRetry(() => import('./pages/AdminRemnawaveSquadDetail'));
 const AdminEmailTemplates = lazyWithRetry(() => import('./pages/AdminEmailTemplates'));
 const AdminTrafficUsage = lazyWithRetry(() => import('./pages/AdminTrafficUsage'));
@@ -1239,6 +1240,16 @@ function App() {
             <PermissionRoute permission="remnawave:read">
               <LazyPage>
                 <AdminRemnawaveHub />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/remnawave/request-map"
+          element={
+            <PermissionRoute permission="remnawave:read">
+              <LazyPage>
+                <AdminRequestMap />
               </LazyPage>
             </PermissionRoute>
           }

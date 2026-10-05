@@ -137,6 +137,22 @@ function StatCard({ title, value, subtitle, icon, color, trend }: StatCardProps)
   );
 }
 
+function formatBytes(bytes: number): string {
+  const gb = bytes / 1024 ** 3;
+  if (gb >= 1) return `${gb.toFixed(1)} GB`;
+  return `${Math.round(bytes / 1024 ** 2)} MB`;
+}
+
+function LoadMeter({ percent }: { percent: number }) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const tone = clamped >= 90 ? 'bg-error-400' : clamped >= 75 ? 'bg-warning-400' : 'bg-success-400';
+  return (
+    <div className="mt-2 h-2 overflow-hidden rounded-full bg-dark-700/50">
+      <div className={`h-full rounded-full ${tone}`} style={{ width: `${clamped}%` }} />
+    </div>
+  );
+}
+
 function RevenueChart({ data }: { data: { date: string; amount_rubles: number }[] }) {
   const { t } = useTranslation();
   const { formatAmount, currencySymbol } = useCurrency();
@@ -409,6 +425,31 @@ export default function AdminDashboard() {
               </div>
             </div>
 
+            {(stats?.subscriptions.total || 0) > 0 && (
+              <div>
+                <div className="mb-1 flex justify-between text-xs text-dark-500">
+                  <span>{t('adminDashboard.subscriptions.active')}</span>
+                  <span>
+                    {Math.round(
+                      ((stats?.subscriptions.active || 0) / (stats?.subscriptions.total || 1)) * 100,
+                    )}
+                    %
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-dark-700/50">
+                  <div
+                    className="h-full rounded-full bg-success-400"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        ((stats?.subscriptions.active || 0) / (stats?.subscriptions.total || 1)) * 100,
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="border-t border-dark-700 pt-4">
               <div className="mb-3 text-sm font-medium text-dark-300">
                 {t('adminDashboard.subscriptions.newSubscriptions')}
@@ -455,6 +496,56 @@ export default function AdminDashboard() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-dark-700 bg-dark-800/30 p-5 backdrop-blur">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold text-dark-100">{t('adminDashboard.host.title')}</h2>
+          <p className="text-sm text-dark-400">{t('adminDashboard.host.subtitle')}</p>
+        </div>
+        {systemInfo?.host ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-lg bg-dark-900/50 p-4">
+              <div className="text-xs text-dark-500">{t('adminDashboard.host.cpu')}</div>
+              <div className="mt-1 text-2xl font-bold text-dark-100">
+                {systemInfo.host.cpu_percent === null ? '—' : `${systemInfo.host.cpu_percent}%`}
+              </div>
+              {systemInfo.host.cpu_count ? (
+                <div className="mt-1 text-xs text-dark-500">
+                  {t('adminDashboard.host.cores', { count: systemInfo.host.cpu_count })}
+                </div>
+              ) : null}
+              {systemInfo.host.cpu_percent !== null && <LoadMeter percent={systemInfo.host.cpu_percent} />}
+            </div>
+            <div className="rounded-lg bg-dark-900/50 p-4">
+              <div className="text-xs text-dark-500">{t('adminDashboard.host.memory')}</div>
+              <div className="mt-1 text-2xl font-bold text-dark-100">
+                {systemInfo.host.memory_percent === null ? '—' : `${systemInfo.host.memory_percent}%`}
+              </div>
+              {systemInfo.host.memory_used_bytes !== null && systemInfo.host.memory_total_bytes !== null && (
+                <div className="mt-1 text-xs text-dark-500">
+                  {formatBytes(systemInfo.host.memory_used_bytes)} /{' '}
+                  {formatBytes(systemInfo.host.memory_total_bytes)}
+                </div>
+              )}
+              {systemInfo.host.memory_percent !== null && <LoadMeter percent={systemInfo.host.memory_percent} />}
+            </div>
+            <div className="rounded-lg bg-dark-900/50 p-4">
+              <div className="text-xs text-dark-500">{t('adminDashboard.host.load')}</div>
+              <div className="mt-1 text-2xl font-bold text-dark-100">
+                {systemInfo.host.load_1 === null ? '—' : systemInfo.host.load_1.toFixed(2)}
+              </div>
+              <div className="mt-1 text-xs text-dark-500">
+                {t('adminDashboard.host.loadWindow', {
+                  five: systemInfo.host.load_5 === null ? '—' : systemInfo.host.load_5.toFixed(2),
+                  fifteen: systemInfo.host.load_15 === null ? '—' : systemInfo.host.load_15.toFixed(2),
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-dark-500">{t('adminDashboard.host.unavailable')}</p>
+        )}
       </div>
 
       {/* Tariff Stats */}
