@@ -3582,6 +3582,24 @@
         "totalBalance": "مجموع موجودی",
         "avgBalance": "میانگین موجودی"
       }
+    },
+    "requestMap": {
+      "title": "نقشه درخواست‌ها",
+      "subtitle": "محل اتصال یا به‌روزرسانی اشتراک",
+      "missingDatabase": "فایل GeoLite2 پیدا نشد. GEOLITE2_DB_PATH را روی سرور ربات تنظیم کنید.",
+      "empty": "در ۳۰ روز اخیر نقطه‌ای نیست.",
+      "loadError": "بارگذاری نقشه ناموفق بود",
+      "connect": "اتصال",
+      "subscriptionUpdate": "به‌روزرسانی اشتراک",
+      "total": "رویدادها: {{count}}"
+    },
+    "remnawaveHub": {
+      "title": "Remnawave",
+      "subtitle": "",
+      "items": {
+        "requestMap": "نقشه درخواست‌ها",
+        "requestMapDesc": "محل اتصال یا به‌روزرسانی اشتراک"
+      }
     }
   },
   "adminDashboard": {
@@ -3645,6 +3663,16 @@
       "uptime": "آپتایم",
       "users": "کاربران",
       "activeSubs": "اشتراک‌ها"
+    },
+    "host": {
+      "title": "سرور ربات",
+      "subtitle": "پردازنده، حافظه و بار ماشینی که ربات روی آن اجرا می‌شود",
+      "cpu": "پردازنده",
+      "memory": "حافظه",
+      "load": "بار",
+      "cores": "{{count}} هسته",
+      "loadWindow": "۵ دقیقه {{five}} · ۱۵ دقیقه {{fifteen}}",
+      "unavailable": "خواندن بار سرور ممکن نیست."
     }
   },
   "profile": {
