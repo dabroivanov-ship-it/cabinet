@@ -4350,7 +4350,9 @@
     "requestMap": {
       "title": "Request map",
       "subtitle": "Where users connected or updated a subscription",
-      "missingDatabase": "GeoLite2 file was not found. Set GEOLITE2_DB_PATH on the bot server.",
+      "missingDatabase": "Events are saved, but there are no coordinates yet. Locations are being resolved online. Reload this page in a moment.",
+      "resolvingOnline": "Events are saved, but there are no coordinates yet. Locations are being resolved online. Reload this page in a moment.",
+      "lookupFailed": "Locations could not be resolved online right now. Reload the page to try again.",
       "empty": "No points in the last 30 days. They appear when a RemnaWave event includes an IP.",
       "loadError": "Failed to load the map",
       "connect": "Connection",
