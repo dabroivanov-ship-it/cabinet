@@ -1,8 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { adminRemnawaveApi } from '../api/adminRemnawave';
+import { adminRemnawaveApi, type RequestMapResponse } from '../api/adminRemnawave';
 import { AdminBackButton } from '../components/admin/AdminBackButton';
+
+function mapNotice(data: RequestMapResponse): 'empty' | 'resolving' | 'lookupFailed' | null {
+  if (data.points.length > 0) return null;
+  if (data.total_events === 0 || data.lookup_source === 'geolite') return 'empty';
+  if (data.lookup_source === 'none') return 'lookupFailed';
+  return 'resolving';
+}
 
 function dotPosition(latitude: number, longitude: number) {
   return {
@@ -17,6 +24,7 @@ export default function AdminRequestMap() {
     queryKey: ['remnawave', 'request-map'],
     queryFn: () => adminRemnawaveApi.getRequestMap(30),
   });
+  const notice = data ? mapNotice(data) : null;
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -36,13 +44,19 @@ export default function AdminRequestMap() {
 
       {isError && <p className="text-sm text-error-400">{t('admin.requestMap.loadError')}</p>}
 
-      {data && !data.database_ready && (
+      {notice === 'resolving' && (
         <p className="rounded-xl border border-dark-700 bg-dark-800/40 p-4 text-sm text-dark-300">
-          {t('admin.requestMap.missingDatabase')}
+          {t('admin.requestMap.resolvingOnline')}
         </p>
       )}
 
-      {data && data.database_ready && data.points.length === 0 && (
+      {notice === 'lookupFailed' && (
+        <p className="rounded-xl border border-dark-700 bg-dark-800/40 p-4 text-sm text-dark-300">
+          {t('admin.requestMap.lookupFailed')}
+        </p>
+      )}
+
+      {notice === 'empty' && (
         <p className="rounded-xl border border-dark-700 bg-dark-800/40 p-4 text-sm text-dark-300">
           {t('admin.requestMap.empty')}
         </p>

@@ -469,7 +469,10 @@ export interface RequestMapPoint {
 }
 
 export interface RequestMapResponse {
+  /** True when points can be placed. False when every online lookup failed. */
   database_ready: boolean;
+  /** geolite: local MMDB. online: ipwho.is. none: coordinates could not be resolved. */
+  lookup_source: 'geolite' | 'online' | 'none';
   total_events: number;
   points: RequestMapPoint[];
 }
