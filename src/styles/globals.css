@@ -1979,3 +1979,11 @@ input[type='checkbox']:hover:not(:checked) {
     background-position: 100% center;
   }
 }
+
+.admin-request-map .leaflet-container {
+  z-index: 0;
+  height: 100%;
+  width: 100%;
+  background: rgb(var(--color-dark-900));
+  font-family: inherit;
+}
