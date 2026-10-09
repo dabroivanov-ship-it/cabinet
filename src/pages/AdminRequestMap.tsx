@@ -1,8 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { circleMarker, featureGroup, map as createLeafletMap, tileLayer } from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
-import { adminRemnawaveApi, type RequestMapResponse } from '../api/adminRemnawave';
+import {
+  adminRemnawaveApi,
+  type RequestMapPoint,
+  type RequestMapResponse,
+} from '../api/adminRemnawave';
 import { AdminBackButton } from '../components/admin/AdminBackButton';
+
+const CONNECT_COLOR = 'rgb(251, 146, 60)';
+const UPDATE_COLOR = 'rgb(251, 191, 36)';
+const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 function mapNotice(data: RequestMapResponse): 'empty' | 'resolving' | 'lookupFailed' | null {
   if (data.points.length > 0) return null;
@@ -11,11 +22,133 @@ function mapNotice(data: RequestMapResponse): 'empty' | 'resolving' | 'lookupFai
   return 'resolving';
 }
 
-function dotPosition(latitude: number, longitude: number) {
-  return {
-    left: `${((longitude + 180) / 360) * 100}%`,
-    top: `${((90 - latitude) / 180) * 100}%`,
-  };
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function cssColor(variable: string, fallback: string): string {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  return raw ? `rgb(${raw})` : fallback;
+}
+
+function placeLabel(point: RequestMapPoint): string {
+  const city = point.city?.trim() ?? '';
+  const country = point.country?.trim() ?? '';
+  if (city && country && city.toLowerCase() !== country.toLowerCase()) {
+    return `${city}, ${country}`;
+  }
+  return city || country;
+}
+
+function isMappable(point: RequestMapPoint): boolean {
+  return (
+    Number.isFinite(point.latitude) &&
+    Number.isFinite(point.longitude) &&
+    point.latitude >= -90 &&
+    point.latitude <= 90 &&
+    point.longitude >= -180 &&
+    point.longitude <= 180
+  );
+}
+
+function displayLatLng(point: RequestMapPoint, seen: Map<string, number>): [number, number] {
+  const key = `${point.latitude.toFixed(4)}:${point.longitude.toFixed(4)}`;
+  const index = seen.get(key) ?? 0;
+  seen.set(key, index + 1);
+  if (index === 0) return [point.latitude, point.longitude];
+  const angle = (index * 2 * Math.PI) / 5;
+  const delta = 0.04;
+  return [point.latitude + Math.sin(angle) * delta, point.longitude + Math.cos(angle) * delta];
+}
+
+function RequestPointsMap({ points }: { points: RequestMapPoint[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const connectLabel = t('admin.requestMap.connect');
+    const updateLabel = t('admin.requestMap.subscriptionUpdate');
+    const connectColor = cssColor('--color-accent-400', CONNECT_COLOR);
+    const updateColor = cssColor('--color-warning-400', UPDATE_COLOR);
+    const seen = new Map<string, number>();
+    let disposed = false;
+
+    const markers = points.filter(isMappable).map((point) => {
+      const isConnect = point.event_type === 'connect';
+      const place = placeLabel(point);
+      const lines = [
+        ...(place ? [place] : []),
+        isConnect ? connectLabel : updateLabel,
+        t('admin.requestMap.total', { count: point.count }),
+      ];
+      const popup = lines
+        .map((line, index) => {
+          const safe = escapeHtml(line);
+          return place && index === 0 ? `<strong>${safe}</strong>` : safe;
+        })
+        .join('<br>');
+
+      return circleMarker(displayLatLng(point, seen), {
+        radius: 8,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: isConnect ? connectColor : updateColor,
+        fillOpacity: 0.95,
+      })
+        .bindTooltip(escapeHtml(lines.join(' · ')), { direction: 'top' })
+        .bindPopup(popup);
+    });
+
+    const map = createLeafletMap(container);
+    tileLayer(OSM_TILES, {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const group = featureGroup(markers).addTo(map);
+
+    const fit = () => {
+      if (disposed) return;
+      map.invalidateSize();
+      if (markers.length === 0) {
+        map.setView([20, 0], 2);
+        return;
+      }
+      map.fitBounds(group.getBounds().pad(0.25), {
+        padding: [28, 28],
+        maxZoom: 8,
+        animate: false,
+      });
+    };
+
+    map.whenReady(fit);
+    const frame = requestAnimationFrame(fit);
+    const observer = new ResizeObserver(() => {
+      if (!disposed) map.invalidateSize();
+    });
+    observer.observe(container);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      map.remove();
+    };
+  }, [points, t]);
+
+  return (
+    <div className="admin-request-map relative z-0 h-[28rem] overflow-hidden rounded-2xl border border-dark-700 bg-dark-900/70">
+      <div ref={containerRef} className="h-full w-full" />
+    </div>
+  );
 }
 
 export default function AdminRequestMap() {
@@ -64,19 +197,7 @@ export default function AdminRequestMap() {
 
       {data && data.points.length > 0 && (
         <>
-          <div className="relative h-80 overflow-hidden rounded-2xl border border-dark-700 bg-dark-900/70">
-            <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,rgba(148,163,184,0.25)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.25)_1px,transparent_1px)] [background-size:12.5%_16.66%]" />
-            {data.points.map((point) => (
-              <span
-                key={`${point.latitude}-${point.longitude}-${point.event_type}`}
-                title={`${point.city || point.country || ''} · ${point.count}`}
-                className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                  point.event_type === 'connect' ? 'bg-accent-400' : 'bg-warning-400'
-                }`}
-                style={dotPosition(point.latitude, point.longitude)}
-              />
-            ))}
-          </div>
+          <RequestPointsMap points={data.points} />
           <div className="flex gap-4 text-xs text-dark-400">
             <span className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-accent-400" />
