@@ -468,6 +468,12 @@ export interface RequestMapPoint {
   count: number;
 }
 
+export interface RequestMapAsn {
+  asn: number | string;
+  name: string;
+  count: number;
+}
+
 export interface RequestMapResponse {
   /** True when points can be placed. False when every online lookup failed. */
   database_ready: boolean;
@@ -475,6 +481,7 @@ export interface RequestMapResponse {
   lookup_source: 'geolite' | 'online' | 'none';
   total_events: number;
   points: RequestMapPoint[];
+  top_asns: RequestMapAsn[];
 }
 
 export default adminRemnawaveApi;
