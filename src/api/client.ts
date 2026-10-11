@@ -82,6 +82,13 @@ function isAuthEndpoint(url: string | undefined): boolean {
   return AUTH_ENDPOINTS.some((endpoint) => url.startsWith(endpoint));
 }
 
+/** Shop list is public. Orders and a single product stay authenticated. */
+function isPublicRouterCatalog(url: string | undefined): boolean {
+  if (!url) return false;
+  const path = url.split('?')[0].replace(/\/$/, '');
+  return path === '/cabinet/routers';
+}
+
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   // Let axios set the correct multipart/form-data header with boundary for FormData
   if (config.data instanceof FormData && config.headers) {
@@ -97,7 +104,9 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
         token = newToken;
       } else {
         tokenStorage.clearTokens();
-        safeRedirectToLogin();
+        if (!isPublicRouterCatalog(config.url)) {
+          safeRedirectToLogin();
+        }
         return config;
       }
     } else if (!token && tokenStorage.getRefreshToken()) {
@@ -215,7 +224,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       const requestUrl = originalRequest.url || '';
 
-      if (isAuthEndpoint(requestUrl)) {
+      if (isAuthEndpoint(requestUrl) || isPublicRouterCatalog(requestUrl)) {
         return Promise.reject(error);
       }
 

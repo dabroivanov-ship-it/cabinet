@@ -1,38 +1,9 @@
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { routerShopApi } from '@/api/routerShop';
+import { useCurrency } from '@/hooks/useCurrency';
 import MarketingLayout from './MarketingLayout';
-
-const PRODUCTS = [
-  {
-    id: 'product-netis-n6',
-    name: 'Netis N6',
-    specs: 'AX1800 Wi‑Fi 6 · OpenWrt',
-    description:
-      'Купить VPN-роутер Netis N6 — стабильный VLESS на OpenWrt, двухъядерный процессор и Wi‑Fi 6 для квартиры.',
-    price: '5 999 ₽',
-    featured: false,
-    primaryCta: false,
-  },
-  {
-    id: 'product-xiaomi-ax3000t',
-    name: 'Xiaomi AX3000T',
-    specs: 'Компактный · Wi‑Fi 6 · OpenWrt',
-    description:
-      'Компактный VPN-роутер Xiaomi с OpenWrt и VLESS — мощное Wi‑Fi 6 решение для дома по выгодной цене.',
-    price: '5 990 ₽',
-    featured: true,
-    primaryCta: true,
-  },
-  {
-    id: 'product-keenetic-hopper',
-    name: 'Keenetic Hopper',
-    specs: 'Премиум · KeeneticOS',
-    description:
-      'Премиальный VPN-роутер Keenetic Hopper с настроенным VPN из коробки и удобным управлением через приложение.',
-    price: '9 490 ₽',
-    featured: false,
-    primaryCta: false,
-  },
-] as const;
 
 const BENEFITS = [
   {
@@ -64,7 +35,7 @@ const FAQ = [
   },
   {
     q: 'Какой VPN-роутер выбрать?',
-    a: 'Netis N6 — оптимальный выбор для стабильного VLESS по доступной цене. Xiaomi AX3000T — компактный Wi‑Fi 6 роутер для квартиры. Keenetic Hopper — премиум-модель с удобным приложением и максимальным комфортом управления.',
+    a: 'Сравните модели в каталоге на этой странице: у каждой есть описание и цена. Это те же роутеры, что в личном кабинете. Заказ оформляется после входа.',
   },
   {
     q: 'Есть ли доставка VPN-роутеров по России?',
@@ -90,10 +61,19 @@ function RouterIcon() {
 }
 
 export default function RoutersMarketingPage() {
+  const { t } = useTranslation();
+  const { formatAmount, currencySymbol } = useCurrency();
+  const { data: products, isLoading } = useQuery({
+    queryKey: ['router-catalog'],
+    queryFn: routerShopApi.getCatalog,
+  });
+
+  const formatPrice = (kopeks: number) => `${formatAmount(kopeks / 100)} ${currencySymbol}`;
+
   return (
     <MarketingLayout
-      title="Купить VPN-роутер — Netis N6, Xiaomi AX3000T, Keenetic | VPN BRO"
-      description="Купить готовый VPN-роутер с OpenWrt: Netis N6, Xiaomi AX3000T, Keenetic. Прошит и настроен под VPN BRO, доставка по России."
+      title="Купить VPN-роутер | VPN BRO"
+      description="Готовые VPN-роутеры из каталога кабинета: прошиты и настроены, доставка по России."
       path="/routers"
     >
       <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
@@ -130,33 +110,52 @@ export default function RoutersMarketingPage() {
           Выберите модель под задачу и бюджет — все роутеры прошиты, настроены и готовы к работе с VPN BRO.
         </p>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
-          {PRODUCTS.map((product) => (
-            <article
-              key={product.id}
-              id={product.id}
-              className={`bento-card flex h-full flex-col p-6 text-center sm:p-7 ${
-                product.featured ? 'border-accent-500/40 shadow-lg shadow-accent-500/10' : ''
-              }`}
-            >
-              <div className="mb-6">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-400">
-                  <RouterIcon />
-                </div>
-                <div className="mt-4 flex justify-center">
-                  <span className="badge-success">В наличии</span>
-                </div>
-              </div>
-              <h3 className="mb-1 font-display text-lg font-bold text-dark-50">{product.name}</h3>
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-accent-400">{product.specs}</p>
-              <p className="mb-6 flex-grow text-sm leading-relaxed text-dark-400">{product.description}</p>
-              <div className="mb-6 font-display text-3xl font-bold text-dark-50">{product.price}</div>
-              <Link to="/buy/router" className={`w-full py-3 ${product.primaryCta ? 'btn-primary' : 'btn-secondary'}`}>
-                Заказать
-              </Link>
-            </article>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-16">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent" />
+          </div>
+        ) : !products?.length ? (
+          <div className="bento-card p-8 text-center text-dark-400">{t('routers.empty')}</div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5">
+            {products.map((product) => {
+              if (!product.tariffs.length) return null;
+              const minPrice = Math.min(...product.tariffs.map((tariff) => tariff.price_kopeks));
+              return (
+                <article key={product.id} className="bento-card flex h-full flex-col p-6 text-center sm:p-7">
+                  <div className="mb-6">
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="mx-auto h-40 w-full rounded-2xl object-cover"
+                      />
+                    ) : (
+                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-400">
+                        <RouterIcon />
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="mb-1 font-display text-lg font-bold text-dark-50">{product.name}</h3>
+                  {product.description ? (
+                    <p className="mb-6 flex-grow text-sm leading-relaxed text-dark-400">{product.description}</p>
+                  ) : (
+                    <div className="mb-6 flex-grow" />
+                  )}
+                  <p className="mb-2 text-sm text-dark-500">
+                    {t('routers.tariffsCount', { count: product.tariffs.length })}
+                  </p>
+                  <div className="mb-6 font-display text-3xl font-bold text-dark-50">
+                    {t('routers.fromPrice', { price: formatPrice(minPrice) })}
+                  </div>
+                  <Link to={`/routers/${product.id}`} className="btn-primary w-full py-3">
+                    Заказать
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-labelledby="why-router-heading">

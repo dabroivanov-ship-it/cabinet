@@ -2863,7 +2863,7 @@
       },
       "overview": {
         "bandwidth": "实时带宽",
-        "connections": "连接数",
+        "connections": "当前在线",
         "cpu": "CPU核心",
         "download": "下载",
         "memory": "内存",
@@ -3584,7 +3584,8 @@
     },
     "requestMap": {
       "title": "请求地图",
-      "subtitle": "用户连接或更新订阅的位置",
+      "subtitle": "请求地理",
+      "topAsns": "ASN 前 10",
       "missingDatabase": "事件已保存，但还没有坐标。正在在线解析位置，请稍后刷新页面。",
       "resolvingOnline": "事件已保存，但还没有坐标。正在在线解析位置，请稍后刷新页面。",
       "lookupFailed": "暂时无法在线解析位置。请刷新页面后重试。",
@@ -3599,7 +3600,7 @@
       "subtitle": "",
       "items": {
         "requestMap": "请求地图",
-        "requestMapDesc": "用户连接或更新订阅的位置"
+        "requestMapDesc": "请求地理"
       }
     }
   },

@@ -433,7 +433,7 @@ function OverviewTab({ stats, isLoading, onRefresh }: OverviewTabProps) {
     },
     {
       label: t('admin.remnawave.overview.connections'),
-      value: stats.system.active_connections,
+      value: stats.system.users_online,
       icon: <ServerIcon className="h-5 w-5" />,
       accent: 'text-warning-400 bg-warning-500/15',
     },
