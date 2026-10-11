@@ -1594,7 +1594,7 @@
         "panel": "Panel management",
         "panelDesc": "Nodes, traffic, Remnawave sync",
         "requestMap": "Request map",
-        "requestMapDesc": "Where a user connected or updated a subscription"
+        "requestMapDesc": "Request geography"
       }
     },
     "remnawave": {
@@ -1624,7 +1624,7 @@
         "usersOnline": "Online",
         "totalUsers": "Total Users",
         "nodesOnline": "Nodes Online",
-        "connections": "Connections",
+        "connections": "Online now",
         "bandwidth": "Inbound Traffic",
         "download": "Download",
         "upload": "Upload",
@@ -4349,7 +4349,8 @@
     },
     "requestMap": {
       "title": "Request map",
-      "subtitle": "Where users connected or updated a subscription",
+      "subtitle": "Request geography",
+      "topAsns": "Top 10 ASNs",
       "missingDatabase": "Events are saved, but there are no coordinates yet. Locations are being resolved online. Reload this page in a moment.",
       "resolvingOnline": "Events are saved, but there are no coordinates yet. Locations are being resolved online. Reload this page in a moment.",
       "lookupFailed": "Locations could not be resolved online right now. Reload the page to try again.",

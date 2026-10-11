@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 
 import {
   adminRemnawaveApi,
+  type RequestMapAsn,
   type RequestMapPoint,
   type RequestMapResponse,
 } from '../api/adminRemnawave';
@@ -151,6 +152,28 @@ function RequestPointsMap({ points }: { points: RequestMapPoint[] }) {
   );
 }
 
+function RequestAsnList({ items }: { items: RequestMapAsn[] }) {
+  const { t } = useTranslation();
+  if (items.length === 0) return null;
+
+  return (
+    <div className="rounded-2xl border border-dark-700 bg-dark-900/70 p-4">
+      <h2 className="text-sm font-medium text-dark-100">{t('admin.requestMap.topAsns')}</h2>
+      <ul className="mt-3 divide-y divide-dark-700/80">
+        {items.map((item) => (
+          <li key={item.asn} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+            <span className="min-w-0 truncate text-dark-100">
+              <span className="font-medium">AS{item.asn}</span>
+              {item.name ? <span className="text-dark-400"> {item.name}</span> : null}
+            </span>
+            <span className="shrink-0 text-dark-400">{item.count}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function AdminRequestMap() {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useQuery({
@@ -197,7 +220,16 @@ export default function AdminRequestMap() {
 
       {data && data.points.length > 0 && (
         <>
-          <RequestPointsMap points={data.points} />
+          <div
+            className={
+              (data.top_asns?.length ?? 0) > 0
+                ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'
+                : undefined
+            }
+          >
+            <RequestPointsMap points={data.points} />
+            <RequestAsnList items={data.top_asns ?? []} />
+          </div>
           <div className="flex gap-4 text-xs text-dark-400">
             <span className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-accent-400" />
@@ -211,6 +243,8 @@ export default function AdminRequestMap() {
           </div>
         </>
       )}
+
+      {data && data.points.length === 0 && <RequestAsnList items={data.top_asns ?? []} />}
     </div>
   );
 }
