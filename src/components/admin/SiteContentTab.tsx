@@ -119,15 +119,27 @@ export function SiteContentTab() {
         <p className="mt-1 text-sm text-dark-400">
           {t(
             'admin.siteContent.legalPagesNotice',
-            'Текст оферты и политики конфиденциальности редактируется только в информационных страницах. Страница должна быть активна и иметь slug privacy/offer либо замену вкладки.',
+            'Публичные страницы /privacy и /offer в футере сайта. Текст и SEO редактируются через API брендинга: PUT /cabinet/branding/legal/{slug}.',
           )}
         </p>
-        <Link
-          to="/admin/info-pages"
-          className="mt-2 inline-block text-sm text-accent-400 hover:text-accent-300"
-        >
-          {t('admin.siteContent.openInfoPages', 'Открыть информационные страницы')} →
-        </Link>
+        <div className="mt-2 flex flex-wrap gap-4">
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-accent-400 hover:text-accent-300"
+          >
+            {t('admin.siteContent.legalPrivacyTitle', 'Конфиденциальность')} ↗
+          </a>
+          <a
+            href="/offer"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-accent-400 hover:text-accent-300"
+          >
+            {t('admin.siteContent.legalOfferTitle', 'Оферта')} ↗
+          </a>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-dark-700 bg-dark-800/40 p-5 sm:p-6">
