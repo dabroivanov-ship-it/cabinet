@@ -1,78 +1,40 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { infoPagesApi, type ReplacesTab } from '../../api/infoPages';
+
+import { brandingApi } from '@/api/branding';
 import MarketingLayout from './MarketingLayout';
 import { sanitizeMarketingHtml } from '@/utils/sanitizeMarketingHtml';
-
-type LegalTab = Extract<ReplacesTab, 'privacy' | 'offer'>;
+import { DEFAULT_LEGAL_PAGES, type LegalPageSlug } from './legalPages';
 
 type Props = {
-  slug: LegalTab;
+  slug: LegalPageSlug;
 };
 
-function localeText(map: Record<string, string> | undefined, locale: string): string {
-  if (!map) return '';
-  return map[locale] || map.ru || map.en || Object.values(map)[0] || '';
-}
-
 export default function MarketingLegalPage({ slug }: Props) {
-  const { i18n, t } = useTranslation();
-  const locale = i18n.language.split('-')[0] || 'ru';
+  const fallback = DEFAULT_LEGAL_PAGES[slug];
 
-  const { data: page, isLoading } = useQuery({
-    queryKey: ['info-pages', 'for-tab', slug],
-    queryFn: () => infoPagesApi.getForTab(slug),
+  const { data } = useQuery({
+    queryKey: ['branding', 'legal', slug],
+    queryFn: () => brandingApi.getLegalPage(slug),
     staleTime: 60_000,
+    retry: 1,
   });
 
-  const title = localeText(page?.title, locale);
+  const page = data ?? fallback;
+
   const html = useMemo(
-    () => sanitizeMarketingHtml(localeText(page?.content, locale)),
-    [page, locale],
+    () => sanitizeMarketingHtml(page.html || fallback.html),
+    [page.html, fallback.html],
   );
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [slug]);
-
-  const fallbackTitle =
-    slug === 'privacy'
-      ? t('info.privacy', 'Политика конфиденциальности')
-      : t('info.offer', 'Публичная оферта');
-  const pageTitle = title || fallbackTitle;
-
-  if (isLoading) {
-    return (
-      <MarketingLayout title={pageTitle} path={`/${slug}`}>
-        <main className="container--narrow" style={{ padding: '44px 0 64px' }}>
-          <p className="muted" style={{ textAlign: 'center' }}>
-            {t('common.loading', 'Загрузка…')}
-          </p>
-        </main>
-      </MarketingLayout>
-    );
-  }
-
-  if (!page || !html) {
-    return (
-      <MarketingLayout title={pageTitle} path={`/${slug}`}>
-        <article className="mh-prose">
-          <main className="container--narrow" style={{ padding: '44px 0 64px' }}>
-            <section className="hero hero--center" style={{ padding: '0 0 18px' }}>
-              <div className="container hero__grid" style={{ width: '100%' }}>
-                <h1 className="hero__title">{pageTitle}</h1>
-                <p className="hero__lead">{t('info.noContent', 'Нет контента')}</p>
-              </div>
-            </section>
-          </main>
-        </article>
-      </MarketingLayout>
-    );
-  }
+  const pageTitle = `${page.title || fallback.title} ${page.title_highlight || fallback.title_highlight}`.trim();
 
   return (
-    <MarketingLayout title={pageTitle} path={`/${slug}`}>
+    <MarketingLayout
+      title={page.meta_title || pageTitle}
+      description={page.meta_description || fallback.meta_description}
+      path={`/${slug}`}
+    >
       <article className="mh-prose">
         <main className="container--narrow" style={{ padding: '44px 0 64px' }}>
           <section className="hero hero--center" style={{ padding: '0 0 18px' }}>
@@ -80,9 +42,15 @@ export default function MarketingLegalPage({ slug }: Props) {
               <div>
                 <div className="hero__kicker">
                   <span aria-hidden="true">{slug === 'privacy' ? '🔐' : '📄'}</span>
-                  <span>{t('info.legalDocument', 'Документ')}</span>
+                  <span>{page.kicker || fallback.kicker}</span>
                 </div>
-                <h1 className="hero__title">{title}</h1>
+                <h1 className="hero__title">
+                  {page.title || fallback.title}{' '}
+                  <span>{page.title_highlight || fallback.title_highlight}</span>
+                </h1>
+                {page.lead || fallback.lead ? (
+                  <p className="hero__lead">{page.lead || fallback.lead}</p>
+                ) : null}
               </div>
             </div>
           </section>
@@ -92,6 +60,11 @@ export default function MarketingLegalPage({ slug }: Props) {
               style={{ padding: 26 }}
               dangerouslySetInnerHTML={{ __html: html }}
             />
+            {page.updated || fallback.updated ? (
+              <p className="muted" style={{ marginTop: 16 }}>
+                {page.updated || fallback.updated}
+              </p>
+            ) : null}
           </section>
         </main>
       </article>
