@@ -24,6 +24,9 @@ export interface AdminTicketMessage {
   media_caption: string | null;
   media_items?: AdminTicketMediaItem[] | null;
   created_at: string;
+  admin_id?: number | null;
+  admin_name?: string | null;
+  admin_username?: string | null;
 }
 
 export interface AdminTicket {
