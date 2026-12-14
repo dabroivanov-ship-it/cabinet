@@ -3,7 +3,7 @@ import logger from '../utils/logger';
 import { linkifyText } from '../utils/linkify';
 import { MessageMediaGrid } from '../components/tickets/MessageMediaGrid';
 import TicketSoundToggle from '../components/TicketSoundToggle';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminApi, AdminTicket, AdminTicketDetail } from '../api/admin';
@@ -554,7 +554,24 @@ export default function AdminTickets() {
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 text-sm text-dark-500">
                     <span className="text-dark-400">{t('admin.tickets.from')}: </span>
-                    {formatUser(selectedTicket)}
+                    {selectedTicket.user ? (
+                      <Link
+                        to={`/admin/users/${selectedTicket.user.id}`}
+                        className="text-accent-400 transition-colors hover:text-accent-300"
+                      >
+                        {formatUser(selectedTicket)}
+                      </Link>
+                    ) : (
+                      formatUser(selectedTicket)
+                    )}
+                    {selectedTicket.user?.username && (
+                      <Link
+                        to={`/admin/users/${selectedTicket.user.id}`}
+                        className="ml-1 text-accent-400/80 transition-colors hover:text-accent-300"
+                      >
+                        @{selectedTicket.user.username}
+                      </Link>
+                    )}
                     {selectedTicket.user?.telegram_id && (
                       <button
                         type="button"
@@ -618,7 +635,8 @@ export default function AdminTickets() {
                         className={`text-xs font-medium ${msg.is_from_admin ? 'text-accent-400' : 'text-dark-400'}`}
                       >
                         {msg.is_from_admin
-                          ? t('admin.tickets.adminLabel')
+                          ? msg.admin_name ||
+                            (msg.admin_username ? `@${msg.admin_username}` : t('admin.tickets.adminLabel'))
                           : t('admin.tickets.userLabel')}
                       </span>
                       <span className="text-xs text-dark-500">
