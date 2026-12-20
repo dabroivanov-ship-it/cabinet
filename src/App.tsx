@@ -89,6 +89,7 @@ const AdminTickets = lazyWithRetry(() => import('./pages/AdminTickets'));
 const AdminTicketSettings = lazyWithRetry(() => import('./pages/AdminTicketSettings'));
 const AdminSettings = lazyWithRetry(() => import('./pages/AdminSettings'));
 const AdminApps = lazyWithRetry(() => import('./pages/AdminApps'));
+const AdminMobileApp = lazyWithRetry(() => import('./pages/AdminMobileApp'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -740,6 +741,16 @@ function App() {
             <PermissionRoute permission="apps:read">
               <LazyPage>
                 <AdminApps />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/mobile-app"
+          element={
+            <PermissionRoute permission="apps:read">
+              <LazyPage>
+                <AdminMobileApp />
               </LazyPage>
             </PermissionRoute>
           }
