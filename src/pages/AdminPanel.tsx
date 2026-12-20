@@ -286,6 +286,12 @@ const icons = {
       <path d="M8 16H3v5" />
     </SvgIcon>
   ),
+  android: (
+    <SvgIcon>
+      <path d="M7 9h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9Z" />
+      <path d="M8 4l1.2 3M16 4l-1.2 3M10 13h.01M14 13h.01" />
+    </SvgIcon>
+  ),
   smartphone: (
     <SvgIcon>
       <rect x="6" y="2" width="12" height="20" rx="2" />
@@ -417,7 +423,8 @@ const sections: AdminSection[] = [
     id: 'finance',
     titleKey: 'admin.groups.finance',
     accent: 'rgb(var(--color-warning-400))',
-    gradient: 'linear-gradient(135deg, rgb(var(--color-warning-400)), rgb(var(--color-accent-500)))',
+    gradient:
+      'linear-gradient(135deg, rgb(var(--color-warning-400)), rgb(var(--color-accent-500)))',
     items: [
       {
         name: 'admin.nav.autopayments',
@@ -555,6 +562,12 @@ const sections: AdminSection[] = [
         name: 'admin.nav.mobileApp',
         icon: 'smartphone',
         to: '/admin/mobile-app',
+        permission: 'apps:read',
+      },
+      {
+        name: 'admin.nav.androidApp',
+        icon: 'android',
+        to: '/admin/android-app',
         permission: 'apps:read',
       },
       {
@@ -781,7 +794,8 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
     [filterItems, section.subgroups],
   );
 
-  const totalVisibleCount = visibleItems.length + visibleSubgroups.reduce((n, g) => n + g.items.length, 0);
+  const totalVisibleCount =
+    visibleItems.length + visibleSubgroups.reduce((n, g) => n + g.items.length, 0);
 
   const highlightMatch = useCallback(
     (text: string) => {
@@ -872,9 +886,7 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
 
       {/* Items */}
       <div className="flex flex-col gap-px p-1.5">
-        {visibleItems.map((item, i) =>
-          renderNavItem(item, i, index * 60 + i * 20),
-        )}
+        {visibleItems.map((item, i) => renderNavItem(item, i, index * 60 + i * 20))}
 
         {visibleSubgroups.map((subgroup, subgroupIndex) => (
           <div key={subgroup.id} className="mt-1">

@@ -49,6 +49,7 @@ import MarketingHome from './pages/MarketingHome';
 import MarketingHtmlRedirect from './pages/marketing/MarketingHtmlRedirect';
 const MarketingPage = lazyWithRetry(() => import('./pages/marketing/MarketingPage'));
 const GuidesPage = lazyWithRetry(() => import('./pages/marketing/GuidesPage'));
+const AndroidAppPage = lazyWithRetry(() => import('./pages/marketing/AndroidAppPage'));
 const RoutersMarketingPage = lazyWithRetry(() => import('./pages/marketing/RoutersMarketingPage'));
 const ServerStatusPage = lazyWithRetry(() => import('./pages/ServerStatusPage'));
 
@@ -90,6 +91,7 @@ const AdminTicketSettings = lazyWithRetry(() => import('./pages/AdminTicketSetti
 const AdminSettings = lazyWithRetry(() => import('./pages/AdminSettings'));
 const AdminApps = lazyWithRetry(() => import('./pages/AdminApps'));
 const AdminMobileApp = lazyWithRetry(() => import('./pages/AdminMobileApp'));
+const AdminAndroidApp = lazyWithRetry(() => import('./pages/AdminAndroidApp'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -273,7 +275,6 @@ function HomeEntry() {
   );
 }
 
-
 /** Guests see marketing routers catalog; signed-in users see cabinet shop. */
 function RoutersEntry() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -375,20 +376,119 @@ function App() {
 
         {/* Public marketing site pages (built with cabinet) */}
         <Route path="/routers" element={<RoutersEntry />} />
-        <Route path="/server-status" element={<LazyPage><ServerStatusPage /></LazyPage>} />
-        <Route path="/guides" element={<LazyPage><GuidesPage /></LazyPage>} />
-        <Route path="/privacy" element={<LazyPage><MarketingPage pageId="privacy" /></LazyPage>} />
-        <Route path="/offer" element={<LazyPage><MarketingPage pageId="offer" /></LazyPage>} />
+        <Route
+          path="/server-status"
+          element={
+            <LazyPage>
+              <ServerStatusPage />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/guides"
+          element={
+            <LazyPage>
+              <GuidesPage />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/android"
+          element={
+            <LazyPage>
+              <AndroidAppPage />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="privacy" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/offer"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="offer" />
+            </LazyPage>
+          }
+        />
         <Route path="/proxy" element={<Navigate to="/guides" replace />} />
-        <Route path="/openwrt-routers" element={<LazyPage><MarketingPage pageId="openwrt-routers" /></LazyPage>} />
-        <Route path="/keenetic" element={<LazyPage><MarketingPage pageId="keenetic" /></LazyPage>} />
-        <Route path="/netis" element={<LazyPage><MarketingPage pageId="netis" /></LazyPage>} />
-        <Route path="/xiaomi-ax3000t-xmir" element={<LazyPage><MarketingPage pageId="xiaomi-ax3000t-xmir" /></LazyPage>} />
-        <Route path="/podkop" element={<LazyPage><MarketingPage pageId="podkop" /></LazyPage>} />
-        <Route path="/forkop" element={<LazyPage><MarketingPage pageId="forkop" /></LazyPage>} />
-        <Route path="/zapret" element={<LazyPage><MarketingPage pageId="zapret" /></LazyPage>} />
-        <Route path="/youtube-8k" element={<LazyPage><MarketingPage pageId="youtube-8k" /></LazyPage>} />
-        <Route path="/happ-android-tv" element={<LazyPage><MarketingPage pageId="happ-android-tv" /></LazyPage>} />
+        <Route
+          path="/openwrt-routers"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="openwrt-routers" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/keenetic"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="keenetic" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/netis"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="netis" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/xiaomi-ax3000t-xmir"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="xiaomi-ax3000t-xmir" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/podkop"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="podkop" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/forkop"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="forkop" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/zapret"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="zapret" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/youtube-8k"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="youtube-8k" />
+            </LazyPage>
+          }
+        />
+        <Route
+          path="/happ-android-tv"
+          element={
+            <LazyPage>
+              <MarketingPage pageId="happ-android-tv" />
+            </LazyPage>
+          }
+        />
         {/* Legacy .html URLs from old static site */}
         <Route path="/:pageId.html" element={<MarketingHtmlRedirect />} />
 
@@ -751,6 +851,16 @@ function App() {
             <PermissionRoute permission="apps:read">
               <LazyPage>
                 <AdminMobileApp />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="/admin/android-app"
+          element={
+            <PermissionRoute permission="apps:read">
+              <LazyPage>
+                <AdminAndroidApp />
               </LazyPage>
             </PermissionRoute>
           }
@@ -1533,7 +1643,9 @@ function App() {
         <Route
           path="/admin/security"
           element={
-            <PermissionRoute permissions={['audit_log:read', 'roles:read', 'roles:assign', 'users:read']}>
+            <PermissionRoute
+              permissions={['audit_log:read', 'roles:read', 'roles:assign', 'users:read']}
+            >
               <LazyPage>
                 <AdminSecurity />
               </LazyPage>
@@ -1606,7 +1718,14 @@ function App() {
         />
 
         {/* Dynamic guide pages from admin CMS (SEO via /cabinet/seo/page/{slug}) */}
-        <Route path="/:pageId" element={<LazyPage><MarketingPage /></LazyPage>} />
+        <Route
+          path="/:pageId"
+          element={
+            <LazyPage>
+              <MarketingPage />
+            </LazyPage>
+          }
+        />
 
         {/* Catch all */}
         <Route path="*" element={<Navigate to="/" replace />} />
