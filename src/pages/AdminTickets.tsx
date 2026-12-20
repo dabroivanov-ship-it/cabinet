@@ -311,6 +311,12 @@ export default function AdminTickets() {
     return 'User';
   };
 
+  const selectTicket = (ticketId: number) => {
+    setSelectedTicketId(ticketId);
+    setReplyText('');
+    clearAttachments();
+  };
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text).catch(() => {
       const textarea = document.createElement('textarea');
@@ -424,14 +430,18 @@ export default function AdminTickets() {
           ) : (
             <div className="scrollbar-hide max-h-[500px] space-y-2 overflow-y-auto">
               {ticketsData?.items.map((ticket) => (
-                <button
+                <div
                   key={ticket.id}
-                  onClick={() => {
-                    setSelectedTicketId(ticket.id);
-                    setReplyText('');
-                    clearAttachments();
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => selectTicket(ticket.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectTicket(ticket.id);
+                    }
                   }}
-                  className={`w-full rounded-xl border p-4 text-left transition-all ${
+                  className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-all ${
                     selectedTicketId === ticket.id
                       ? 'border-accent-500 bg-accent-500/10'
                       : 'border-dark-700/50 bg-dark-800/30 hover:border-dark-600'
@@ -449,7 +459,17 @@ export default function AdminTickets() {
                   </div>
                   <div className="flex items-center gap-2 text-xs text-dark-500">
                     <span className="min-w-0 flex-1 truncate">
-                      <span>{formatUser(ticket)}</span>
+                      {ticket.user ? (
+                        <Link
+                          to={`/admin/users/${ticket.user.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-accent-400 transition-colors hover:text-accent-300"
+                        >
+                          {formatUser(ticket)}
+                        </Link>
+                      ) : (
+                        <span>{formatUser(ticket)}</span>
+                      )}
                       {ticket.user?.telegram_id && (
                         <button
                           type="button"
@@ -479,7 +499,7 @@ export default function AdminTickets() {
                           : '...'}
                     </div>
                   )}
-                </button>
+                </div>
               ))}
             </div>
           )}
@@ -634,10 +654,21 @@ export default function AdminTickets() {
                       <span
                         className={`text-xs font-medium ${msg.is_from_admin ? 'text-accent-400' : 'text-dark-400'}`}
                       >
-                        {msg.is_from_admin
-                          ? msg.admin_name ||
-                            (msg.admin_username ? `@${msg.admin_username}` : t('admin.tickets.adminLabel'))
-                          : t('admin.tickets.userLabel')}
+                        {msg.is_from_admin ? (
+                          msg.admin_name ||
+                          (msg.admin_username
+                            ? `@${msg.admin_username}`
+                            : t('admin.tickets.adminLabel'))
+                        ) : selectedTicket.user ? (
+                          <Link
+                            to={`/admin/users/${selectedTicket.user.id}`}
+                            className="text-accent-400 transition-colors hover:text-accent-300"
+                          >
+                            {formatUser(selectedTicket)}
+                          </Link>
+                        ) : (
+                          t('admin.tickets.userLabel')
+                        )}
                       </span>
                       <span className="text-xs text-dark-500">
                         {new Date(msg.created_at).toLocaleString()}
