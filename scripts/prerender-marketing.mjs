@@ -179,7 +179,7 @@ function main() {
 
   for (const [slug, meta] of Object.entries(manifest.pages)) {
     if (skipPrerender.has(slug)) {
-      console.log(`[prerender] skip ${slug}: served from admin info pages`);
+      console.log(`[prerender] skip ${slug}: dynamic legal page (branding API)`);
       continue;
     }
     const filePath = path.join(contentDir, meta.file);
