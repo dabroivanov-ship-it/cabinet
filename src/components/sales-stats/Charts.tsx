@@ -332,7 +332,6 @@ export function BarLineChart({
 }: BarLineChartProps) {
   const colors = useChartColors();
   const emptyLabel = useEmptyLabel();
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   if (!data.length) return <EmptyChart height={height} label={emptyLabel} />;
 
