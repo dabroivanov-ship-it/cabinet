@@ -1,23 +1,23 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import type { SalesStatsParams } from '../../api/adminSalesStats';
 import { salesStatsApi } from '../../api/adminSalesStats';
-import { METHOD_LABELS } from '../../constants/paymentMethods';
 import { SALES_STATS } from '../../constants/salesStats';
 import { useCurrency } from '../../hooks/useCurrency';
-import { StatCard } from '../stats';
+import { AreaSeriesChart, DonutChart } from './Charts';
+import { ChartCard } from './ChartCard';
+import { KpiCard } from './KpiCard';
+import { TabError, TabSkeleton } from './TabStates';
+import { IconChart, IconRevenue, IconWallet } from './icons';
+import { methodLabel, pivotDailySeries, SERIES_PALETTE, type PivotResult } from './helpers';
 
-import { MultiSeriesAreaChart } from './MultiSeriesAreaChart';
-import { SimpleAreaChart } from './SimpleAreaChart';
-import { SimpleBarChart } from './SimpleBarChart';
-
-interface DepositsTabProps {
+interface Props {
   params: SalesStatsParams;
 }
 
-export function DepositsTab({ params }: DepositsTabProps) {
+export function DepositsTab({ params }: Props) {
   const { t } = useTranslation();
   const { formatWithCurrency } = useCurrency();
 
@@ -27,88 +27,88 @@ export function DepositsTab({ params }: DepositsTabProps) {
     staleTime: SALES_STATS.STALE_TIME,
   });
 
-  const formatValue = useCallback((v: number) => formatWithCurrency(v), [formatWithCurrency]);
+  const methodSeries = useMemo<PivotResult>(() => {
+    if (!data) return { data: [], series: [] };
+    const rows = data.daily_by_method.map((item) => ({
+      date: item.date,
+      name: methodLabel(item.method),
+      value: item.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
+    }));
+    return pivotDailySeries(rows, 5, t('admin.salesStats.other', 'Другое'));
+  }, [data, t]);
 
-  const methodBarData = useMemo(
-    () =>
-      data?.by_method.map((item) => ({
-        name: METHOD_LABELS[item.method] || item.method,
-        value: item.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
-      })) ?? [],
-    [data?.by_method],
-  );
+  if (isLoading) return <TabSkeleton />;
+  if (isError || !data) return <TabError message={t('admin.salesStats.loadError')} />;
 
-  const dailyData = useMemo(
-    () =>
-      data?.daily.map((item) => ({
-        date: item.date,
-        value: item.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
-      })) ?? [],
-    [data?.daily],
-  );
+  const dailyData = data.daily.map((item) => ({
+    date: item.date,
+    amount: item.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
+  }));
 
-  const dailyByMethodData = useMemo(
-    () =>
-      data?.daily_by_method.map((i) => ({
-        date: i.date,
-        key: METHOD_LABELS[i.method] || i.method,
-        value: i.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
-      })) ?? [],
-    [data?.daily_by_method],
-  );
-
-  if (isLoading) {
-    return (
-      <div className="animate-pulse space-y-4">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-24 rounded-xl bg-dark-800/30" />
-        ))}
-      </div>
-    );
-  }
-
-  if (isError || !data) {
-    return <div className="py-8 text-center text-red-400">{t('admin.salesStats.loadError')}</div>;
-  }
+  const methodData = data.by_method.map((item, index) => ({
+    name: methodLabel(item.method),
+    value: item.amount_kopeks / SALES_STATS.KOPEKS_DIVISOR,
+    color: SERIES_PALETTE[index % SERIES_PALETTE.length],
+  }));
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard
+        <KpiCard
           label={t('admin.salesStats.deposits.totalDeposits')}
           value={data.total_deposits}
+          icon={<IconWallet className="h-5 w-5" />}
+          accent="accent"
         />
-        <StatCard
+        <KpiCard
           label={t('admin.salesStats.deposits.totalAmount')}
           value={formatWithCurrency(data.total_amount_kopeks / SALES_STATS.KOPEKS_DIVISOR)}
-          valueClassName="text-success-400"
+          icon={<IconRevenue className="h-5 w-5" />}
+          accent="success"
         />
-        <StatCard
+        <KpiCard
           label={t('admin.salesStats.deposits.avgDeposit')}
           value={formatWithCurrency(data.avg_deposit_kopeks / SALES_STATS.KOPEKS_DIVISOR)}
+          icon={<IconChart className="h-5 w-5" />}
+          accent="warning"
         />
       </div>
 
-      <SimpleBarChart
-        data={methodBarData}
-        title={t('admin.salesStats.deposits.byMethod')}
-        valueFormatter={formatValue}
-      />
+      <ChartCard title={t('admin.salesStats.deposits.dailyChart')}>
+        <AreaSeriesChart
+          data={dailyData}
+          valueFormatter={formatWithCurrency}
+          series={[
+            {
+              key: 'amount',
+              name: t('admin.salesStats.deposits.revenue'),
+              color: SERIES_PALETTE[1],
+            },
+          ]}
+        />
+      </ChartCard>
 
-      <SimpleAreaChart
-        data={dailyData}
-        title={t('admin.salesStats.deposits.dailyChart')}
-        chartId="deposits-daily"
-        valueLabel={t('admin.salesStats.deposits.revenue')}
-      />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ChartCard title={t('admin.salesStats.deposits.byMethod')}>
+          <DonutChart
+            data={methodData}
+            valueFormatter={formatWithCurrency}
+            centerLabel={t('admin.salesStats.deposits.totalAmount')}
+          />
+        </ChartCard>
 
-      <MultiSeriesAreaChart
-        data={dailyByMethodData}
-        title={t('admin.salesStats.deposits.dailyByMethod')}
-        chartId="deposits-daily-by-method"
-        valueLabel={t('admin.salesStats.deposits.revenue')}
-        valueFormatter={formatValue}
-      />
+        <ChartCard title={t('admin.salesStats.deposits.dailyByMethod')}>
+          <AreaSeriesChart
+            data={methodSeries.data}
+            valueFormatter={formatWithCurrency}
+            series={methodSeries.series.map((item, index) => ({
+              key: item.key,
+              name: item.name,
+              color: SERIES_PALETTE[index % SERIES_PALETTE.length],
+            }))}
+          />
+        </ChartCard>
+      </div>
     </div>
   );
 }
