@@ -6,18 +6,18 @@ import type { SalesStatsParams } from '../../api/adminSalesStats';
 import { salesStatsApi } from '../../api/adminSalesStats';
 import { SALES_STATS } from '../../constants/salesStats';
 import { useCurrency } from '../../hooks/useCurrency';
-import { StatCard } from '../stats';
+import { AreaSeriesChart, DonutChart, HorizontalBarChart } from './Charts';
+import { ChartCard } from './ChartCard';
+import { KpiCard } from './KpiCard';
+import { TabError, TabSkeleton } from './TabStates';
+import { IconChart, IconRevenue, IconSparkles } from './icons';
+import { pivotDailySeries, SERIES_PALETTE, type PivotResult } from './helpers';
 
-import { DonutChart } from './DonutChart';
-import { MultiSeriesAreaChart } from './MultiSeriesAreaChart';
-import { SimpleAreaChart } from './SimpleAreaChart';
-import { SimpleBarChart } from './SimpleBarChart';
-
-interface SalesTabProps {
+interface Props {
   params: SalesStatsParams;
 }
 
-export function SalesTab({ params }: SalesTabProps) {
+export function SalesTab({ params }: Props) {
   const { t } = useTranslation();
   const { formatWithCurrency } = useCurrency();
 
@@ -27,72 +27,91 @@ export function SalesTab({ params }: SalesTabProps) {
     staleTime: SALES_STATS.STALE_TIME,
   });
 
-  const dailyByTariffData = useMemo(
-    () =>
-      data?.daily_by_tariff.map((i) => ({ date: i.date, key: i.tariff_name, value: i.count })) ??
-      [],
-    [data?.daily_by_tariff],
-  );
+  const tariffSeries = useMemo<PivotResult>(() => {
+    if (!data) return { data: [], series: [] };
+    const rows = data.daily_by_tariff.map((item) => ({
+      date: item.date,
+      name: item.tariff_name,
+      value: item.count,
+    }));
+    return pivotDailySeries(rows, 6, t('admin.salesStats.other', 'Другое'));
+  }, [data, t]);
 
-  if (isLoading) {
-    return (
-      <div className="animate-pulse space-y-4">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-24 rounded-xl bg-dark-800/30" />
-        ))}
-      </div>
-    );
-  }
+  if (isLoading) return <TabSkeleton />;
+  if (isError || !data) return <TabError message={t('admin.salesStats.loadError')} />;
 
-  if (isError || !data) {
-    return <div className="py-8 text-center text-red-400">{t('admin.salesStats.loadError')}</div>;
-  }
+  const dailyData = data.daily.map((item) => ({
+    date: item.date,
+    revenue: item.revenue_kopeks / SALES_STATS.KOPEKS_DIVISOR,
+  }));
 
   const tariffBarData = data.by_tariff.map((item) => ({
     name: item.tariff_name,
     value: item.count,
   }));
 
-  const periodPieData = data.by_period.map((item) => ({
+  const periodData = data.by_period.map((item, index) => ({
     name: `${item.period_days} ${t('admin.trafficUsage.days')}`,
     value: item.count,
-  }));
-
-  const dailyData = data.daily.map((item) => ({
-    date: item.date,
-    value: item.revenue_kopeks / SALES_STATS.KOPEKS_DIVISOR,
+    color: SERIES_PALETTE[index % SERIES_PALETTE.length],
   }));
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label={t('admin.salesStats.sales.totalSales')} value={data.total_sales} />
-        <StatCard
+        <KpiCard
+          label={t('admin.salesStats.sales.totalSales')}
+          value={data.total_sales}
+          icon={<IconChart className="h-5 w-5" />}
+          accent="accent"
+        />
+        <KpiCard
           label={t('admin.salesStats.sales.avgOrder')}
           value={formatWithCurrency(data.avg_order_kopeks / SALES_STATS.KOPEKS_DIVISOR)}
-          valueClassName="text-success-400"
+          icon={<IconRevenue className="h-5 w-5" />}
+          accent="success"
         />
-        <StatCard label={t('admin.salesStats.sales.topTariff')} value={data.top_tariff_name} />
+        <KpiCard
+          label={t('admin.salesStats.sales.topTariff')}
+          value={data.top_tariff_name || '—'}
+          icon={<IconSparkles className="h-5 w-5" />}
+          accent="warning"
+        />
       </div>
+
+      <ChartCard title={t('admin.salesStats.sales.dailyChart')}>
+        <AreaSeriesChart
+          data={dailyData}
+          valueFormatter={formatWithCurrency}
+          series={[
+            {
+              key: 'revenue',
+              name: t('admin.salesStats.summary.revenue'),
+              color: SERIES_PALETTE[1],
+            },
+          ]}
+        />
+      </ChartCard>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <SimpleBarChart data={tariffBarData} title={t('admin.salesStats.sales.byTariff')} />
-        <DonutChart data={periodPieData} title={t('admin.salesStats.sales.byPeriod')} />
+        <ChartCard title={t('admin.salesStats.sales.byTariff')}>
+          <HorizontalBarChart data={tariffBarData} colored />
+        </ChartCard>
+        <ChartCard title={t('admin.salesStats.sales.byPeriod')}>
+          <DonutChart data={periodData} centerLabel={t('admin.salesStats.sales.subscriptions')} />
+        </ChartCard>
       </div>
 
-      <SimpleAreaChart
-        data={dailyData}
-        title={t('admin.salesStats.sales.dailyChart')}
-        chartId="sales-daily"
-        valueLabel={t('admin.salesStats.summary.revenue')}
-      />
-
-      <MultiSeriesAreaChart
-        data={dailyByTariffData}
-        title={t('admin.salesStats.sales.dailyByTariff')}
-        chartId="sales-daily-by-tariff"
-        valueLabel={t('admin.salesStats.sales.subscriptions')}
-      />
+      <ChartCard title={t('admin.salesStats.sales.dailyByTariff')}>
+        <AreaSeriesChart
+          data={tariffSeries.data}
+          series={tariffSeries.series.map((item, index) => ({
+            key: item.key,
+            name: item.name,
+            color: SERIES_PALETTE[index % SERIES_PALETTE.length],
+          }))}
+        />
+      </ChartCard>
     </div>
   );
 }
