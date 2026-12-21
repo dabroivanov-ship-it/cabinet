@@ -1193,6 +1193,9 @@
     "salesStats": {
       "title": "Sales Statistics",
       "subtitle": "Revenue, trials, subscriptions, and renewals",
+      "noData": "No data",
+      "other": "Other",
+      "gbUnit": "GB",
       "period": {
         "week": "7 days",
         "month": "30 days",
@@ -1247,6 +1250,8 @@
         "comparison": "Period Comparison",
         "currentPeriod": "Current Period",
         "previousPeriod": "Previous Period",
+        "change": "Change",
+        "vsPrevious": "vs previous period",
         "dailyChart": "Daily Renewals",
         "renewals": "Renewals"
       },
@@ -1519,6 +1524,13 @@
       "empty": "No users with linked cards",
       "loadError": "Failed to load the list",
       "autopayOn": "Autopay on",
+      "subscriptionActive": "Subscription active",
+      "subscriptionActiveUntil": "Subscription active until {{date}}",
+      "subscriptionInactiveUntil": "Subscription expired {{date}}",
+      "subscriptionInactive": "Subscription inactive",
+      "subscriptionLimited": "Traffic limit reached",
+      "subscriptionDisabled": "Subscription disabled",
+      "subscriptionNone": "No subscription",
       "balance": "Balance",
       "linkedAt": "Linked",
       "cardsCount": "Methods: {{count}}",

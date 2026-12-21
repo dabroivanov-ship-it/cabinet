@@ -258,6 +258,45 @@ export default function AdminAutopayments() {
     unlinkMutation.mutate(card.id);
   };
 
+  const getSubscriptionBadge = (user: AutopaymentUser) => {
+    if (user.subscription_active) {
+      return {
+        label: user.subscription_end_date
+          ? t('admin.autopayments.subscriptionActiveUntil', {
+              date: formatDate(user.subscription_end_date),
+            })
+          : t('admin.autopayments.subscriptionActive'),
+        className: 'bg-accent-500/15 text-accent-300',
+      };
+    }
+    if (!user.subscription_status) {
+      return {
+        label: t('admin.autopayments.subscriptionNone'),
+        className: 'bg-dark-700 text-dark-400',
+      };
+    }
+    if (user.subscription_status === 'limited') {
+      return {
+        label: t('admin.autopayments.subscriptionLimited'),
+        className: 'bg-amber-500/15 text-amber-400',
+      };
+    }
+    if (user.subscription_status === 'disabled') {
+      return {
+        label: t('admin.autopayments.subscriptionDisabled'),
+        className: 'bg-dark-700 text-dark-300',
+      };
+    }
+    return {
+      label: user.subscription_end_date
+        ? t('admin.autopayments.subscriptionInactiveUntil', {
+            date: formatDate(user.subscription_end_date),
+          })
+        : t('admin.autopayments.subscriptionInactive'),
+      className: 'bg-dark-700 text-dark-300',
+    };
+  };
+
   return (
     <div className="min-h-screen bg-dark-950 pb-8">
       <div className="border-b border-dark-800/60 bg-dark-900/40">
@@ -369,6 +408,14 @@ export default function AdminAutopayments() {
                           {t('admin.autopayments.autopayOn')}
                         </span>
                       )}
+                      {(() => {
+                        const badge = getSubscriptionBadge(user);
+                        return (
+                          <span className={`rounded-full px-2 py-0.5 text-xs ${badge.className}`}>
+                            {badge.label}
+                          </span>
+                        );
+                      })()}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-dark-500">
                       <span>ID {user.user_id}</span>

@@ -22,6 +22,9 @@ export interface AutopaymentUser {
   cards_count: number;
   cards: AutopaymentSavedCard[];
   last_linked_at: string | null;
+  subscription_active: boolean;
+  subscription_status: string | null;
+  subscription_end_date: string | null;
 }
 
 export interface AutopaymentsListResponse {

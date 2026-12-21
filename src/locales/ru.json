@@ -1212,6 +1212,9 @@
     "salesStats": {
       "title": "Статистика продаж",
       "subtitle": "Доход, триалы, подписки и продления",
+      "noData": "Нет данных",
+      "other": "Другое",
+      "gbUnit": "ГБ",
       "period": {
         "week": "7 дней",
         "month": "30 дней",
@@ -1266,6 +1269,8 @@
         "comparison": "Сравнение периодов",
         "currentPeriod": "Текущий период",
         "previousPeriod": "Предыдущий период",
+        "change": "Изменение",
+        "vsPrevious": "к прошлому периоду",
         "dailyChart": "Продления по дням",
         "renewals": "Продления"
       },
@@ -1538,6 +1543,13 @@
       "empty": "Нет пользователей с привязанными картами",
       "loadError": "Не удалось загрузить список",
       "autopayOn": "Автоплатёж вкл.",
+      "subscriptionActive": "Подписка активна",
+      "subscriptionActiveUntil": "Подписка активна до {{date}}",
+      "subscriptionInactiveUntil": "Подписка истекла {{date}}",
+      "subscriptionInactive": "Подписка неактивна",
+      "subscriptionLimited": "Лимит трафика",
+      "subscriptionDisabled": "Подписка отключена",
+      "subscriptionNone": "Подписки нет",
       "balance": "Баланс",
       "linkedAt": "Привязка",
       "cardsCount": "Способов: {{count}}",
