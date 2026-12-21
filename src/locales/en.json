@@ -2336,6 +2336,7 @@
       "chooseFile": "Choose an APK file",
       "uploadButton": "Upload APK",
       "uploading": "Uploading...",
+      "uploadingProgress": "{{percent}}% · {{loaded}} of {{total}}",
       "uploaded": "APK uploaded",
       "uploadError": "Failed to upload APK",
       "howItWorksTitle": "How it works",

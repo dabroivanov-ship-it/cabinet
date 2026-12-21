@@ -31,6 +31,7 @@ export default function AdminAndroidApp() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [version, setVersion] = useState('');
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   const { data: info, isLoading } = useQuery({
     queryKey: ['admin-android-app'],
@@ -44,14 +45,17 @@ export default function AdminAndroidApp() {
 
   const uploadMutation = useMutation({
     mutationFn: ({ apk, ver }: { apk: File; ver: string }) =>
-      adminAndroidAppApi.uploadApk(apk, ver),
+      adminAndroidAppApi.uploadApk(apk, ver, (percent) => setUploadProgress(percent)),
+    onMutate: () => setUploadProgress(0),
     onSuccess: (data: AndroidAppInfo) => {
       queryClient.setQueryData(['admin-android-app'], data);
       setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
+      setUploadProgress(null);
       showToast({ type: 'success', message: t('admin.androidApp.uploaded') });
     },
     onError: (err) => {
+      setUploadProgress(null);
       showToast({
         type: 'error',
         message: getApiErrorMessage(err, t('admin.androidApp.uploadError')),
@@ -257,6 +261,31 @@ export default function AdminAndroidApp() {
                 </span>
               </label>
 
+              {uploadMutation.isPending && (
+                <div className="rounded-xl border border-dark-700 bg-dark-900/50 p-4">
+                  <div className="mb-2 flex items-center justify-between gap-3 text-xs">
+                    <span className="font-semibold text-dark-200">
+                      {t('admin.androidApp.uploading')}
+                    </span>
+                    <span className="font-mono text-dark-300">
+                      {t('admin.androidApp.uploadingProgress', {
+                        percent: uploadProgress ?? 0,
+                        loaded: formatBytes(
+                          Math.round(((file?.size ?? 0) * (uploadProgress ?? 0)) / 100),
+                        ),
+                        total: formatBytes(file?.size ?? 0),
+                      })}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-dark-700">
+                    <div
+                      className="h-full rounded-full bg-accent-500 transition-[width] duration-200"
+                      style={{ width: `${Math.max(2, uploadProgress ?? 0)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -265,7 +294,9 @@ export default function AdminAndroidApp() {
                   className="btn-primary min-w-[180px] px-6 py-2.5 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {uploadMutation.isPending
-                    ? t('admin.androidApp.uploading')
+                    ? uploadProgress !== null
+                      ? `${t('admin.androidApp.uploading')} ${uploadProgress}%`
+                      : t('admin.androidApp.uploading')
                     : t('admin.androidApp.uploadButton')}
                 </button>
               </div>

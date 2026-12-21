@@ -23,14 +23,27 @@ export const adminAndroidAppApi = {
     return response.data;
   },
 
-  uploadApk: async (file: File, version: string): Promise<AndroidAppInfo> => {
+  uploadApk: async (
+    file: File,
+    version: string,
+    onProgress?: (percent: number) => void,
+  ): Promise<AndroidAppInfo> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('version', version);
     const response = await apiClient.post<AndroidAppInfo>(
       '/cabinet/admin/android-app/upload',
       formData,
-      { timeout: 10 * 60 * 1000 },
+      {
+        timeout: 10 * 60 * 1000,
+        onUploadProgress: (event) => {
+          if (!onProgress) return;
+          const total = event.total && event.total > 0 ? event.total : file.size;
+          if (total > 0) {
+            onProgress(Math.min(100, Math.round((event.loaded / total) * 100)));
+          }
+        },
+      },
     );
     return response.data;
   },

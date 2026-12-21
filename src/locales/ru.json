@@ -2774,6 +2774,7 @@
       "chooseFile": "Выберите APK-файл",
       "uploadButton": "Загрузить APK",
       "uploading": "Загрузка...",
+      "uploadingProgress": "{{percent}}% · {{loaded}} из {{total}}",
       "uploaded": "APK загружен",
       "uploadError": "Не удалось загрузить APK",
       "howItWorksTitle": "Как это работает",
