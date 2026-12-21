@@ -92,12 +92,6 @@ export default function MarketingLayout({
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to="/android"
-              className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-dark-400 transition-colors hover:text-dark-100 sm:inline"
-            >
-              Android
-            </Link>
             {showStatus ? (
               <Link
                 to="/server-status"
@@ -162,12 +156,6 @@ export default function MarketingLayout({
                 Инструкции
               </Link>
             ) : null}
-            <Link
-              to="/android"
-              className="text-[10px] font-bold uppercase tracking-[0.16em] text-dark-400 hover:text-dark-100"
-            >
-              Приложение Android
-            </Link>
             <Link
               to="/privacy"
               className="text-[10px] font-bold uppercase tracking-[0.16em] text-dark-400 hover:text-dark-100"
