@@ -1,105 +1,104 @@
 <p align="center">
-  <img src="public/brand/logo.png" alt="VPN BRO" width="128" />
+  <img src="public/brand/logo.png" alt="VPN BRO" width="132" />
 </p>
 
-# VPN BRO Cabinet
+<h1 align="center">VPN BRO Cabinet</h1>
 
-Веб-кабинет и админка для продажи VPN-подписок в Telegram и на сайте, в паре с ботом на Remnawave 3.0+.
+<p align="center">
+  <b>Сайт, личный кабинет и админ-панель для VPN-сервиса в связке с ботом на Remnawave</b><br/>
+  Публичный лендинг, гайды, оплата, подписки и управление сервисом — в одном интерфейсе
+</p>
 
-React + Vite + TypeScript · Telegram Login · EN/RU
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=061a23" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Telegram_Login-ready-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Login" />
+  <img src="https://img.shields.io/badge/EN%20%2F%20RU-i18n-34D399?style=for-the-badge" alt="EN / RU" />
+</p>
+
+<p align="center">
+  <a href="https://vpnbro.pro"><b>🌐 Сайт</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/dabroivanov-ship-it/Remnawave-bro-bot"><b>🤖 Бот и API</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://t.me/broremnawave"><b>💬 Сообщество</b></a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md"><b>📜 Changelog</b></a>
+</p>
+
+---
+
+> **VPN BRO Cabinet** — статический SPA-фронтенд, который работает в паре с **Remnawave-bro-bot**. Публичный сайт и личный кабинет живут на одном домене, а все данные получают через Cabinet API бота.
+
+## 📦 Репозитории
 
 | Репозиторий | Назначение |
-|-------------|------------|
+| :--- | :--- |
 | [Remnawave-bro-bot](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot) | Telegram-бот + Cabinet API (`:8080`) |
-| **cabinet** (этот) | Фронтенд: статика в `/srv/cabinet` |
+| **cabinet** <sub>(этот)</sub> | Фронтенд: сайт, кабинет и админка · статика в `/srv/cabinet` |
 
-Инструкция по боту: [README bot → Установка](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0).
-
----
-
-## Возможности кабинета
-
-- Публичный сайт и личный кабинет на одном домене
-- Вход через Telegram Login / Mini App
-- Покупка и продление подписок, баланс, сохранённые карты
-- Гайды и база знаний (редактор в админке), FAQ на главной
-- Статус серверов, тарифы с главной, рекомендуемые приложения
-- Магазин роутеров и лендинги без авторизации
-- Админка: пользователи, финансы, автоплатежи, контент сайта, биллинг Remnawave
-
-Полный список возможностей бэкенда — в [README бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B8).
+Инструкция по боту: [README бота → Установка](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#-установка).
 
 ---
 
-## Изменения VPN BRO
+## ✨ Возможности кабинета
 
-Кастом поверх upstream Bedolaga Cabinet. Сайт: [vpnbro.pro](https://vpnbro.pro).
+- 🌍 **Публичный сайт и личный кабинет** на одном домене
+- 🔐 **Вход через Telegram Login / Mini App**, а также email и OAuth-провайдеры
+- 💳 **Покупка и продление подписок**, баланс, сохранённые карты, автоплатежи
+- 📚 **Гайды и база знаний** с редактором в админке, FAQ на главной
+- 📡 **Статус серверов**, тарифы с главной, рекомендуемые приложения (Incy / Happ)
+- 📦 **Магазин роутеров** и лендинги без авторизации
+- 🛠 **Админка**: пользователи, финансы, автоплатежи, контент сайта, биллинг Remnawave
+- 🎨 **Современный тёмный интерфейс**, адаптив под мобильные и Telegram Mini App
 
-### Сайт и SEO
-- Публичный маркетинг-сайт внутри кабинета (тарифы, FAQ, фичи)
-- Гайды / база знаний: TipTap в админке, динамические SEO-страницы, prerender
-- Переезд на **vpnbro.pro** (canonical, редиректы, placeholders в docs → `example.com`)
-- `/server-status`, редактируемый FAQ, переключатели: инструкции / статус / роутеры
-- Рекомендуемые приложения на главной (Incy / Happ)
-- Логин: globe Three.js, логотип, анимации; Яндекс.Вебмастер
-
-### Кабинет пользователя
-- Мгновенное списание с привязанной карты при пополнении
-- Иконки способов оплаты, магазин роутеров + лендинги
-- Кампании: `/login?campaign=`, кликабельные ссылки
-- iOS deep link «Добавить подписку»
-
-### Админка
-- Finance: балансы, автоплатежи (аналитика, списание, отвязка карт)
-- Налоги (NaloGO / чеки), MulenPay VAT
-- Хаб Remnawave + биллинг серверов (оплаты, просрочки, USD)
-- Реферальная сеть: компании, участники
-- История пополнений пользователя (в т.ч. лендинги)
-- Site Content: гайды / knowledge base
-- Тикеты по WebSocket
-
-### Брендинг / chore
-- `VPN BRO Cabinet`, localStorage `vpnbro_` (миграция с `bedolaga_`)
-- Лого в README; без upstream CONTRIBUTING / LICENSE / SECURITY
-- Rate limit статуса серверов; меньше шума клиентских ошибок в аналитике
-- Безлимит трафика в карточке пользователя при лимите `0`
-
-Подробнее — в [`CHANGELOG.md`](CHANGELOG.md).
+Полный список возможностей бэкенда — в [README бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#-возможности).
 
 ---
 
-## Требования
+## 🧩 Изменения VPN BRO
 
-- Запущенный бот в Docker (`remnawave_bot`, порт `8080`)
-- В `.env` бота: `CABINET_ENABLED=true`, `CABINET_URL`, `CABINET_JWT_SECRET`, `CABINET_ALLOWED_ORIGINS`
-- Node.js 18+ (для сборки фронта)
-- Обратный прокси с SSL (Caddy / Nginx)
-- Ваш домен в BotFather → **Bot Settings → Domain**
+Кастом поверх upstream **Bedolaga Cabinet**.
+
+- **Сайт и SEO** — маркетинг-лендинг внутри кабинета (тарифы, FAQ, фичи), гайды с TipTap-редактором и динамическими SEO-страницами + prerender, переезд на `vpnbro.pro`, `/server-status`, переключатели разделов (инструкции / статус / роутеры), рекомендуемые приложения на главной, Яндекс.Вебмастер.
+- **Логин** — лёгкая анимированная планета на Canvas 2D в качестве фона, центрированная форма, вкладки «Вход / Регистрация» с плавными переходами.
+- **Кабинет пользователя** — мгновенное списание с привязанной карты при пополнении, иконки способов оплаты, магазин роутеров и лендинги, кампании `/login?campaign=`, iOS deep link «Добавить подписку».
+- **Админка** — финансы и автоплатежи (аналитика, списание, отвязка карт), налоги NaloGO / чеки, MulenPay VAT, хаб Remnawave и биллинг серверов, реферальная сеть, история пополнений, Site Content, тикеты по WebSocket.
+- **Прочее** — брендинг `VPN BRO Cabinet` (localStorage `vpnbro_` с миграцией), rate limit статуса серверов, безлимит трафика при лимите `0`.
+
+История по датам — в [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
-## Архитектура
+## 🧱 Архитектура
 
-```
-Браузер
-   │
-   ▼
-Caddy / Nginx  (https://example.com)
-   │
-   ├─ /api/*  ──►  localhost:8080  или  remnawave_bot:8080  (Cabinet API, префикс /api снимается)
-   │
-   └─ /*      ──►  /srv/cabinet/   (index.html, JS, CSS — результат npm run build)
+```mermaid
+flowchart LR
+    A[🌐 Браузер] --> B[Caddy / Nginx<br/>https://example.com]
+    B -->|/api/*| C[🤖 Remnawave Bot<br/>:8080 Cabinet API]
+    B -->|/*| D[📁 /srv/cabinet<br/>index.html · JS · CSS]
 ```
 
 Фронтенд — только статические файлы. API всегда идёт через бота.
 
 ---
 
-## Установка
+## 🛠 Требования
+
+- Запущенный бот в Docker (`remnawave_bot`, порт `8080`)
+- В `.env` бота: `CABINET_ENABLED=true`, `CABINET_URL`, `CABINET_JWT_SECRET`, `CABINET_ALLOWED_ORIGINS`
+- **Node.js 18+** для сборки фронта
+- Обратный прокси с SSL (**Caddy** / **Nginx**)
+- Домен в BotFather → **Bot Settings → Domain**
+
+---
+
+## 🚀 Установка
 
 ### Шаг 1. Бэкенд-бот
 
-См. [установку бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0). Минимум в `.env` бота:
+См. [установку бота](https://github.com/dabroivanov-ship-it/Remnawave-bro-bot#-установка). Минимум в `.env` бота:
 
 ```env
 CABINET_ENABLED=true
@@ -145,7 +144,8 @@ sudo chown -R www-data:www-data /srv/cabinet
 
 ### Шаг 3. Обратный прокси
 
-#### Caddy (прокси на хосте, бот на `localhost:8080`)
+<details>
+<summary><b>Caddy — прокси на хосте, бот на <code>localhost:8080</code></b></summary>
 
 ```caddyfile
 https://example.com {
@@ -170,7 +170,10 @@ https://example.com {
 }
 ```
 
-#### Caddy (прокси в Docker-сети бота)
+</details>
+
+<details>
+<summary><b>Caddy — прокси в Docker-сети бота</b></summary>
 
 ```caddyfile
 handle /api/* {
@@ -179,7 +182,10 @@ handle /api/* {
 }
 ```
 
-#### Nginx
+</details>
+
+<details>
+<summary><b>Nginx</b></summary>
 
 ```nginx
 server {
@@ -213,6 +219,8 @@ server {
 }
 ```
 
+</details>
+
 Перезагрузка прокси:
 
 ```bash
@@ -229,22 +237,24 @@ nginx -s reload
 
 В [@BotFather](https://t.me/BotFather) → ваш бот → **Bot Settings → Domain**:
 
-```
+```text
 example.com
 ```
 
-(без `https://`).
+> Без `https://`.
 
 ### Шаг 5. Проверка
 
-1. `https://example.com` — открывается кабинет  
-2. Вход через Telegram — работает  
-3. `https://example.com/api/cabinet/...` — JSON, не HTML  
-4. `docker compose ps` в папке бота — контейнер бота healthy  
+| Проверка | Ожидаемый результат |
+| :--- | :--- |
+| `https://example.com` | Открывается кабинет |
+| Вход через Telegram | Успешная авторизация |
+| `https://example.com/api/cabinet/...` | JSON, не HTML |
+| `docker compose ps` в папке бота | Контейнер бота healthy |
 
 ---
 
-## Обновление
+## 🔄 Обновление
 
 **Бот:**
 
@@ -265,11 +275,11 @@ sudo cp -r dist/* /srv/cabinet/
 sudo chown -R www-data:www-data /srv/cabinet
 ```
 
-После смены `VITE_*` в `.env` обязательна пересборка (`npm run build`).
+> После смены `VITE_*` в `.env` обязательна пересборка (`npm run build`).
 
 ---
 
-## Разработка локально
+## 💻 Разработка локально
 
 ```bash
 git clone https://github.com/dabroivanov-ship-it/cabinet.git
@@ -279,16 +289,16 @@ cp .env.example .env
 npm run dev
 ```
 
-Dev-сервер: `http://localhost:5173`, `/api` проксируется на `localhost:8080` (бот должен быть запущен).
+Dev-сервер: `http://localhost:5173` · `/api` проксируется на `localhost:8080` (бот должен быть запущен).
 
 ---
 
-## Переменные окружения
+## ⚙️ Переменные окружения
 
 ### Фронт (build-time, `.env`)
 
 | Переменная | Описание | Пример |
-|------------|----------|--------|
+| :--- | :--- | :--- |
 | `VITE_API_URL` | Путь к API в браузере | `/api` |
 | `VITE_TELEGRAM_BOT_USERNAME` | Username бота без `@` | `your_bot_username` |
 | `VITE_APP_NAME` | Название в шапке | `VPN BRO` |
@@ -297,34 +307,39 @@ Dev-сервер: `http://localhost:5173`, `/api` проксируется на 
 ### Бот (runtime, `.env` бота)
 
 | Переменная | Описание |
-|------------|----------|
+| :--- | :--- |
 | `CABINET_ENABLED` | Включить Cabinet API |
-| `CABINET_URL` | `https://example.com` |
+| `CABINET_URL` | Публичный URL кабинета |
 | `CABINET_JWT_SECRET` | Секрет JWT (`openssl rand -hex 32`) |
-| `CABINET_ALLOWED_ORIGINS` | `https://example.com` |
+| `CABINET_ALLOWED_ORIGINS` | CORS — домен кабинета |
 
 ---
 
-## Устранение проблем
+## 🩺 Устранение проблем
 
 | Симптом | Решение |
-|---------|---------|
+| :--- | :--- |
 | CORS в консоли | Добавить домен в `CABINET_ALLOWED_ORIGINS`, перезапустить бота |
-| API отдаёт HTML | В прокси блок `/api/*` должен быть **выше** статики |
-| 502 на `/api` | `docker compose ps`, бот на `:8080`, `curl localhost:8080/health` |
-| Telegram Login не работает | Ваш домен в BotFather, `VITE_TELEGRAM_BOT_USERNAME` без `@` |
+| API отдаёт HTML | Блок `/api/*` в прокси должен быть **выше** статики |
+| 502 на `/api` | `docker compose ps`, проверить бота на `:8080`, `curl localhost:8080/health` |
+| Telegram Login не работает | Указать домен в BotFather, `VITE_TELEGRAM_BOT_USERNAME` без `@` |
 | Белый экран | SPA fallback: `try_files ... /index.html` |
 
 ---
 
-## Структура проекта
+## 📁 Структура проекта
 
-```
+```text
 cabinet/
-├── src/           # React-приложение
-├── public/
-├── dist/          # после npm run build → копировать в /srv/cabinet
-├── .env.example
+├── src/                 # React + TypeScript приложение
+│   ├── pages/           # страницы сайта, кабинета и админки
+│   ├── components/      # UI-компоненты
+│   ├── api/             # клиенты Cabinet API
+│   ├── locales/         # ru / en / zh / fa
+│   └── styles/          # глобальные стили
+├── public/              # статические файлы
+├── scripts/             # prerender маркетинг-страниц
+├── dist/                # результат npm run build → в /srv/cabinet
 ├── Dockerfile
 └── docker-compose.yml
 ```
@@ -333,5 +348,9 @@ cabinet/
 
 ## 💬 Сообщество
 
-- Группа — [@broremnawave](https://t.me/broremnawave)
-- Тестирование — [vpnbro.pro](https://vpnbro.pro)
+- **Telegram-группа:** [@broremnawave](https://t.me/broremnawave)
+- **Тестовый сайт:** [vpnbro.pro](https://vpnbro.pro)
+
+<p align="center">
+  <sub>VPN BRO · Интернет без границ</sub>
+</p>
