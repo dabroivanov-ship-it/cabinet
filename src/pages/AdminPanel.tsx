@@ -559,10 +559,10 @@ const sections: AdminSection[] = [
         permission: 'email_templates:read',
       },
       {
-        name: 'admin.nav.infoPages',
+        name: 'admin.nav.content',
         icon: 'file-text',
-        to: '/admin/info-pages',
-        permission: 'info_pages:read',
+        to: '/admin/settings?section=content',
+        permission: 'settings:read',
       },
       {
         name: 'admin.nav.remnawave',
@@ -583,7 +583,7 @@ const sections: AdminSection[] = [
         icon: 'scroll',
         to: '/admin/security',
         permission: 'audit_log:read',
-        permissions: ['audit_log:read', 'roles:read', 'roles:assign', 'users:read'],
+        permissions: ['audit_log:read', 'roles:read', 'roles:assign'],
       },
     ],
   },

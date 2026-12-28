@@ -249,7 +249,7 @@ const PageRowWrapper = memo(function PageRowWrapper({
   );
 });
 
-export default function AdminInfoPages() {
+export default function AdminInfoPages({ embedded = false }: { embedded?: boolean }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -309,13 +309,19 @@ export default function AdminInfoPages() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className={embedded ? 'space-y-4' : 'space-y-6'}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <AdminBackButton />
+          {!embedded && <AdminBackButton />}
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-dark-100">{t('admin.infoPages.title')}</h1>
+            {embedded ? (
+              <span className="text-sm font-medium text-dark-300">
+                {t('admin.infoPages.title')}
+              </span>
+            ) : (
+              <h1 className="text-xl font-bold text-dark-100">{t('admin.infoPages.title')}</h1>
+            )}
             {items.length > 0 && (
               <span className="rounded-full bg-dark-700 px-2 py-0.5 text-xs font-medium text-dark-300">
                 {items.length}

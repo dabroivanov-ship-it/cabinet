@@ -168,7 +168,6 @@ const AdminNewsCreate = lazyWithRetry(() => import('./pages/AdminNewsCreate'));
 
 // Info pages
 const InfoPageView = lazyWithRetry(() => import('./pages/InfoPageView'));
-const AdminInfoPages = lazyWithRetry(() => import('./pages/AdminInfoPages'));
 const AdminInfoPageEditor = lazyWithRetry(() => import('./pages/AdminInfoPageEditor'));
 const AdminGuidePageEditor = lazyWithRetry(() => import('./pages/AdminGuidePageEditor'));
 const AdminGuideCategoryEditor = lazyWithRetry(() => import('./pages/AdminGuideCategoryEditor'));
@@ -1355,6 +1354,16 @@ function App() {
           }
         />
         <Route
+          path="/admin/remnawave/ip-control"
+          element={
+            <PermissionRoute permission="remnawave:read">
+              <LazyPage>
+                <AdminIpControl />
+              </LazyPage>
+            </PermissionRoute>
+          }
+        />
+        <Route
           path="/admin/remnawave/squads/:uuid"
           element={
             <PermissionRoute permission="remnawave:read">
@@ -1549,13 +1558,7 @@ function App() {
         {/* Info pages admin routes */}
         <Route
           path="/admin/info-pages"
-          element={
-            <PermissionRoute permission="info_pages:read">
-              <LazyPage>
-                <AdminInfoPages />
-              </LazyPage>
-            </PermissionRoute>
-          }
+          element={<Navigate to="/admin/settings?section=content&tab=info-pages" replace />}
         />
         <Route
           path="/admin/info-pages/create"
@@ -1612,9 +1615,7 @@ function App() {
         <Route
           path="/admin/security"
           element={
-            <PermissionRoute
-              permissions={['audit_log:read', 'roles:read', 'roles:assign', 'users:read']}
-            >
+            <PermissionRoute permissions={['audit_log:read', 'roles:read', 'roles:assign']}>
               <LazyPage>
                 <AdminSecurity />
               </LazyPage>
@@ -1624,13 +1625,7 @@ function App() {
 
         <Route
           path="/admin/security/ip-control"
-          element={
-            <PermissionRoute permission="users:read">
-              <LazyPage>
-                <AdminIpControl />
-              </LazyPage>
-            </PermissionRoute>
-          }
+          element={<Navigate to="/admin/remnawave/ip-control" replace />}
         />
 
         <Route

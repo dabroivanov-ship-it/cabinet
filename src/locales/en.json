@@ -1134,6 +1134,7 @@
       "referralNetwork": "Referral Network",
       "news": "News",
       "bulkActions": "Bulk Actions",
+      "content": "Content",
       "infoPages": "Info Pages",
       "securityLogs": "Security logs",
       "auditErrors": "Errors & denials",
@@ -1599,12 +1600,14 @@
     },
     "remnawaveHub": {
       "title": "Remnawave",
-      "subtitle": "Squads, apps, and panel management",
+      "subtitle": "Squads, apps, IP control, and panel management",
       "items": {
         "servers": "Squads",
         "serversDesc": "Local squads and panel sync",
         "apps": "Apps",
         "appsDesc": "VPN clients and connection links",
+        "ipControl": "IP control",
+        "ipControlDesc": "Remnawave IP sources and subscription-sharing alerts",
         "panel": "Panel management",
         "panelDesc": "Nodes, traffic, Remnawave sync",
         "requestMap": "Request map",
@@ -2000,6 +2003,7 @@
       "homepage": "Homepage",
       "homepageFromMain": "The homepage recommended-apps block is in",
       "site-content": "Site content",
+      "content": "Content",
       "theme": "Theme",
       "main": "Main",
       "payments": "Payments",
@@ -4076,6 +4080,16 @@
         "page": "Page {{current}} of {{total}}",
         "prev": "Previous",
         "next": "Next"
+      }
+    },
+    "content": {
+      "tabs": {
+        "homepage": "Homepage",
+        "homepageDesc": "Public homepage copy, FAQ and blocks",
+        "siteContent": "Site content",
+        "siteContentDesc": "Guides, knowledge base and legal pages",
+        "infoPages": "Info pages",
+        "infoPagesDesc": "Info section pages in the user cabinet"
       }
     },
     "infoPages": {

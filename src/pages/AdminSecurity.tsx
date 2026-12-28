@@ -60,7 +60,7 @@ export default function AdminSecurity() {
       </div>
 
       <div className="space-y-8">
-        <PermissionGate permissions={['roles:read', 'roles:assign', 'users:read']}>
+        <PermissionGate permissions={['roles:read', 'roles:assign']}>
           <div className="space-y-3">
             <h2 className="text-sm font-medium uppercase tracking-wide text-dark-500">
               {t('admin.security.accessSection')}
@@ -88,14 +88,6 @@ export default function AdminSecurity() {
                   description={t('admin.panel.policiesDesc')}
                   to="/admin/policies"
                   onClick={() => navigate('/admin/policies')}
-                />
-              </PermissionGate>
-              <PermissionGate permission="users:read">
-                <LogCard
-                  title={t('admin.nav.ipControl')}
-                  description={t('admin.panel.ipControlDesc')}
-                  to="/admin/security/ip-control"
-                  onClick={() => navigate('/admin/security/ip-control')}
                 />
               </PermissionGate>
             </div>

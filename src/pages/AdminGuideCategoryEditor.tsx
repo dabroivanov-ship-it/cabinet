@@ -57,7 +57,7 @@ export default function AdminGuideCategoryEditor() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['guide-categories'] });
-      navigate('/admin/settings?section=site-content');
+      navigate('/admin/settings?section=content&tab=site-content');
     },
   });
 
@@ -67,7 +67,7 @@ export default function AdminGuideCategoryEditor() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
-      <AdminBackButton to="/admin/settings?section=site-content" />
+      <AdminBackButton to="/admin/settings?section=content&tab=site-content" />
 
       <h1 className="text-2xl font-bold text-dark-100">
         {t('admin.siteContent.editCategoryTitle', 'Редактирование раздела')}
@@ -154,7 +154,7 @@ export default function AdminGuideCategoryEditor() {
           {t('common.save', 'Сохранить')}
         </button>
         <Link
-          to="/admin/settings?section=site-content"
+          to="/admin/settings?section=content&tab=site-content"
           className="rounded-xl border border-dark-600 px-5 py-2.5 text-sm text-dark-300 hover:text-dark-100"
         >
           {t('common.cancel', 'Отмена')}

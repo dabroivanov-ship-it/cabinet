@@ -1036,7 +1036,7 @@ export default function AdminInfoPageEditor() {
       haptic.success();
       queryClient.invalidateQueries({ queryKey: ['admin', 'info-pages'] });
       queryClient.invalidateQueries({ queryKey: ['info-pages'] });
-      navigate('/admin/info-pages');
+      navigate('/admin/settings?section=content&tab=info-pages');
     },
     onError: (error: Error) => {
       haptic.error();
@@ -1110,7 +1110,7 @@ export default function AdminInfoPageEditor() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <AdminBackButton to="/admin/info-pages" />
+          <AdminBackButton to="/admin/settings?section=content&tab=info-pages" />
           <h1 className="text-xl font-bold text-dark-100">
             {isEdit ? t('admin.infoPages.edit') : t('admin.infoPages.create')}
           </h1>

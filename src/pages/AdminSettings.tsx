@@ -16,8 +16,7 @@ import { SettingsTab } from '../components/admin/SettingsTab';
 import { SettingsTreeSidebar } from '../components/admin/SettingsTreeSidebar';
 import { SettingsMobileTabs } from '../components/admin/SettingsMobileTabs';
 import { SettingsSearchMobile, SettingsSearchResults } from '../components/admin/SettingsSearch';
-import { HomepageTab } from '../components/admin/HomepageTab';
-import { SiteContentTab } from '../components/admin/SiteContentTab';
+import { ContentTab, CONTENT_TAB_IDS, type ContentTabId } from '../components/admin/ContentTab';
 import AdminChannelSubscriptions from './AdminChannelSubscriptions';
 import { PermissionGate } from '../components/auth/PermissionGate';
 
@@ -61,6 +60,16 @@ const VERSION_CATEGORY_KEY = 'VERSION';
 const isVersionSetting = (setting: SettingDefinition) =>
   VERSION_SETTINGS_KEYS.includes(setting.key) || setting.category.key === VERSION_CATEGORY_KEY;
 
+const LEGACY_SECTION_TABS: Record<string, ContentTabId> = {
+  homepage: 'homepage',
+  'site-content': 'site-content',
+  'info-pages': 'info-pages',
+};
+
+function isContentTabId(value: string | null): value is ContentTabId {
+  return value !== null && (CONTENT_TAB_IDS as string[]).includes(value);
+}
+
 export default function AdminSettings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -68,9 +77,16 @@ export default function AdminSettings() {
   const { capabilities } = usePlatform();
 
   const sectionFromUrl = searchParams.get('section');
+  const tabFromUrl = searchParams.get('tab');
+  const legacyTabFromSection = sectionFromUrl ? LEGACY_SECTION_TABS[sectionFromUrl] : undefined;
 
   // State
-  const [activeSection, setActiveSection] = useState(sectionFromUrl || 'branding');
+  const [activeSection, setActiveSection] = useState(
+    legacyTabFromSection ? 'content' : sectionFromUrl || 'branding',
+  );
+  const [contentTab, setContentTab] = useState<ContentTabId>(
+    legacyTabFromSection ?? (isContentTabId(tabFromUrl) ? tabFromUrl : 'homepage'),
+  );
   const [searchQuery, setSearchQuery] = useState('');
 
   // Favorites hook
@@ -82,10 +98,29 @@ export default function AdminSettings() {
   }, [activeSection]);
 
   useEffect(() => {
-    if (sectionFromUrl && sectionFromUrl !== activeSection) {
+    if (!sectionFromUrl) return;
+    const legacyTab = LEGACY_SECTION_TABS[sectionFromUrl];
+    if (legacyTab) {
+      setActiveSection('content');
+      setContentTab(legacyTab);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('section', 'content');
+          next.set('tab', legacyTab);
+          return next;
+        },
+        { replace: true },
+      );
+      return;
+    }
+    if (sectionFromUrl !== activeSection) {
       setActiveSection(sectionFromUrl);
     }
-  }, [sectionFromUrl, activeSection]);
+    if (sectionFromUrl === 'content' && isContentTabId(tabFromUrl) && tabFromUrl !== contentTab) {
+      setContentTab(tabFromUrl);
+    }
+  }, [sectionFromUrl, tabFromUrl, activeSection, contentTab, setSearchParams]);
 
   const handleSectionChange = useCallback(
     (sectionId: string) => {
@@ -94,6 +129,28 @@ export default function AdminSettings() {
         (prev) => {
           const next = new URLSearchParams(prev);
           next.set('section', sectionId);
+          if (sectionId === 'content') {
+            next.set('tab', contentTab);
+          } else {
+            next.delete('tab');
+          }
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams, contentTab],
+  );
+
+  const handleContentTabChange = useCallback(
+    (tab: ContentTabId) => {
+      setContentTab(tab);
+      setActiveSection('content');
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('section', 'content');
+          next.set('tab', tab);
           return next;
         },
         { replace: true },
@@ -266,12 +323,16 @@ export default function AdminSettings() {
         return <BrandingTab accentColor={themeColors?.accent} />;
       case 'main':
         return <MainTab />;
+      case 'content':
+        return <ContentTab activeTab={contentTab} onTabChange={handleContentTabChange} />;
       case 'homepage':
-        return <HomepageTab />;
+        return <ContentTab activeTab="homepage" onTabChange={handleContentTabChange} />;
+      case 'site-content':
+        return <ContentTab activeTab="site-content" onTabChange={handleContentTabChange} />;
+      case 'info-pages':
+        return <ContentTab activeTab="info-pages" onTabChange={handleContentTabChange} />;
       case 'buttons':
         return <MenuEditorTab />;
-      case 'site-content':
-        return <SiteContentTab />;
       case 'channel-subscriptions':
         return (
           <PermissionGate permission="channels:read">

@@ -44,6 +44,21 @@ const items = [
     ),
   },
   {
+    key: 'ipControl',
+    to: '/admin/remnawave/ip-control',
+    permission: 'remnawave:read',
+    icon: (
+      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 3 4.5 6v5.25c0 4.56 3.2 8.82 7.5 9.75 4.3-.93 7.5-5.19 7.5-9.75V6L12 3Z"
+        />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 12h4.5M12 9.75v4.5" />
+      </svg>
+    ),
+  },
+  {
     key: 'panel',
     to: '/admin/remnawave/panel',
     permission: 'remnawave:read',

@@ -105,7 +105,7 @@ export function SiteContentTab() {
           )}
         </p>
         <Link
-          to="/admin/settings?section=homepage"
+          to="/admin/settings?section=content&tab=homepage"
           className="mt-2 inline-block text-sm text-accent-400 hover:text-accent-300"
         >
           {t('admin.settings.homepage', 'Главная страница')} →

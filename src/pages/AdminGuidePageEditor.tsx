@@ -97,7 +97,7 @@ export default function AdminGuidePageEditor() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['guide-pages'] });
-      navigate('/admin/settings?section=site-content');
+      navigate('/admin/settings?section=content&tab=site-content');
     },
   });
 
@@ -105,7 +105,7 @@ export default function AdminGuidePageEditor() {
     mutationFn: () => guidesApi.deletePage(pageId!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['guide-pages'] });
-      navigate('/admin/settings?section=site-content');
+      navigate('/admin/settings?section=content&tab=site-content');
     },
   });
 
@@ -115,7 +115,7 @@ export default function AdminGuidePageEditor() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-      <AdminBackButton to="/admin/settings?section=site-content" />
+      <AdminBackButton to="/admin/settings?section=content&tab=site-content" />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -264,7 +264,7 @@ export default function AdminGuidePageEditor() {
           </button>
         ) : null}
         <Link
-          to="/admin/settings?section=site-content"
+          to="/admin/settings?section=content&tab=site-content"
           className="rounded-xl border border-dark-600 px-5 py-2.5 text-sm text-dark-300 hover:text-dark-100"
         >
           {t('common.cancel', 'Отмена')}
