@@ -1746,7 +1746,7 @@ input[type='checkbox']:hover:not(:checked) {
 
 /* Login page splash loader */
 .login-splash-screen {
-  background: #030508;
+  background: radial-gradient(circle at 50% 35%, rgb(var(--color-dark-900)), rgb(var(--color-dark-950)) 72%);
 }
 
 .login-splash-scene {
@@ -1769,8 +1769,8 @@ input[type='checkbox']:hover:not(:checked) {
   border-radius: 9999px;
   background: radial-gradient(
     ellipse at center,
-    rgba(34, 211, 238, 0.45) 0%,
-    rgba(34, 211, 238, 0.08) 55%,
+    rgba(249, 115, 22, 0.45) 0%,
+    rgba(249, 115, 22, 0.08) 55%,
     transparent 72%
   );
   filter: blur(10px);
@@ -1780,10 +1780,10 @@ input[type='checkbox']:hover:not(:checked) {
 .login-splash-ring {
   position: absolute;
   border-radius: 50%;
-  border: 2px solid rgba(56, 189, 248, 0.55);
+  border: 2px solid rgba(251, 146, 60, 0.6);
   box-shadow:
-    0 0 28px rgba(34, 211, 238, 0.35),
-    inset 0 0 24px rgba(34, 211, 238, 0.12);
+    0 0 28px rgba(249, 115, 22, 0.35),
+    inset 0 0 24px rgba(249, 115, 22, 0.12);
 }
 
 .login-splash-ring-1 {
@@ -1796,7 +1796,7 @@ input[type='checkbox']:hover:not(:checked) {
   width: calc(var(--splash-size) * 0.82);
   height: calc(var(--splash-size) * 0.82);
   opacity: 0.55;
-  border-color: rgba(125, 211, 252, 0.45);
+  border-color: rgba(253, 186, 116, 0.45);
   animation: loginSplashRingPulse 2.4s ease-in-out infinite 0.35s reverse;
 }
 
@@ -1826,7 +1826,7 @@ input[type='checkbox']:hover:not(:checked) {
   background: #fff;
   box-shadow:
     0 0 10px rgba(255, 255, 255, 0.95),
-    0 0 22px rgba(147, 197, 253, 0.75);
+    0 0 22px rgba(253, 186, 116, 0.8);
 }
 
 @keyframes loginSplashOrbit {
@@ -1925,7 +1925,7 @@ input[type='checkbox']:hover:not(:checked) {
   position: absolute;
   inset: -30% -12%;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.28) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.3) 0%, transparent 72%);
   filter: blur(18px);
   animation: brandTitleGlow 3.4s ease-in-out infinite;
   pointer-events: none;
@@ -1940,11 +1940,11 @@ input[type='checkbox']:hover:not(:checked) {
   background: linear-gradient(
     110deg,
     #ffffff 0%,
-    #bae6fd 18%,
-    #38bdf8 42%,
-    #7dd3fc 58%,
+    #fed7aa 18%,
+    #fb923c 42%,
+    #fdba74 58%,
     #ffffff 78%,
-    #38bdf8 100%
+    #f97316 100%
   );
   background-size: 220% auto;
   -webkit-background-clip: text;

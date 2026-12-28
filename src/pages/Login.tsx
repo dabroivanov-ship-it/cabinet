@@ -133,6 +133,8 @@ export default function Login() {
   const [firstName, setFirstName] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
+  const holdAuthRedirectRef = useRef(false);
   const [isTelegramWebApp, setIsTelegramWebApp] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -251,10 +253,10 @@ export default function Login() {
   }, [isAuthInitializing]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && !loginSuccess && !holdAuthRedirectRef.current) {
       navigate(getReturnUrl(), { replace: true });
     }
-  }, [isAuthenticated, navigate, getReturnUrl]);
+  }, [isAuthenticated, loginSuccess, navigate, getReturnUrl]);
 
   // Try Telegram WebApp authentication on mount (with auto-retry on 401)
   // Wait for auth store initialization to complete to avoid race conditions
@@ -318,7 +320,9 @@ export default function Login() {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || loginSuccess) return;
     setError('');
+    setLoginSuccess(false);
 
     // Валидация email
     if (!email.trim() || !isValidEmail(email.trim())) {
@@ -342,7 +346,11 @@ export default function Login() {
 
     try {
       if (authMode === 'login') {
+        holdAuthRedirectRef.current = true;
         await loginWithEmail(email, password);
+        setIsLoading(false);
+        setLoginSuccess(true);
+        await new Promise((resolve) => window.setTimeout(resolve, 750));
         navigate(getReturnUrl(), { replace: true });
       } else {
         const result = await registerWithEmail(
@@ -355,6 +363,7 @@ export default function Login() {
         setRegisteredEmail(result.email);
       }
     } catch (err: unknown) {
+      holdAuthRedirectRef.current = false;
       const error = err as { response?: { status?: number; data?: { detail?: string } } };
       const status = error.response?.status;
       const detail = error.response?.data?.detail;
@@ -408,6 +417,7 @@ export default function Login() {
 
   const switchAuthMode = (mode: 'login' | 'register') => {
     if (mode === authMode) return;
+    setLoginSuccess(false);
     setAuthMode(mode);
     setError('');
     if (mode === 'login') {
@@ -441,18 +451,27 @@ export default function Login() {
         }
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.08 : 0 }}
       >
-        <div className="fixed inset-0 bg-[#10161f]" />
+        <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-dark-950 via-dark-900 to-dark-950" />
+        <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent-500/10 via-transparent to-transparent" />
+        <div
+          aria-hidden
+          className="pointer-events-none fixed -left-24 -top-24 h-64 w-64 rounded-full bg-accent-500/20 blur-3xl sm:h-96 sm:w-96"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none fixed -bottom-24 -right-24 h-64 w-64 rounded-full bg-accent-400/15 blur-3xl sm:h-96 sm:w-96"
+        />
         <div className="fixed inset-0 z-0">
           <LoginPlanet ready={splashDone} />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,22,31,0.1)_0%,rgba(16,22,31,0.5)_58%,rgba(16,22,31,0.88)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(5,7,13,0.08)_0%,rgba(5,7,13,0.5)_58%,rgba(5,7,13,0.9)_100%)]"
           />
         </div>
 
         {/* Top bar: logo (как на главной) + nav + language */}
         <div
-          className="fixed inset-x-0 z-50 border-b border-dark-700/40 bg-[#10161f]/80 backdrop-blur-xl"
+          className="fixed inset-x-0 z-50 border-b border-dark-700/40 bg-dark-950/70 backdrop-blur-xl"
           style={{
             paddingTop: safeTop > 0 ? `${safeTop}px` : 'env(safe-area-inset-top, 0px)',
           }}
@@ -841,19 +860,76 @@ export default function Login() {
 
                           <button
                             type="submit"
-                            disabled={isLoading}
-                            className="btn-primary w-full py-2.5"
+                            disabled={isLoading || loginSuccess}
+                            aria-label={
+                              loginSuccess
+                                ? t('auth.loginSuccess', 'Вход выполнен')
+                                : undefined
+                            }
+                            className={`btn mx-auto flex items-center justify-center overflow-hidden py-2.5 transition-[width,padding,border-radius,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              loginSuccess
+                                ? 'rounded-full bg-success-500 px-0 text-white shadow-lg shadow-success-500/25 disabled:cursor-default disabled:opacity-100'
+                                : 'btn-primary w-full px-4'
+                            }`}
+                            style={{ width: loginSuccess ? '3rem' : '100%' }}
                           >
-                            {isLoading ? (
-                              <span className="flex items-center justify-center gap-2">
-                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                {t('common.loading')}
-                              </span>
-                            ) : authMode === 'login' ? (
-                              t('auth.login')
-                            ) : (
-                              t('auth.register', 'Register')
-                            )}
+                            <AnimatePresence mode="wait" initial={false}>
+                              {loginSuccess ? (
+                                <motion.span
+                                  key="ok"
+                                  initial={{ scale: 0.4, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0.4, opacity: 0 }}
+                                  transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                                  className="flex items-center justify-center"
+                                >
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-5 w-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={2.6}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden
+                                  >
+                                    <motion.path
+                                      d="M5 12.5l4.5 4.5L19 7.5"
+                                      initial={{ pathLength: 0 }}
+                                      animate={{ pathLength: 1 }}
+                                      transition={{
+                                        duration: 0.32,
+                                        ease: 'easeOut',
+                                        delay: 0.08,
+                                      }}
+                                    />
+                                  </svg>
+                                </motion.span>
+                              ) : isLoading ? (
+                                <motion.span
+                                  key="loading"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  className="flex items-center justify-center gap-2"
+                                >
+                                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                                  {t('common.loading')}
+                                </motion.span>
+                              ) : (
+                                <motion.span
+                                  key={authMode}
+                                  initial={{ opacity: 0, y: 4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -4 }}
+                                  transition={{ duration: 0.18 }}
+                                >
+                                  {authMode === 'login'
+                                    ? t('auth.login')
+                                    : t('auth.register', 'Register')}
+                                </motion.span>
+                              )}
+                            </AnimatePresence>
                           </button>
                         </form>
 
@@ -977,6 +1053,18 @@ export default function Login() {
               </motion.div>
             )}
           </AnimatePresence>
+            </div>
+
+            <div className="mt-5 flex items-center justify-center gap-5 text-[10px] font-bold uppercase tracking-[0.16em] text-dark-500">
+              <Link to="/privacy" className="transition-colors hover:text-dark-200">
+                {t('info.privacy', 'Конфиденциальность')}
+              </Link>
+              <span aria-hidden className="text-dark-700">
+                ·
+              </span>
+              <Link to="/offer" className="transition-colors hover:text-dark-200">
+                {t('info.offer', 'Оферта')}
+              </Link>
             </div>
           </motion.div>
         </div>

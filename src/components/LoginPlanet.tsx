@@ -229,9 +229,9 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
       radius = Math.max(120, Math.min(w, h) * (compact ? 0.46 : 0.38));
 
       haloGradient = ctx.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius * 1.75);
-      haloGradient.addColorStop(0, 'rgba(73, 179, 255, 0.16)');
-      haloGradient.addColorStop(0.55, 'rgba(73, 179, 255, 0.05)');
-      haloGradient.addColorStop(1, 'rgba(73, 179, 255, 0)');
+      haloGradient.addColorStop(0, 'rgba(249, 115, 22, 0.18)');
+      haloGradient.addColorStop(0.55, 'rgba(249, 115, 22, 0.06)');
+      haloGradient.addColorStop(1, 'rgba(249, 115, 22, 0)');
 
       sphereGradient = ctx.createRadialGradient(
         cx - radius * 0.35,
@@ -241,9 +241,9 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
         cy,
         radius * 1.12,
       );
-      sphereGradient.addColorStop(0, '#1b3b5a');
-      sphereGradient.addColorStop(0.45, '#0f2439');
-      sphereGradient.addColorStop(1, '#050b14');
+      sphereGradient.addColorStop(0, '#3a1d0d');
+      sphereGradient.addColorStop(0.45, '#1d1009');
+      sphereGradient.addColorStop(1, '#05070d');
     };
 
     const project = (x: number, y: number, z: number, focal: number) => {
@@ -275,7 +275,7 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
       }
 
       // Latitude / longitude grid on the visible hemisphere
-      ctx.strokeStyle = 'rgba(73, 179, 255, 0.13)';
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.15)';
       ctx.lineWidth = 1;
       for (const line of GRID_LINES) {
         ctx.beginPath();
@@ -299,7 +299,7 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
 
       // Flight routes
       for (const route of ROUTE_LINES) {
-        const routeColor = route.warm ? '255, 181, 71' : '73, 179, 255';
+        const routeColor = route.warm ? '253, 224, 138' : '249, 115, 22';
         ctx.strokeStyle = `rgba(${routeColor}, 0.3)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -328,7 +328,7 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
         const hz = -hp.x * sinA + hp.z * cosA;
         if (hz > 0.02) {
           const proj = project(hx, hp.y, hz, focal);
-          ctx.fillStyle = route.warm ? 'rgba(255, 196, 96, 0.95)' : 'rgba(143, 208, 255, 0.95)';
+          ctx.fillStyle = route.warm ? 'rgba(254, 215, 170, 0.95)' : 'rgba(253, 186, 116, 0.95)';
           ctx.beginPath();
           ctx.arc(proj.x, proj.y, 1.8, 0, Math.PI * 2);
           ctx.fill();
@@ -337,7 +337,7 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
 
       // Land dots
       const dotBase = Math.max(1.1, Math.min(2.2, radius * 0.009));
-      ctx.fillStyle = 'rgb(143, 208, 255)';
+      ctx.fillStyle = 'rgb(253, 186, 116)';
       for (const p of LAND_POINTS) {
         const x = p.x * cosA + p.z * sinA;
         const z = -p.x * sinA + p.z * cosA;
@@ -346,10 +346,10 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
         const alpha = 0.14 + z * 0.72;
         const size = dotBase * (0.55 + z * 0.55);
         const warm = p.warm && z > 0.25;
-        if (warm) ctx.fillStyle = 'rgb(255, 190, 110)';
+        if (warm) ctx.fillStyle = 'rgb(254, 215, 170)';
         ctx.globalAlpha = alpha;
         ctx.fillRect(proj.x - size / 2, proj.y - size / 2, size, size);
-        if (warm) ctx.fillStyle = 'rgb(143, 208, 255)';
+        if (warm) ctx.fillStyle = 'rgb(253, 186, 116)';
       }
       ctx.globalAlpha = 1;
 
@@ -361,13 +361,13 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
         const proj = project(x, city.pos.y, z, focal);
         const pulse = (timeSec * 0.35 + city.phase) % 1;
         ctx.globalAlpha = (1 - pulse) * 0.6;
-        ctx.strokeStyle = city.warm ? 'rgb(255, 190, 110)' : 'rgb(143, 208, 255)';
+        ctx.strokeStyle = city.warm ? 'rgb(254, 215, 170)' : 'rgb(253, 186, 116)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(proj.x, proj.y, 2.2 + pulse * 8, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 0.95;
-        ctx.fillStyle = city.warm ? 'rgb(255, 196, 110)' : 'rgb(170, 222, 255)';
+        ctx.fillStyle = city.warm ? 'rgb(255, 237, 213)' : 'rgb(254, 215, 170)';
         ctx.beginPath();
         ctx.arc(proj.x, proj.y, 1.7, 0, Math.PI * 2);
         ctx.fill();
@@ -375,7 +375,7 @@ export default function LoginPlanet({ className = '', ready = true }: LoginPlane
       ctx.globalAlpha = 1;
 
       // Subtle atmosphere rim
-      ctx.strokeStyle = 'rgba(73, 179, 255, 0.32)';
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.38)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);

@@ -185,6 +185,7 @@
   },
   "auth": {
     "login": "Login",
+    "loginSuccess": "Signed in",
     "authorization": "Authorization",
     "register": "Register",
     "logout": "Logout",
