@@ -56,9 +56,47 @@ function PasswordField({
   labelShow,
   labelHide,
 }: PasswordFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const [maskLength, setMaskLength] = useState(value.length);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+
+    const syncFromDom = () => {
+      const domValue = input.value ?? '';
+      setMaskLength(domValue.length);
+      if (domValue !== valueRef.current) {
+        onChangeRef.current(domValue);
+      }
+    };
+
+    syncFromDom();
+    const events = ['input', 'change', 'focus', 'blur', 'animationstart'];
+    events.forEach((event) => input.addEventListener(event, syncFromDom));
+    const timers = [100, 400, 1000].map((ms) => window.setTimeout(syncFromDom, ms));
+
+    return () => {
+      events.forEach((event) => input.removeEventListener(event, syncFromDom));
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, []);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input && input.value === value && maskLength !== value.length) {
+      setMaskLength(value.length);
+    }
+  }, [value, maskLength]);
+
   return (
     <div className="relative">
       <input
+        ref={inputRef}
         id={id}
         name={name}
         type={visible ? 'text' : 'password'}
@@ -76,14 +114,17 @@ function PasswordField({
         }
         placeholder="********"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          setMaskLength(e.target.value.length);
+          onChange(e.target.value);
+        }}
       />
       {!visible && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-4 right-11 flex items-center overflow-hidden whitespace-nowrap text-sm text-dark-100"
+          className="pointer-events-none absolute inset-y-0 left-4 right-11 z-10 flex items-center overflow-hidden whitespace-nowrap text-sm text-dark-100"
         >
-          {'*'.repeat(value.length)}
+          {'*'.repeat(maskLength)}
         </span>
       )}
       <PasswordVisibilityToggle

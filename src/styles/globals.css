@@ -570,6 +570,21 @@ img.twemoji {
     transition-property: color, background-color, border-color, box-shadow;
   }
 
+  @keyframes inputAutofillStart {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Fires animationstart when Chrome autofills an input (used to sync password mask) */
+  .input:-webkit-autofill {
+    animation-name: inputAutofillStart;
+    animation-duration: 0.01s;
+  }
+
   .input-error {
     @apply input border-error-500/50 focus:border-error-500 focus:ring-error-500/20;
   }
