@@ -33,6 +33,69 @@ import { usePageSeo } from '../hooks/usePageSeo';
 const LOGIN_SPLASH_MIN_MS = 1500;
 const LOGIN_SPLASH_MAX_MS = 4000;
 
+type PasswordFieldProps = {
+  id: string;
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  autoComplete: string;
+  labelShow: string;
+  labelHide: string;
+};
+
+function PasswordField({
+  id,
+  name,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  autoComplete,
+  labelShow,
+  labelHide,
+}: PasswordFieldProps) {
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        name={name}
+        type={visible ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        required
+        className={`input pr-11 ${visible ? '' : 'caret-transparent selection:bg-transparent'}`}
+        style={
+          visible
+            ? undefined
+            : {
+                color: 'transparent',
+                WebkitTextFillColor: 'transparent',
+                caretColor: 'transparent',
+              }
+        }
+        placeholder="********"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {!visible && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-4 right-11 flex items-center overflow-hidden whitespace-nowrap text-sm text-dark-100"
+        >
+          {'*'.repeat(value.length)}
+        </span>
+      )}
+      <PasswordVisibilityToggle
+        visible={visible}
+        onToggle={onToggle}
+        labelShow={labelShow}
+        labelHide={labelHide}
+      />
+    </div>
+  );
+}
+
 export default function Login() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -343,6 +406,15 @@ export default function Login() {
     setForgotPasswordError('');
   };
 
+  const switchAuthMode = (mode: 'login' | 'register') => {
+    if (mode === authMode) return;
+    setAuthMode(mode);
+    setError('');
+    if (mode === 'login') {
+      setConfirmPassword('');
+    }
+  };
+
   return (
     <>
       <AnimatePresence>
@@ -361,13 +433,6 @@ export default function Login() {
 
       <motion.div
         className="relative min-h-[100dvh] overflow-x-hidden overflow-y-auto"
-        style={{
-          paddingTop: safeTop > 0 ? `${safeTop}px` : 'env(safe-area-inset-top, 0px)',
-          paddingBottom:
-            safeBottom > 0
-              ? `${safeBottom + 16}px`
-              : 'calc(1rem + env(safe-area-inset-bottom, 0px))',
-        }}
         initial={{ opacity: 0 }}
         animate={
           splashDone
@@ -377,6 +442,13 @@ export default function Login() {
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.08 : 0 }}
       >
         <div className="fixed inset-0 bg-[#10161f]" />
+        <div className="fixed inset-0 z-0">
+          <LoginPlanet ready={splashDone} />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,22,31,0.1)_0%,rgba(16,22,31,0.5)_58%,rgba(16,22,31,0.88)_100%)]"
+          />
+        </div>
 
         {/* Top bar: logo (как на главной) + nav + language */}
         <div
@@ -430,37 +502,29 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Split layout: compact globe on phones, smaller globe on desktop */}
+        {/* Full-screen planet background + centered auth form */}
         <div
-          className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 lg:min-h-[100dvh] lg:grid-cols-2"
+          className="relative z-10 flex min-h-[100dvh] w-full items-center justify-center px-4 sm:px-6"
           style={{
             paddingTop:
               safeTop > 0
                 ? `${safeTop + 80}px`
                 : 'calc(5rem + env(safe-area-inset-top, 0px))',
+            paddingBottom:
+              safeBottom > 0
+                ? `${safeBottom + 24}px`
+                : 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
           }}
         >
           <motion.div
-            className="relative mx-auto h-[240px] w-full max-w-sm sm:h-[280px] lg:mx-0 lg:h-auto lg:min-h-[calc(100dvh-5rem)] lg:max-w-none"
-            initial={{ opacity: 0, y: -12 }}
-            animate={splashDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.12 : 0 }}
-          >
-            <div className="absolute inset-0 lg:inset-[6%_4%]">
-              <LoginPlanet ready={splashDone} />
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="relative flex items-start justify-center border-dark-700/20 px-4 pb-8 pt-1 sm:items-center sm:px-8 sm:pb-10 lg:min-h-[calc(100dvh-5rem)] lg:border-l lg:px-10 lg:pt-2 xl:px-14"
+            className="relative w-full max-w-md"
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={
               splashDone ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.98 }
             }
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: splashDone ? 0.16 : 0 }}
           >
-
-            <div className="relative w-full max-w-md space-y-4 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-5">
           {/* Referral Banner */}
           {referralCode && isEmailAuthEnabled && (
             <motion.div
@@ -490,6 +554,42 @@ export default function Login() {
                 <span className="text-xs font-medium">{t('auth.referralInvite')}</span>
               </div>
             </motion.div>
+          )}
+
+          {/* Auth mode tabs */}
+          {isEmailAuthEnabled && !registeredEmail && !showForgotPassword && (
+            <div
+              className="mx-auto flex w-full max-w-xs rounded-2xl border border-dark-700/60 bg-dark-900/70 p-1 shadow-lg shadow-black/20 backdrop-blur-xl"
+              role="tablist"
+              aria-label={t('auth.authorization', 'Авторизация')}
+            >
+              {(['login', 'register'] as const).map((mode) => {
+                const active = authMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => switchAuthMode(mode)}
+                    className={`relative flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                      active ? 'text-dark-50' : 'text-dark-400 hover:text-dark-200'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="auth-mode-tab"
+                        className="absolute inset-0 rounded-xl border border-accent-500/30 bg-accent-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {mode === 'login' ? t('auth.login') : t('auth.register', 'Register')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
 
           {/* Check Email Screen */}
@@ -652,17 +752,17 @@ export default function Login() {
                       /* Normal login / register */
                       <>
                         <form className="space-y-3" onSubmit={handleEmailSubmit}>
-                          <AnimatePresence initial={false}>
-                            {authMode === 'register' && (
-                              <motion.div
-                                key="firstName"
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden"
-                              >
-                                <div className="pb-3">
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                              key={authMode}
+                              initial={{ opacity: 0, x: authMode === 'login' ? -14 : 14 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: authMode === 'login' ? 14 : -14 }}
+                              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                              className="space-y-3"
+                            >
+                              {authMode === 'register' && (
+                                <div>
                                   <label htmlFor="firstName" className="label">
                                     {t('auth.firstName', 'First Name')}
                                   </label>
@@ -680,90 +780,63 @@ export default function Login() {
                                     onChange={(e) => setFirstName(e.target.value)}
                                   />
                                 </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                              )}
 
-                          <div>
-                            <label htmlFor="email" className="label">
-                              {t('auth.email')}
-                            </label>
-                            <input
-                              id="email"
-                              name="email"
-                              type="email"
-                              autoComplete="email"
-                              required
-                              className="input"
-                              placeholder="you@example.com"
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                            />
-                          </div>
+                              <div>
+                                <label htmlFor="email" className="label">
+                                  {t('auth.email')}
+                                </label>
+                                <input
+                                  id="email"
+                                  name="email"
+                                  type="email"
+                                  autoComplete="email"
+                                  required
+                                  className="input"
+                                  placeholder="you@example.com"
+                                  value={email}
+                                  onChange={(e) => setEmail(e.target.value)}
+                                />
+                              </div>
 
-                          <div>
-                            <label htmlFor="password" className="label">
-                              {t('auth.password')}
-                            </label>
-                            <div className="relative">
-                              <input
-                                id="password"
-                                name="password"
-                                type={showPassword ? 'text' : 'password'}
-                                autoComplete={
-                                  authMode === 'login' ? 'current-password' : 'new-password'
-                                }
-                                required
-                                className="input pr-11"
-                                placeholder="••••••••"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                              />
-                              <PasswordVisibilityToggle
-                                visible={showPassword}
-                                onToggle={() => setShowPassword((v) => !v)}
-                                labelShow={t('auth.showPassword', 'Show password')}
-                                labelHide={t('auth.hidePassword', 'Hide password')}
-                              />
-                            </div>
-                          </div>
+                              <div>
+                                <label htmlFor="password" className="label">
+                                  {t('auth.password')}
+                                </label>
+                                <PasswordField
+                                  id="password"
+                                  name="password"
+                                  value={password}
+                                  onChange={setPassword}
+                                  visible={showPassword}
+                                  onToggle={() => setShowPassword((v) => !v)}
+                                  autoComplete={
+                                    authMode === 'login' ? 'current-password' : 'new-password'
+                                  }
+                                  labelShow={t('auth.showPassword', 'Show password')}
+                                  labelHide={t('auth.hidePassword', 'Hide password')}
+                                />
+                              </div>
 
-                          <AnimatePresence initial={false}>
-                            {authMode === 'register' && (
-                              <motion.div
-                                key="confirmPassword"
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden"
-                              >
+                              {authMode === 'register' && (
                                 <div>
                                   <label htmlFor="confirmPassword" className="label">
                                     {t('auth.confirmPassword', 'Confirm Password')}
                                   </label>
-                                  <div className="relative">
-                                    <input
-                                      id="confirmPassword"
-                                      name="confirmPassword"
-                                      type={showConfirmPassword ? 'text' : 'password'}
-                                      autoComplete="new-password"
-                                      required
-                                      className="input pr-11"
-                                      placeholder="••••••••"
-                                      value={confirmPassword}
-                                      onChange={(e) => setConfirmPassword(e.target.value)}
-                                    />
-                                    <PasswordVisibilityToggle
-                                      visible={showConfirmPassword}
-                                      onToggle={() => setShowConfirmPassword((v) => !v)}
-                                      labelShow={t('auth.showPassword', 'Show password')}
-                                      labelHide={t('auth.hidePassword', 'Hide password')}
-                                    />
-                                  </div>
+                                  <PasswordField
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    value={confirmPassword}
+                                    onChange={setConfirmPassword}
+                                    visible={showConfirmPassword}
+                                    onToggle={() => setShowConfirmPassword((v) => !v)}
+                                    autoComplete="new-password"
+                                    labelShow={t('auth.showPassword', 'Show password')}
+                                    labelHide={t('auth.hidePassword', 'Hide password')}
+                                  />
                                 </div>
-                              </motion.div>
-                            )}
+                              )}
+                            </motion.div>
                           </AnimatePresence>
 
                           <button
@@ -786,32 +859,19 @@ export default function Login() {
 
                         <AnimatePresence mode="wait" initial={false}>
                           {authMode === 'register' ? (
-                            <motion.div
+                            <motion.p
                               key="register-footer"
                               initial={{ opacity: 0, y: 6 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -6 }}
                               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                              className="space-y-2 text-center"
+                              className="text-center text-xs text-dark-500"
                             >
-                              <p className="text-xs text-dark-500">
-                                {t(
-                                  'auth.verificationEmailNotice',
-                                  'After registration, a verification email will be sent to your address',
-                                )}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setAuthMode('login');
-                                  setConfirmPassword('');
-                                  setError('');
-                                }}
-                                className="btn-secondary w-full py-2.5"
-                              >
-                                {t('auth.login')}
-                              </button>
-                            </motion.div>
+                              {t(
+                                'auth.verificationEmailNotice',
+                                'After registration, a verification email will be sent to your address',
+                              )}
+                            </motion.p>
                           ) : (
                             <motion.div
                               key="login-footer"
@@ -819,26 +879,14 @@ export default function Login() {
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -6 }}
                               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                              className="space-y-3"
+                              className="text-center"
                             >
-                              <div className="text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => setShowForgotPassword(true)}
-                                  className="text-sm text-accent-400 transition-colors hover:text-accent-300"
-                                >
-                                  {t('auth.forgotPassword', 'Forgot password?')}
-                                </button>
-                              </div>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setAuthMode('register');
-                                  setError('');
-                                }}
-                                className="btn-secondary w-full py-2.5"
+                                onClick={() => setShowForgotPassword(true)}
+                                className="text-sm text-accent-400 transition-colors hover:text-accent-300"
                               >
-                                {t('auth.register', 'Register')}
+                                {t('auth.forgotPassword', 'Forgot password?')}
                               </button>
                             </motion.div>
                           )}
@@ -851,7 +899,7 @@ export default function Login() {
                 {/* OAuth providers - compact icon row */}
                 {oauthProviders.length > 0 && (
                   <div
-                    className={`flex flex-wrap items-stretch gap-2${isEmailAuthEnabled ? ' mt-4' : ''}`}
+                    className={`flex flex-wrap items-stretch gap-1.5${isEmailAuthEnabled ? ' mt-3' : ''}`}
                   >
                     {oauthProviders.map((provider) => (
                       <button
@@ -859,13 +907,13 @@ export default function Login() {
                         type="button"
                         onClick={() => handleOAuthLogin(provider.name)}
                         disabled={oauthLoading !== null}
-                        className="flex min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dark-700 bg-dark-800/80 px-1 py-2.5 transition-all hover:border-dark-600 hover:bg-dark-700 disabled:opacity-50"
+                        className="flex min-w-[3.5rem] flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dark-700 bg-dark-800/80 px-2 py-2 transition-all hover:border-dark-600 hover:bg-dark-700 disabled:opacity-50"
                         title={provider.display_name}
                       >
                         {oauthLoading === provider.name ? (
-                          <span className="h-5 w-5 animate-spin rounded-full border-2 border-dark-400 border-t-white" />
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-dark-400 border-t-white" />
                         ) : (
-                          <OAuthProviderIcon provider={provider.name} className="h-5 w-5" />
+                          <OAuthProviderIcon provider={provider.name} className="h-4 w-4" />
                         )}
                         <span className="max-w-full truncate px-0.5 text-[10px] leading-none text-dark-500">
                           {provider.display_name}
@@ -876,7 +924,7 @@ export default function Login() {
                 )}
 
                 {oauthProviders.length > 0 && (
-                  <div className="my-4 flex items-center gap-3">
+                  <div className="my-3 flex items-center gap-3">
                     <div className="h-px flex-1 bg-dark-700" />
                     <span className="text-xs text-dark-500">{t('auth.or', 'or')}</span>
                     <div className="h-px flex-1 bg-dark-700" />

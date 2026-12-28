@@ -1,711 +1,442 @@
 import { useEffect, useRef } from 'react';
-import {
-  AdditiveBlending,
-  BackSide,
-  BufferAttribute,
-  BufferGeometry,
-  CanvasTexture,
-  Color,
-  Group,
-  Line,
-  LineBasicMaterial,
-  LineLoop,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  PerspectiveCamera,
-  Points,
-  Scene,
-  ShaderMaterial,
-  SphereGeometry,
-  Sprite,
-  SpriteMaterial,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
-import { getMobileDpr } from '@/hooks/useAnimationLoop';
 
-const BG = '#10161f';
-const COLORS = {
-  deep: '#050b14',
-  sea: '#12314f',
-  land: '#4c9ada',
-  landNight: '#16324e',
-  city: '#ffb85c',
-  coast: '#8fd0ff',
-  grid: '#2b465e',
-  air: '#49b3ff',
-  accent: '#49b3ff',
-  warn: '#ffb547',
-} as const;
+// Lightweight Canvas-2D globe used as the login background.
+// No WebGL / three.js / external GeoJSON fetch: the land mask is embedded below.
+const LAND_MASK = [
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000011111110111111111111110000000000000000110000000000010000000000000000000000',
+  '000000000000000010000010111001111111111111100000000010000000000000000000000110000000000000000000',
+  '000000000000000111010111110100000111111111000000000000000000001000000111111111110100000000000000',
+  '000011111110111101111101010011000011111110000000000001111000000010101111111111111111111111111111',
+  '110111111111111111111111100011000011110000110000000111011001111111111111111111111111111111111111',
+  '000011111111111111111110000110000001100000000000011110111111111111111111111111111111111111101110',
+  '000000100000111111111110000111100000000000000000000100011111111111111111111111111111110000100000',
+  '000000000000011111111111110111111000000000000001001011111111111111111111111111111111100000100000',
+  '000000000000001111111111111111110000000000000001111111111111111111111111111111111111100000000000',
+  '000000000000000111111111111111100000000000000001111111111111111111111111111111111111100000000000',
+  '000000000000000111111111111110000000000000000011100101100001101111111111111111111111011000000000',
+  '000000000000000111111111111100000000000000000111001011011111101111111111111111111100010000000000',
+  '000000000000000011111111111100000000000000000010111000000011111111111111111111110010100000000000',
+  '000000000000000001111111110000000000000000000111111101100111111111111111111111110000000000000000',
+  '000000000000000000111100001000000000000000000111111111111111101111111111111111110000000000000000',
+  '000000000000000000011100000000000000000000001111111111111011111000111111111111110000000000000000',
+  '000000000000000000001100100100000000000000001111111111111101111100011110011100000000000000000000',
+  '000000000000000000000111000000000000000000001111111111111101110000001100011110001000000000000000',
+  '000000000000000000000000010000000000000000001111111111111110000000001000001110000000000000000000',
+  '000000000000000000000000000011110000000000001111111111111111100000001100000000010100000000000000',
+  '000000000000000000000000000111111100000000000111011111111111100000000000000000010000000000000000',
+  '000000000000000000000000000111111110000000000000000111111111000000000000001100100000000000000000',
+  '000000000000000000000000001111111111000000000000001111111110000000000000000101100001000000000000',
+  '000000000000000000000000001111111111111000000000000111111100000000000000000000000000011000000000',
+  '000000000000000000000000000111111111111000000000000111111110000000000000000000000000000100000000',
+  '000000000000000000000000000011111111110000000000000111111110000000000000000000000001000000000000',
+  '000000000000000000000000000001111111110000000000000111111100100000000000000000000111101000000000',
+  '000000000000000000000000000001111111100000000000000011111000100000000000000000011111111100000000',
+  '000000000000000000000000000001111110000000000000000011111000100000000000000000111111111110000000',
+  '000000000000000000000000000001111110000000000000000011111000000000000000000000111111111110000000',
+  '000000000000000000000000000001111100000000000000000001110000000000000000000000011101111110000000',
+  '000000000000000000000000000001111000000000000000000000000000000000000000000000000000011100000010',
+  '000000000000000000000000000011100000000000000000000000000000000000000000000000000000000000000010',
+  '000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000100',
+  '000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+];
 
-const RADIUS = 1;
+const MASK_COLS = 96;
+const MASK_ROWS = 48;
 const DEG = Math.PI / 180;
-const TRAIL = 14;
-const TRAIL_SPAN = 0.16;
+const CAMERA_DISTANCE = 3.4;
+const CAMERA_FACTOR = Math.sqrt(CAMERA_DISTANCE * CAMERA_DISTANCE - 1);
+const TILT = 0.34;
+const TILT_COS = Math.cos(TILT);
+const TILT_SIN = Math.sin(TILT);
 
-type GeoFeature = {
-  properties?: { name?: string };
-  geometry?: { type: string; coordinates: unknown };
-};
-
-type LandPoly = {
-  outer: number[][];
-  holes: number[][][];
-  minLng: number;
-  maxLng: number;
-  minLat: number;
-  maxLat: number;
-};
-
-type City = { name: string; lng: number; lat: number; v: number };
+type Vec3 = { x: number; y: number; z: number };
+type LandPoint = Vec3 & { warm: boolean };
+type City = { lng: number; lat: number; v: number };
 
 const CITIES: City[] = [
-  { name: 'Москва', lng: 37.6, lat: 55.8, v: 88 },
-  { name: 'Лондон', lng: -0.1, lat: 51.5, v: 82 },
-  { name: 'Париж', lng: 2.4, lat: 48.9, v: 70 },
-  { name: 'Берлин', lng: 13.4, lat: 52.5, v: 64 },
-  { name: 'Дубай', lng: 55.3, lat: 25.3, v: 76 },
-  { name: 'Сингапур', lng: 103.8, lat: 1.3, v: 80 },
-  { name: 'Токио', lng: 139.7, lat: 35.7, v: 86 },
-  { name: 'Нью-Йорк', lng: -74, lat: 40.7, v: 90 },
-  { name: 'Лос-Анджелес', lng: -118.2, lat: 34.1, v: 68 },
-  { name: 'Сан-Паулу', lng: -46.6, lat: -23.6, v: 62 },
-  { name: 'Сидней', lng: 151.2, lat: -33.9, v: 58 },
-  { name: 'Стамбул', lng: 28.98, lat: 41.01, v: 60 },
-  { name: 'Мумбаи', lng: 72.9, lat: 19.1, v: 66 },
-  { name: 'Сеул', lng: 127, lat: 37.6, v: 72 },
-  { name: 'Бангкок', lng: 100.5, lat: 13.8, v: 54 },
-  { name: 'Гонконг', lng: 114.2, lat: 22.3, v: 74 },
-  { name: 'Торонто', lng: -79.4, lat: 43.7, v: 56 },
+  { lng: 37.6, lat: 55.8, v: 88 },
+  { lng: -0.1, lat: 51.5, v: 82 },
+  { lng: 2.4, lat: 48.9, v: 70 },
+  { lng: 55.3, lat: 25.3, v: 76 },
+  { lng: 103.8, lat: 1.3, v: 80 },
+  { lng: 139.7, lat: 35.7, v: 86 },
+  { lng: -74, lat: 40.7, v: 90 },
+  { lng: -118.2, lat: 34.1, v: 68 },
+  { lng: -46.6, lat: -23.6, v: 62 },
+  { lng: 151.2, lat: -33.9, v: 58 },
 ];
 
-const ROUTES: [string, string][] = [
-  ['Москва', 'Лондон'],
-  ['Дубай', 'Сингапур'],
-  ['Токио', 'Нью-Йорк'],
-  ['Париж', 'Нью-Йорк'],
-  ['Сингапур', 'Сидней'],
-  ['Лос-Анджелес', 'Токио'],
-  ['Москва', 'Дубай'],
-  ['Сеул', 'Берлин'],
-  ['Гонконг', 'Лондон'],
-  ['Сан-Паулу', 'Торонто'],
+const ROUTES: [number, number][] = [
+  [0, 1],
+  [3, 4],
+  [5, 6],
+  [2, 6],
+  [4, 9],
 ];
 
-const CITY_BY_NAME = Object.fromEntries(CITIES.map((c) => [c.name, c]));
-
-function latLngToVec(lng: number, lat: number, r = RADIUS): Vector3 {
-  return new Vector3(
-    r * Math.cos(lat * DEG) * Math.cos(lng * DEG),
-    r * Math.sin(lat * DEG),
-    -r * Math.cos(lat * DEG) * Math.sin(lng * DEG),
-  );
+function latLngToVec(lng: number, lat: number): Vec3 {
+  const latRad = lat * DEG;
+  const lngRad = lng * DEG;
+  return {
+    x: Math.cos(latRad) * Math.cos(lngRad),
+    y: Math.sin(latRad),
+    z: -Math.cos(latRad) * Math.sin(lngRad),
+  };
 }
 
-function greatArc(from: [number, number], to: [number, number], steps = 72, lift = 0.58): Vector3[] {
-  const toCart = ([lng, lat]: [number, number]) => {
-    const x = Math.cos(lat * DEG) * Math.cos(lng * DEG);
-    const y = Math.sin(lat * DEG);
-    const z = Math.cos(lat * DEG) * Math.sin(lng * DEG);
-    return [x, y, z] as const;
+function tilt(v: Vec3): Vec3 {
+  return {
+    x: v.x,
+    y: v.y * TILT_COS - v.z * TILT_SIN,
+    z: v.y * TILT_SIN + v.z * TILT_COS,
   };
-  const a = toCart(from);
-  const b = toCart(to);
-  const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+}
+
+const LAND_POINTS: LandPoint[] = (() => {
+  const points: LandPoint[] = [];
+  for (let r = 0; r < MASK_ROWS; r++) {
+    const row = LAND_MASK[r];
+    const lat = 90 - (r + 0.5) * (180 / MASK_ROWS);
+    for (let c = 0; c < MASK_COLS; c++) {
+      if (row[c] !== '1') continue;
+      const lng = -180 + (c + 0.5) * (360 / MASK_COLS);
+      const v = tilt(latLngToVec(lng, lat));
+      const noise = Math.abs(Math.sin(lng * 12.9898 + lat * 78.233) * 43758.5453) % 1;
+      points.push({ x: v.x, y: v.y, z: v.z, warm: noise > 0.93 });
+    }
+  }
+  return points;
+})();
+
+const GRID_LINES: Vec3[][] = (() => {
+  const lines: Vec3[][] = [];
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const pts: Vec3[] = [];
+    for (let lng = -180; lng <= 180; lng += 4) {
+      pts.push(tilt(latLngToVec(lng, lat)));
+    }
+    lines.push(pts);
+  }
+  for (let lng = -150; lng <= 150; lng += 30) {
+    const pts: Vec3[] = [];
+    for (let lat = -80; lat <= 80; lat += 4) {
+      pts.push(tilt(latLngToVec(lng, lat)));
+    }
+    lines.push(pts);
+  }
+  return lines;
+})();
+
+const CITY_POINTS = CITIES.map((city, index) => ({
+  pos: tilt(latLngToVec(city.lng, city.lat)),
+  warm: city.v > 80,
+  phase: (index * 0.271) % 1,
+}));
+
+function greatArcPoints(from: Vec3, to: Vec3, steps = 36): Vec3[] {
+  const dot = Math.max(-1, Math.min(1, from.x * to.x + from.y * to.y + from.z * to.z));
   const omega = Math.acos(dot);
-  const sin = Math.sin(omega) || 1e-6;
-  const out: Vector3[] = [];
+  const sinOmega = Math.sin(omega) || 1e-6;
+  const out: Vec3[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const s0 = Math.sin((1 - t) * omega) / sin;
-    const s1 = Math.sin(t * omega) / sin;
-    let x = a[0] * s0 + b[0] * s1;
-    let y = a[1] * s0 + b[1] * s1;
-    let z = a[2] * s0 + b[2] * s1;
+    const a = Math.sin((1 - t) * omega) / sinOmega;
+    const b = Math.sin(t * omega) / sinOmega;
+    let x = from.x * a + to.x * b;
+    let y = from.y * a + to.y * b;
+    let z = from.z * a + to.z * b;
     const len = Math.hypot(x, y, z) || 1;
-    const amp = 1 + Math.sin(t * Math.PI) * lift * Math.sqrt(omega / Math.PI);
-    out.push(new Vector3((x / len) * amp, (y / len) * amp, -(z / len) * amp));
+    x /= len;
+    y /= len;
+    z /= len;
+    const lift = 1 + Math.sin(t * Math.PI) * 0.14;
+    out.push(tilt({ x: x * lift, y: y * lift, z: z * lift }));
   }
   return out;
 }
 
-function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0];
-    const yi = ring[i][1];
-    const xj = ring[j][0];
-    const yj = ring[j][1];
-    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi) {
-      inside = !inside;
-    }
-  }
-  return inside;
-}
-
-function pointInLandPoly(lng: number, lat: number, poly: LandPoly): boolean {
-  if (lng < poly.minLng || lng > poly.maxLng || lat < poly.minLat || lat > poly.maxLat) return false;
-  if (!pointInRing(lng, lat, poly.outer)) return false;
-  return !poly.holes.some((hole) => pointInRing(lng, lat, hole));
-}
-
-function pushPolygon(coords: number[][][], out: LandPoly[]) {
-  const outer = coords[0];
-  if (!outer || outer.length < 3) return;
-  let minLng = Infinity;
-  let maxLng = -Infinity;
-  let minLat = Infinity;
-  let maxLat = -Infinity;
-  for (const [lng, lat] of outer) {
-    minLng = Math.min(minLng, lng);
-    maxLng = Math.max(maxLng, lng);
-    minLat = Math.min(minLat, lat);
-    maxLat = Math.max(maxLat, lat);
-  }
-  if (maxLat < -55) return;
-  out.push({ outer, holes: coords.slice(1), minLng, maxLng, minLat, maxLat });
-}
-
-function extractLand(features: GeoFeature[]): LandPoly[] {
-  const out: LandPoly[] = [];
-  for (const f of features) {
-    if ((f.properties?.name || '').toLowerCase().includes('antarctica')) continue;
-    const g = f.geometry;
-    if (!g) continue;
-    if (g.type === 'Polygon') pushPolygon(g.coordinates as number[][][], out);
-    else if (g.type === 'MultiPolygon') {
-      for (const poly of g.coordinates as number[][][][]) pushPolygon(poly, out);
-    }
-  }
-  return out;
-}
-
-function sampleLandPoints(polys: LandPoly[], step: number): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let lat = -72; lat <= 83; lat += step) {
-    const cols = Math.max(1, Math.round(360 / (step / Math.max(0.2, Math.cos(lat * DEG)))));
-    for (let i = 0; i < cols; i++) {
-      const lng = -180 + (i * 360) / cols;
-      if (polys.some((p) => pointInLandPoly(lng, lat, p))) pts.push([lng, lat]);
-    }
-  }
-  return pts;
-}
-
-function makeGlowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const ctx = c.getContext('2d')!;
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, '#fff');
-  g.addColorStop(0.3, 'rgba(255,255,255,.9)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(c);
-}
-
-function makeRingTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const ctx = c.getContext('2d')!;
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.arc(32, 32, 29, 0, Math.PI * 2);
-  ctx.stroke();
-  return new CanvasTexture(c);
-}
-
-const SEA_VERT = /* glsl */ `
-  varying vec3 vN; varying vec3 vV; varying vec3 vW;
-  void main(){
-    vN = normalize(normalMatrix * normal);
-    vW = normalize(mat3(modelMatrix) * normal);
-    vec4 mv = modelViewMatrix * vec4(position,1.); vV = normalize(-mv.xyz);
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const SEA_FRAG = /* glsl */ `
-  uniform vec3 uDeep, uSea, uSun; uniform float uNight;
-  varying vec3 vN; varying vec3 vV; varying vec3 vW;
-  void main(){
-    float day = smoothstep(-0.18, 0.32, dot(vW, uSun));
-    float fres = pow(1.0 - max(dot(vN, vV), 0.0), 2.6);
-    vec3 c = mix(uDeep * uNight, mix(uDeep, uSea, 0.55), day);
-    c += uSea * fres * (0.25 + day * 0.5);
-    gl_FragColor = vec4(c, 1.0);
-  }
-`;
-
-const AIR_FRAG = /* glsl */ `
-  uniform vec3 uCol; uniform vec3 uSun; uniform float uA;
-  varying vec3 vN; varying vec3 vV; varying vec3 vW;
-  void main(){
-    float rim = pow(max(1.0 - abs(dot(vN, vV)), 0.0), 5.5);
-    float lit = smoothstep(-0.55, 0.45, dot(vW, uSun));
-    gl_FragColor = vec4(uCol, rim * (0.22 + lit * 0.78) * uA);
-  }
-`;
-
-const LAND_VERT = /* glsl */ `
-  uniform float uSize; uniform vec3 uSun;
-  attribute float aCity;
-  varying float vFace; varying float vDay; varying float vCity;
-  void main(){
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vFace = smoothstep(-0.12, 0.5, normalize(mat3(modelViewMatrix) * position).z);
-    vDay  = smoothstep(-0.14, 0.3, dot(normalize(mat3(modelMatrix) * position), uSun));
-    vCity = aCity;
-    gl_PointSize = uSize * (2.6 / -mv.z) * (1.0 + aCity * (1.0 - vDay) * 0.5);
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const LAND_FRAG = /* glsl */ `
-  uniform vec3 uDay, uDark, uCity;
-  varying float vFace; varying float vDay; varying float vCity;
-  void main(){
-    float d = length(gl_PointCoord - 0.5);
-    if (d > 0.5) discard;
-    float night = 1.0 - vDay;
-    vec3 c = mix(uDark, uDay, vDay);
-    float glow = vCity * night;
-    c = mix(c, uCity, glow * 0.9);
-    float a = (1.0 - d * 1.25) * vFace * (0.55 + vDay * 0.45 + glow * 0.6);
-    gl_FragColor = vec4(c, a);
-  }
-`;
-
-const COAST_VERT = /* glsl */ `
-  uniform vec3 uSun; varying float vFace; varying float vDay;
-  void main(){
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vFace = smoothstep(-0.05, 0.42, normalize(mat3(modelViewMatrix) * position).z);
-    vDay  = smoothstep(-0.2, 0.35, dot(normalize(mat3(modelMatrix) * position), uSun));
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const COAST_FRAG = /* glsl */ `
-  uniform vec3 uCol; uniform float uA; varying float vFace; varying float vDay;
-  void main(){ gl_FragColor = vec4(uCol, vFace * (0.3 + vDay * 0.7) * uA); }
-`;
+const ROUTE_LINES = ROUTES.map(([fromIdx, toIdx], index) => ({
+  points: greatArcPoints(
+    latLngToVec(CITIES[fromIdx].lng, CITIES[fromIdx].lat),
+    latLngToVec(CITIES[toIdx].lng, CITIES[toIdx].lat),
+  ),
+  warm: index % 3 === 2,
+  phase: (index * 0.23) % 1,
+  speed: 0.14 + index * 0.018,
+}));
 
 interface LoginPlanetProps {
   className?: string;
   ready?: boolean;
 }
 
-function cameraDistance(width: number, height: number): number {
-  const short = Math.max(1, Math.min(width, height));
-  const fill = short < 320 ? 0.86 : 0.68;
-  const fovTan = Math.tan((32 * Math.PI) / 180 / 2);
-  return 1.08 / (fovTan * fill);
-}
-
 export default function LoginPlanet({ className = '', ready = true }: LoginPlanetProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLImageElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!ready) return;
     const wrap = wrapRef.current;
-    if (!wrap || !ready) return;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const compact = wrap.clientHeight < 320;
-    const isPanel = !compact;
-    let disposed = false;
+    const compact = window.matchMedia('(max-width: 767px)').matches;
+    const targetFps = compact ? 30 : 60;
+    const frameInterval = 1000 / targetFps;
+    const maxDpr = compact ? 1.25 : 1.5;
+
+    let width = 0;
+    let height = 0;
+    let radius = 0;
+    let cx = 0;
+    let cy = 0;
+    let haloGradient: CanvasGradient | null = null;
+    let sphereGradient: CanvasGradient | null = null;
     let raf = 0;
-    let renderer: WebGLRenderer | null = null;
-    let cleanupScene: (() => void) | null = null;
+    let lastDraw = 0;
+    let spin = 0;
+    let disposed = false;
 
-    const showFallback = () => {
-      if (fallbackRef.current) fallbackRef.current.hidden = false;
-      if (renderer) renderer.domElement.style.visibility = 'hidden';
+    const resize = () => {
+      const w = Math.max(1, wrap.clientWidth);
+      const h = Math.max(1, wrap.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      width = w;
+      height = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = w / 2;
+      cy = h / 2;
+      radius = Math.max(120, Math.min(w, h) * (compact ? 0.46 : 0.38));
+
+      haloGradient = ctx.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius * 1.75);
+      haloGradient.addColorStop(0, 'rgba(73, 179, 255, 0.16)');
+      haloGradient.addColorStop(0.55, 'rgba(73, 179, 255, 0.05)');
+      haloGradient.addColorStop(1, 'rgba(73, 179, 255, 0)');
+
+      sphereGradient = ctx.createRadialGradient(
+        cx - radius * 0.35,
+        cy - radius * 0.4,
+        radius * 0.05,
+        cx,
+        cy,
+        radius * 1.12,
+      );
+      sphereGradient.addColorStop(0, '#1b3b5a');
+      sphereGradient.addColorStop(0.45, '#0f2439');
+      sphereGradient.addColorStop(1, '#050b14');
     };
 
-    const boot = async () => {
-      let features: GeoFeature[] = [];
-      try {
-        const res = await fetch('/globe/countries.geojson');
-        const json = await res.json();
-        features = (json.features || []) as GeoFeature[];
-      } catch {
-        features = [];
-      }
+    const project = (x: number, y: number, z: number, focal: number) => {
+      const scale = focal / Math.max(0.2, CAMERA_DISTANCE - z);
+      return { x: cx + x * scale, y: cy - y * scale };
+    };
+
+    const draw = (timeSec: number) => {
       if (disposed) return;
+      const focal = radius * CAMERA_FACTOR;
+      const angle = reduced ? 0 : spin;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
 
-      try {
-        renderer = new WebGLRenderer({
-          antialias: isPanel,
-          alpha: true,
-          powerPreference: compact ? 'low-power' : 'high-performance',
-        });
-      } catch {
-        showFallback();
-        return;
+      ctx.clearRect(0, 0, width, height);
+
+      if (haloGradient) {
+        ctx.fillStyle = haloGradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.75, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      const canvas = renderer.domElement;
-      canvas.style.cssText = compact
-        ? 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'
-        : 'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab';
-      wrap.appendChild(canvas);
-
-      const scene = new Scene();
-      const camera = new PerspectiveCamera(32, 1, 0.1, 100);
-      camera.position.set(0, 0, cameraDistance(wrap.clientWidth || 1, wrap.clientHeight || 1));
-
-      const world = new Group();
-      world.rotation.x = 0.32;
-      scene.add(world);
-
-      const sun = new Vector3(1, 0.22, 0.45).normalize();
-
-      const seaMat = new ShaderMaterial({
-        uniforms: {
-          uDeep: { value: new Color(COLORS.deep) },
-          uSea: { value: new Color(COLORS.sea) },
-          uSun: { value: sun },
-          uNight: { value: 0.26 },
-        },
-        vertexShader: SEA_VERT,
-        fragmentShader: SEA_FRAG,
-      });
-      world.add(new Mesh(new SphereGeometry(RADIUS * 0.995, compact ? 48 : 72, compact ? 32 : 48), seaMat));
-
-      const airMat = new ShaderMaterial({
-        uniforms: {
-          uCol: { value: new Color(COLORS.air) },
-          uSun: { value: sun },
-          uA: { value: 1 },
-        },
-        vertexShader: SEA_VERT,
-        fragmentShader: AIR_FRAG,
-        side: BackSide,
-        blending: AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-      });
-      world.add(new Mesh(new SphereGeometry(RADIUS * 1.035, compact ? 32 : 48, compact ? 24 : 32), airMat));
-
-      const polys = extractLand(features);
-      const landPts = sampleLandPoints(polys, compact ? 2.6 : 2.0);
-      const pos = new Float32Array(landPts.length * 3);
-      const cityAttr = new Float32Array(landPts.length);
-      landPts.forEach(([lng, lat], i) => {
-        latLngToVec(lng, lat, RADIUS * 1.002).toArray(pos, i * 3);
-        const noise = Math.abs(Math.sin(lng * 12.9898 + lat * 78.233) * 43758.5453) % 1;
-        cityAttr[i] = noise < 0.34 * (1 - Math.min(1, Math.abs(lat) / 72) * 0.75) ? 1 : 0;
-      });
-      const landGeo = new BufferGeometry();
-      landGeo.setAttribute('position', new BufferAttribute(pos, 3));
-      landGeo.setAttribute('aCity', new BufferAttribute(cityAttr, 1));
-      const landMat = new ShaderMaterial({
-        uniforms: {
-          uDay: { value: new Color(COLORS.land) },
-          uDark: { value: new Color(COLORS.landNight) },
-          uCity: { value: new Color(COLORS.city) },
-          uSun: { value: sun },
-          uSize: { value: (compact ? 1.8 : 2.2) * Math.min(getMobileDpr(), compact ? 1.25 : 1.5) },
-        },
-        vertexShader: LAND_VERT,
-        fragmentShader: LAND_FRAG,
-        transparent: true,
-        depthWrite: false,
-      });
-      world.add(new Points(landGeo, landMat));
-
-      const coastPos: number[] = [];
-      for (const poly of polys) {
-        const ring = poly.outer;
-        for (let i = 1; i < ring.length; i++) {
-          if (Math.abs(ring[i][0] - ring[i - 1][0]) > 170) continue;
-          const a = latLngToVec(ring[i - 1][0], ring[i - 1][1], RADIUS * 1.006);
-          const b = latLngToVec(ring[i][0], ring[i][1], RADIUS * 1.006);
-          coastPos.push(a.x, a.y, a.z, b.x, b.y, b.z);
-        }
-      }
-      const coastGeo = new BufferGeometry();
-      coastGeo.setAttribute('position', new BufferAttribute(new Float32Array(coastPos), 3));
-      const coastMat = new ShaderMaterial({
-        uniforms: {
-          uCol: { value: new Color(COLORS.coast) },
-          uSun: { value: sun },
-          uA: { value: 0.9 },
-        },
-        vertexShader: COAST_VERT,
-        fragmentShader: COAST_FRAG,
-        transparent: true,
-        depthWrite: false,
-      });
-      world.add(new LineSegments(coastGeo, coastMat));
-
-      const gridPos: number[] = [];
-      const pushSeg = (a: Vector3, b: Vector3) => gridPos.push(a.x, a.y, a.z, b.x, b.y, b.z);
-      for (let lat = -60; lat <= 60; lat += 30) {
-        for (let i = 0; i < 120; i++) {
-          pushSeg(
-            latLngToVec(i * 3 - 180, lat, RADIUS * 1.003),
-            latLngToVec((i + 1) * 3 - 180, lat, RADIUS * 1.003),
-          );
-        }
-      }
-      for (let lng = -180; lng < 180; lng += 30) {
-        for (let i = 0; i < 60; i++) {
-          pushSeg(
-            latLngToVec(lng, i * 3 - 90, RADIUS * 1.003),
-            latLngToVec(lng, (i + 1) * 3 - 90, RADIUS * 1.003),
-          );
-        }
-      }
-      const gridGeo = new BufferGeometry();
-      gridGeo.setAttribute('position', new BufferAttribute(new Float32Array(gridPos), 3));
-      world.add(
-        new LineSegments(
-          gridGeo,
-          new LineBasicMaterial({
-            color: COLORS.grid,
-            transparent: true,
-            opacity: 0.1,
-            depthWrite: false,
-          }),
-        ),
-      );
-
-      const orbit = new Group();
-      orbit.rotation.set(1.16, 0, 0.34);
-      scene.add(orbit);
-      const orbitPts: number[] = [];
-      for (let i = 0; i <= 240; i++) {
-        const a = (i / 240) * Math.PI * 2;
-        orbitPts.push(Math.cos(a) * RADIUS * 1.42, 0, Math.sin(a) * RADIUS * 1.42);
-      }
-      const orbitGeo = new BufferGeometry();
-      orbitGeo.setAttribute('position', new BufferAttribute(new Float32Array(orbitPts), 3));
-      orbit.add(
-        new LineLoop(
-          orbitGeo,
-          new LineBasicMaterial({
-            color: COLORS.accent,
-            transparent: true,
-            opacity: 0.34,
-            depthWrite: false,
-          }),
-        ),
-      );
-      const satObjs = [0, 0.38, 0.71].map((phase, i) => {
-        const mesh = new Mesh(
-          new SphereGeometry(0.016, 10, 8),
-          new MeshBasicMaterial({ color: COLORS.accent, transparent: true, opacity: 0.95 }),
-        );
-        orbit.add(mesh);
-        return { mesh, phase, speed: 0.06 + i * 0.017 };
-      });
-
-      const routesGroup = new Group();
-      world.add(routesGroup);
-      type RouteAnim = { head: Line; curve: Vector3[]; phase: number; speed: number };
-      const routeAnims: RouteAnim[] = [];
-      const visibleRoutes = compact ? ROUTES.slice(0, 5) : ROUTES;
-      visibleRoutes.forEach(([fromName, toName], i) => {
-        const from = CITY_BY_NAME[fromName];
-        const to = CITY_BY_NAME[toName];
-        if (!from || !to) return;
-        const curve = greatArc([from.lng, from.lat], [to.lng, to.lat], 72, 0.58);
-        const color = i % 4 === 3 ? COLORS.warn : COLORS.accent;
-        routesGroup.add(
-          new Line(
-            new BufferGeometry().setFromPoints(curve),
-            new LineBasicMaterial({ color, transparent: true, opacity: 0.34, depthWrite: false }),
-          ),
-        );
-        const headGeo = new BufferGeometry();
-        headGeo.setAttribute('position', new BufferAttribute(new Float32Array(TRAIL * 3), 3));
-        const head = new Line(
-          headGeo,
-          new LineBasicMaterial({
-            color,
-            transparent: true,
-            opacity: 0.95,
-            blending: AdditiveBlending,
-            depthWrite: false,
-          }),
-        );
-        routesGroup.add(head);
-        routeAnims.push({ head, curve, phase: (i * 0.173) % 1, speed: 0.16 + (i % 5) * 0.012 });
-      });
-
-      const glowTex = makeGlowTexture();
-      const ringTex = makeRingTexture();
-      const markers = CITIES.map((city, i) => {
-        const p = latLngToVec(city.lng, city.lat, RADIUS * 1.012);
-        const color = city.v > 80 ? COLORS.warn : COLORS.accent;
-        const glow = new Sprite(
-          new SpriteMaterial({
-            map: glowTex,
-            color,
-            transparent: true,
-            depthWrite: false,
-            blending: AdditiveBlending,
-          }),
-        );
-        glow.position.copy(p);
-        glow.scale.setScalar(0.07 + (city.v / 100) * 0.05);
-        world.add(glow);
-        const ring = new Sprite(
-          new SpriteMaterial({
-            map: ringTex,
-            color,
-            transparent: true,
-            opacity: 0.7,
-            depthWrite: false,
-            blending: AdditiveBlending,
-          }),
-        );
-        ring.position.copy(p);
-        world.add(ring);
-        return { ring, phase: (i * 0.29) % 1, base: 0.06 + (city.v / 100) * 0.06 };
-      });
-
-      let dragging: { x: number; y: number } | null = null;
-      let spinVel = 0;
-      const onDown = (e: PointerEvent) => {
-        dragging = { x: e.clientX, y: e.clientY };
-        canvas.style.cursor = 'grabbing';
-        canvas.setPointerCapture(e.pointerId);
-      };
-      const onMove = (e: PointerEvent) => {
-        if (!dragging) return;
-        const dx = (e.clientX - dragging.x) * 0.006;
-        const dy = (e.clientY - dragging.y) * 0.005;
-        world.rotation.y += dx;
-        world.rotation.x = Math.max(-1.1, Math.min(1.1, world.rotation.x + dy));
-        spinVel = dx * 0.35;
-        dragging = { x: e.clientX, y: e.clientY };
-      };
-      const onUp = () => {
-        dragging = null;
-        canvas.style.cursor = 'grab';
-      };
-      if (isPanel) {
-        canvas.addEventListener('pointerdown', onDown);
-        canvas.addEventListener('pointermove', onMove);
-        canvas.addEventListener('pointerup', onUp);
-        canvas.addEventListener('pointercancel', onUp);
-      } else {
-        canvas.style.pointerEvents = 'none';
+      if (sphereGradient) {
+        ctx.fillStyle = sphereGradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      const resize = () => {
-        if (!renderer || disposed) return;
-        const w = Math.max(1, wrap.clientWidth);
-        const h = Math.max(1, wrap.clientHeight);
-        renderer.setPixelRatio(Math.min(getMobileDpr(), compact ? 1.25 : 1.5));
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.position.z = cameraDistance(w, h);
-        camera.updateProjectionMatrix();
-      };
-      const ro = new ResizeObserver(resize);
-      ro.observe(wrap);
-      resize();
-
-      let running = true;
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        if (disposed || !renderer || !running) return;
-        raf = requestAnimationFrame(tick);
-        if (document.hidden) return;
-        const t = (now - t0) / 1000;
-        if (!dragging) {
-          world.rotation.y += (reduced ? 0 : 0.03) * 0.016 + spinVel;
-          spinVel *= 0.94;
-        }
-        const sunT = reduced ? 0.6 : t * ((Math.PI * 2) / 90);
-        sun.set(Math.cos(sunT), 0.22, Math.sin(sunT)).normalize();
-
-        routeAnims.forEach((rt) => {
-          const n = rt.curve.length;
-          const headT = (t * rt.speed + rt.phase) % 1;
-          const attr = rt.head.geometry.getAttribute('position') as BufferAttribute;
-          for (let i = 0; i < TRAIL; i++) {
-            const f = Math.max(0, headT - i * (TRAIL_SPAN / TRAIL)) * (n - 1);
-            const k = Math.min(n - 2, f | 0);
-            const u = f - k;
-            const a = rt.curve[k];
-            const b = rt.curve[k + 1];
-            attr.setXYZ(i, a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u);
+      // Latitude / longitude grid on the visible hemisphere
+      ctx.strokeStyle = 'rgba(73, 179, 255, 0.13)';
+      ctx.lineWidth = 1;
+      for (const line of GRID_LINES) {
+        ctx.beginPath();
+        let drawing = false;
+        for (const p of line) {
+          const x = p.x * cosA + p.z * sinA;
+          const z = -p.x * sinA + p.z * cosA;
+          if (z <= 0) {
+            drawing = false;
+            continue;
           }
-          attr.needsUpdate = true;
-          (rt.head.material as LineBasicMaterial).opacity =
-            0.95 * Math.min(1, Math.sin(headT * Math.PI) * 2.4);
-        });
+          const proj = project(x, p.y, z, focal);
+          if (drawing) ctx.lineTo(proj.x, proj.y);
+          else {
+            ctx.moveTo(proj.x, proj.y);
+            drawing = true;
+          }
+        }
+        ctx.stroke();
+      }
 
-        markers.forEach((m) => {
-          const p = (t * 0.5 + m.phase) % 1;
-          m.ring.scale.setScalar(m.base * (1 + p * 3.2));
-          (m.ring.material as SpriteMaterial).opacity = (1 - p) * 0.55;
-        });
+      // Flight routes
+      for (const route of ROUTE_LINES) {
+        const routeColor = route.warm ? '255, 181, 71' : '73, 179, 255';
+        ctx.strokeStyle = `rgba(${routeColor}, 0.3)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        let drawing = false;
+        for (const p of route.points) {
+          const x = p.x * cosA + p.z * sinA;
+          const z = -p.x * sinA + p.z * cosA;
+          if (z <= 0.02) {
+            drawing = false;
+            continue;
+          }
+          const proj = project(x, p.y, z, focal);
+          if (drawing) ctx.lineTo(proj.x, proj.y);
+          else {
+            ctx.moveTo(proj.x, proj.y);
+            drawing = true;
+          }
+        }
+        ctx.stroke();
 
-        satObjs.forEach((s) => {
-          const a = ((t * s.speed + s.phase) % 1) * Math.PI * 2;
-          s.mesh.position.set(Math.cos(a) * RADIUS * 1.42, 0, Math.sin(a) * RADIUS * 1.42);
-        });
+        const n = route.points.length;
+        const headT = (timeSec * route.speed + route.phase) % 1;
+        const headIdx = Math.min(n - 1, Math.floor(headT * (n - 1)));
+        const hp = route.points[headIdx];
+        const hx = hp.x * cosA + hp.z * sinA;
+        const hz = -hp.x * sinA + hp.z * cosA;
+        if (hz > 0.02) {
+          const proj = project(hx, hp.y, hz, focal);
+          ctx.fillStyle = route.warm ? 'rgba(255, 196, 96, 0.95)' : 'rgba(143, 208, 255, 0.95)';
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
-        renderer.setClearColor(new Color(BG), 0);
-        renderer.render(scene, camera);
-      };
+      // Land dots
+      const dotBase = Math.max(1.1, Math.min(2.2, radius * 0.009));
+      ctx.fillStyle = 'rgb(143, 208, 255)';
+      for (const p of LAND_POINTS) {
+        const x = p.x * cosA + p.z * sinA;
+        const z = -p.x * sinA + p.z * cosA;
+        if (z <= 0.01) continue;
+        const proj = project(x, p.y, z, focal);
+        const alpha = 0.14 + z * 0.72;
+        const size = dotBase * (0.55 + z * 0.55);
+        const warm = p.warm && z > 0.25;
+        if (warm) ctx.fillStyle = 'rgb(255, 190, 110)';
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(proj.x - size / 2, proj.y - size / 2, size, size);
+        if (warm) ctx.fillStyle = 'rgb(143, 208, 255)';
+      }
+      ctx.globalAlpha = 1;
+
+      // City markers with pulsing rings
+      for (const city of CITY_POINTS) {
+        const x = city.pos.x * cosA + city.pos.z * sinA;
+        const z = -city.pos.x * sinA + city.pos.z * cosA;
+        if (z <= 0.08) continue;
+        const proj = project(x, city.pos.y, z, focal);
+        const pulse = (timeSec * 0.35 + city.phase) % 1;
+        ctx.globalAlpha = (1 - pulse) * 0.6;
+        ctx.strokeStyle = city.warm ? 'rgb(255, 190, 110)' : 'rgb(143, 208, 255)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, 2.2 + pulse * 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = city.warm ? 'rgb(255, 196, 110)' : 'rgb(170, 222, 255)';
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Subtle atmosphere rim
+      ctx.strokeStyle = 'rgba(73, 179, 255, 0.32)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+
+    const tick = (now: number) => {
+      if (disposed) return;
       raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
+      if (now - lastDraw < frameInterval) return;
+      const dt = Math.min(0.05, (now - (lastDraw || now)) / 1000);
+      lastDraw = now;
+      spin += dt * 0.12;
+      draw(now / 1000);
+    };
 
-      cleanupScene = () => {
-        running = false;
+    const start = () => {
+      if (disposed || raf) return;
+      lastDraw = 0;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      if (raf) {
         cancelAnimationFrame(raf);
-        ro.disconnect();
-        canvas.removeEventListener('pointerdown', onDown);
-        canvas.removeEventListener('pointermove', onMove);
-        canvas.removeEventListener('pointerup', onUp);
-        canvas.removeEventListener('pointercancel', onUp);
-        seaMat.dispose();
-        airMat.dispose();
-        landMat.dispose();
-        landGeo.dispose();
-        coastMat.dispose();
-        coastGeo.dispose();
-        gridGeo.dispose();
-        glowTex.dispose();
-        ringTex.dispose();
-        renderer?.dispose();
-        if (canvas.parentElement === wrap) wrap.removeChild(canvas);
-      };
-
-      if (disposed) {
-        cleanupScene();
-        cleanupScene = null;
+        raf = 0;
       }
     };
 
-    void boot().catch(() => showFallback());
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    resize();
+    draw(0);
+    if (!reduced) start();
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (!raf) draw(performance.now() / 1000);
+    });
+    ro.observe(wrap);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
-      cleanupScene?.();
+      stop();
+      ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [ready]);
 
   return (
-    <div ref={wrapRef} className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden>
-      <img
-        ref={fallbackRef}
-        src="/globe/ton-fallback.webp"
-        alt=""
-        hidden
-        className="absolute inset-0 h-full w-full object-contain opacity-90"
-      />
+    <div
+      ref={wrapRef}
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      aria-hidden
+    >
+      <canvas ref={canvasRef} className="block h-full w-full" />
     </div>
   );
 }

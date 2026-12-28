@@ -15,14 +15,14 @@ export default function PasswordVisibilityToggle({
     <button
       type="button"
       disabled={disabled}
-      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-dark-400 transition-colors hover:bg-dark-700/50 hover:text-dark-200 disabled:pointer-events-none disabled:opacity-40"
+      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-dark-400 transition-colors hover:bg-dark-700/50 hover:text-dark-200 disabled:pointer-events-none disabled:opacity-40"
       aria-label={visible ? labelHide : labelShow}
       aria-pressed={visible}
       onClick={onToggle}
     >
       {visible ? (
         <svg
-          className="h-5 w-5"
+          className="h-4 w-4"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -37,7 +37,7 @@ export default function PasswordVisibilityToggle({
         </svg>
       ) : (
         <svg
-          className="h-5 w-5"
+          className="h-4 w-4"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
