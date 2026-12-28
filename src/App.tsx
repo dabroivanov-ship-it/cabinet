@@ -49,7 +49,6 @@ import MarketingHome from './pages/MarketingHome';
 import MarketingHtmlRedirect from './pages/marketing/MarketingHtmlRedirect';
 const MarketingPage = lazyWithRetry(() => import('./pages/marketing/MarketingPage'));
 const GuidesPage = lazyWithRetry(() => import('./pages/marketing/GuidesPage'));
-const AndroidAppPage = lazyWithRetry(() => import('./pages/marketing/AndroidAppPage'));
 const RoutersMarketingPage = lazyWithRetry(() => import('./pages/marketing/RoutersMarketingPage'));
 const ServerStatusPage = lazyWithRetry(() => import('./pages/ServerStatusPage'));
 
@@ -90,8 +89,6 @@ const AdminTickets = lazyWithRetry(() => import('./pages/AdminTickets'));
 const AdminTicketSettings = lazyWithRetry(() => import('./pages/AdminTicketSettings'));
 const AdminSettings = lazyWithRetry(() => import('./pages/AdminSettings'));
 const AdminApps = lazyWithRetry(() => import('./pages/AdminApps'));
-const AdminMobileApp = lazyWithRetry(() => import('./pages/AdminMobileApp'));
-const AdminAndroidApp = lazyWithRetry(() => import('./pages/AdminAndroidApp'));
 const AdminTariffs = lazyWithRetry(() => import('./pages/AdminTariffs'));
 const AdminTariffCreate = lazyWithRetry(() => import('./pages/AdminTariffCreate'));
 const AdminServers = lazyWithRetry(() => import('./pages/AdminServers'));
@@ -389,14 +386,6 @@ function App() {
           element={
             <LazyPage>
               <GuidesPage />
-            </LazyPage>
-          }
-        />
-        <Route
-          path="/android"
-          element={
-            <LazyPage>
-              <AndroidAppPage />
             </LazyPage>
           }
         />
@@ -841,26 +830,6 @@ function App() {
             <PermissionRoute permission="apps:read">
               <LazyPage>
                 <AdminApps />
-              </LazyPage>
-            </PermissionRoute>
-          }
-        />
-        <Route
-          path="/admin/mobile-app"
-          element={
-            <PermissionRoute permission="apps:read">
-              <LazyPage>
-                <AdminMobileApp />
-              </LazyPage>
-            </PermissionRoute>
-          }
-        />
-        <Route
-          path="/admin/android-app"
-          element={
-            <PermissionRoute permission="apps:read">
-              <LazyPage>
-                <AdminAndroidApp />
               </LazyPage>
             </PermissionRoute>
           }

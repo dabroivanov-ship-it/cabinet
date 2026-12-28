@@ -286,18 +286,6 @@ const icons = {
       <path d="M8 16H3v5" />
     </SvgIcon>
   ),
-  android: (
-    <SvgIcon>
-      <path d="M7 9h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9Z" />
-      <path d="M8 4l1.2 3M16 4l-1.2 3M10 13h.01M14 13h.01" />
-    </SvgIcon>
-  ),
-  smartphone: (
-    <SvgIcon>
-      <rect x="6" y="2" width="12" height="20" rx="2" />
-      <path d="M12 18h.01" />
-    </SvgIcon>
-  ),
   shield: (
     <SvgIcon>
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
@@ -558,18 +546,6 @@ const sections: AdminSection[] = [
     gradient:
       'linear-gradient(135deg, rgb(var(--color-accent-500)), rgb(var(--color-success-500)))',
     items: [
-      {
-        name: 'admin.nav.mobileApp',
-        icon: 'smartphone',
-        to: '/admin/mobile-app',
-        permission: 'apps:read',
-      },
-      {
-        name: 'admin.nav.androidApp',
-        icon: 'android',
-        to: '/admin/android-app',
-        permission: 'apps:read',
-      },
       {
         name: 'admin.nav.settings',
         icon: 'settings',
