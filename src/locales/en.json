@@ -2079,7 +2079,6 @@
         "sys_remnawave": "RemnaWave",
         "sys_webapi": "Web API",
         "sys_webhook": "Webhook",
-        "sys_server": "Server status",
         "sys_monitoring": "Monitoring",
         "sys_maintenance": "Maintenance",
         "sys_backup": "Backup",
@@ -4088,9 +4087,19 @@
         "homepageDesc": "Public homepage copy, FAQ and blocks",
         "siteContent": "Site content",
         "siteContentDesc": "Guides, knowledge base and legal pages",
+        "faqRules": "FAQ & rules",
+        "faqRulesDesc": "FAQ questions and service rules in the Info section",
         "infoPages": "Info pages",
         "infoPagesDesc": "Info section pages in the user cabinet"
-      }
+      },
+      "faqTitle": "FAQ",
+      "faqDescription": "Questions and answers for the FAQ tab in the cabinet Info section and bot.",
+      "faqEnabled": "Show section",
+      "faqEmpty": "No questions yet",
+      "newFaqTitle": "New question",
+      "faqDeleteConfirm": "Delete this question?",
+      "rulesTitle": "Service rules",
+      "rulesDescription": "Content of the Rules tab in the cabinet Info section and bot."
     },
     "infoPages": {
       "title": "Information Pages",

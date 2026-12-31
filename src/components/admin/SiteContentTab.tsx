@@ -3,6 +3,9 @@ import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { guidesApi, type GuideCategory, type GuidePageListItem } from '../../api/guides';
+import { brandingApi, type LegalPageContent } from '../../api/branding';
+import { DEFAULT_LEGAL_PAGES, type LegalPageSlug } from '../../pages/marketing/legalPages';
+import { AdminRichTextEditor } from './AdminRichTextEditor';
 import { Toggle } from './Toggle';
 import { cn } from '../../lib/utils';
 import { PermissionGate } from '../auth/PermissionGate';
@@ -10,6 +13,154 @@ import { PermissionGate } from '../auth/PermissionGate';
 function resolveLocaleText(map: Record<string, string> | undefined, locale: string): string {
   if (!map) return '';
   return map[locale] || map.ru || map.en || Object.values(map)[0] || '';
+}
+
+function LegalPageCard({
+  slug,
+  heading,
+  description,
+  saved,
+  isSaving,
+  onSave,
+}: {
+  slug: LegalPageSlug;
+  heading: string;
+  description: string;
+  saved: LegalPageContent | undefined;
+  isSaving: boolean;
+  onSave: (data: LegalPageContent) => Promise<unknown>;
+}) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<LegalPageContent | null>(null);
+  const value = draft ?? saved ?? DEFAULT_LEGAL_PAGES[slug];
+
+  const patch = (partial: Partial<LegalPageContent>) => {
+    setDraft({ ...value, ...partial });
+  };
+
+  return (
+    <div className="rounded-2xl border border-dark-700 bg-dark-800/40 p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold text-dark-100">{heading}</h3>
+          <p className="mt-1 text-sm text-dark-400">{description}</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <a
+            href={`/${slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-accent-400 hover:text-accent-300"
+          >
+            {t('admin.siteContent.openPublic', 'Открыть на сайте')} ↗
+          </a>
+          <PermissionGate permission="settings:edit">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await onSave(value);
+                  setDraft(null);
+                } catch {
+                  /* keep unsaved draft */
+                }
+              }}
+              disabled={isSaving}
+              className="rounded-lg bg-accent-500 px-3 py-1.5 text-sm text-white hover:bg-accent-600 disabled:opacity-50"
+            >
+              {isSaving ? t('common.saving', 'Сохранение...') : t('common.save', 'Сохранить')}
+            </button>
+          </PermissionGate>
+        </div>
+      </div>
+
+      <div className="mb-4 grid gap-3 md:grid-cols-2">
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.kicker', 'Бейдж')}
+          </span>
+          <input
+            value={value.kicker}
+            onChange={(e) => patch({ kicker: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.legalUpdated', 'Дата обновления')}
+          </span>
+          <input
+            value={value.updated}
+            onChange={(e) => patch({ updated: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.title', 'Заголовок (первая часть)')}
+          </span>
+          <input
+            value={value.title}
+            onChange={(e) => patch({ title: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.titleHighlight', 'Заголовок (акцент)')}
+          </span>
+          <input
+            value={value.title_highlight}
+            onChange={(e) => patch({ title_highlight: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block md:col-span-2">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.description', 'Описание')}
+          </span>
+          <textarea
+            rows={2}
+            value={value.lead}
+            onChange={(e) => patch({ lead: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.metaTitle', 'SEO title')}
+          </span>
+          <input
+            value={value.meta_title}
+            onChange={(e) => patch({ meta_title: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-medium text-dark-400">
+            {t('admin.siteContent.metaDescription', 'SEO description')}
+          </span>
+          <textarea
+            rows={2}
+            value={value.meta_description}
+            onChange={(e) => patch({ meta_description: e.target.value })}
+            className="w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+          />
+        </label>
+      </div>
+
+      <div>
+        <span className="mb-1.5 block text-xs font-medium text-dark-400">
+          {t('admin.siteContent.legalBody', 'Текст документа')}
+        </span>
+        <AdminRichTextEditor
+          value={value.html}
+          onChange={(html) => patch({ html })}
+          minHeightClass="min-h-[240px]"
+        />
+      </div>
+    </div>
+  );
 }
 
 export function SiteContentTab() {
@@ -33,9 +184,29 @@ export function SiteContentTab() {
     queryFn: guidesApi.getPages,
   });
 
+  const { data: legalPrivacy, isLoading: privacyLoading } = useQuery({
+    queryKey: ['legal-page', 'privacy'],
+    queryFn: () => brandingApi.getLegalPage('privacy'),
+  });
+
+  const { data: legalOffer, isLoading: offerLoading } = useQuery({
+    queryKey: ['legal-page', 'offer'],
+    queryFn: () => brandingApi.getLegalPage('offer'),
+  });
+
   const hubMutation = useMutation({
     mutationFn: guidesApi.updateHubSettings,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['guide-hub-settings'] }),
+  });
+
+  const privacyMutation = useMutation({
+    mutationFn: (data: LegalPageContent) => brandingApi.updateLegalPage('privacy', data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['legal-page', 'privacy'] }),
+  });
+
+  const offerMutation = useMutation({
+    mutationFn: (data: LegalPageContent) => brandingApi.updateLegalPage('offer', data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['legal-page', 'offer'] }),
   });
 
   const togglePageMutation = useMutation({
@@ -87,7 +258,7 @@ export function SiteContentTab() {
     });
   };
 
-  if (hubLoading || categoriesLoading || pagesLoading) {
+  if (hubLoading || categoriesLoading || pagesLoading || privacyLoading || offerLoading) {
     return (
       <div className="rounded-2xl border border-dark-700 bg-dark-800/50 p-8 text-center text-dark-400">
         {t('common.loading', 'Loading...')}
@@ -112,35 +283,29 @@ export function SiteContentTab() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-dark-700 bg-dark-800/40 p-4 sm:p-5">
-        <h3 className="text-lg font-semibold text-dark-100">
-          {t('admin.siteContent.legalPagesTitle', 'Оферта и политика конфиденциальности')}
-        </h3>
-        <p className="mt-1 text-sm text-dark-400">
-          {t(
-            'admin.siteContent.legalPagesNotice',
-            'Публичные страницы /privacy и /offer в футере сайта. Текст и SEO редактируются через API брендинга: PUT /cabinet/branding/legal/{slug}.',
-          )}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-4">
-          <a
-            href="/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-accent-400 hover:text-accent-300"
-          >
-            {t('admin.siteContent.legalPrivacyTitle', 'Конфиденциальность')} ↗
-          </a>
-          <a
-            href="/offer"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-accent-400 hover:text-accent-300"
-          >
-            {t('admin.siteContent.legalOfferTitle', 'Оферта')} ↗
-          </a>
-        </div>
-      </div>
+      <LegalPageCard
+        slug="privacy"
+        heading={t('admin.siteContent.legalPrivacyTitle', 'Конфиденциальность')}
+        description={t(
+          'admin.siteContent.legalPrivacyDescription',
+          'Страница /privacy в футере сайта: заголовок, дата и текст политики.',
+        )}
+        saved={legalPrivacy}
+        isSaving={privacyMutation.isPending}
+        onSave={(data) => privacyMutation.mutateAsync(data)}
+      />
+
+      <LegalPageCard
+        slug="offer"
+        heading={t('admin.siteContent.legalOfferTitle', 'Оферта')}
+        description={t(
+          'admin.siteContent.legalOfferDescription',
+          'Страница /offer в футере сайта: заголовок, дата и текст публичной оферты.',
+        )}
+        saved={legalOffer}
+        isSaving={offerMutation.isPending}
+        onSave={(data) => offerMutation.mutateAsync(data)}
+      />
 
       <div className="rounded-2xl border border-dark-700 bg-dark-800/40 p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

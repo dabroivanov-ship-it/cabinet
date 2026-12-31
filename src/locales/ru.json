@@ -2100,7 +2100,6 @@
         "sys_remnawave": "RemnaWave",
         "sys_webapi": "Web API",
         "sys_webhook": "Webhook",
-        "sys_server": "Статус сервера",
         "sys_monitoring": "Мониторинг",
         "sys_maintenance": "Обслуживание",
         "sys_backup": "Бэкап",
@@ -4740,9 +4739,19 @@
         "homepageDesc": "Тексты, FAQ и блоки публичной главной страницы",
         "siteContent": "Наполнение сайта",
         "siteContentDesc": "Гайды, база знаний и правовые страницы",
+        "faqRules": "FAQ и правила",
+        "faqRulesDesc": "Вопросы FAQ и правила сервиса в разделе «Инфо»",
         "infoPages": "Инфо-страницы",
         "infoPagesDesc": "Страницы раздела «Инфо» в личном кабинете"
-      }
+      },
+      "faqTitle": "FAQ",
+      "faqDescription": "Вопросы и ответы вкладки «FAQ» в разделе инфо личного кабинета и в боте.",
+      "faqEnabled": "Показывать раздел",
+      "faqEmpty": "Вопросов пока нет",
+      "newFaqTitle": "Новый вопрос",
+      "faqDeleteConfirm": "Удалить вопрос?",
+      "rulesTitle": "Правила сервиса",
+      "rulesDescription": "Текст вкладки «Правила» в разделе инфо личного кабинета и в боте."
     },
     "infoPages": {
       "title": "Информационные страницы",

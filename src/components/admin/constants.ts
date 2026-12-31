@@ -151,7 +151,6 @@ export const SETTINGS_TREE: SettingsTreeConfig = {
         { id: 'sys_remnawave', categories: ['REMNAWAVE'] },
         { id: 'sys_webapi', categories: ['WEB_API', 'EXTERNAL_ADMIN'] },
         { id: 'sys_webhook', categories: ['WEBHOOK'] },
-        { id: 'sys_server', categories: ['SERVER_STATUS'] },
         { id: 'sys_maintenance', categories: ['MAINTENANCE'] },
         { id: 'sys_backup', categories: ['BACKUP'] },
         { id: 'sys_logging', categories: ['LOG'] },

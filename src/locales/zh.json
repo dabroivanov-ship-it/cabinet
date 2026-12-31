@@ -1613,7 +1613,6 @@
         "sys_remnawave": "RemnaWave",
         "sys_webapi": "Web API",
         "sys_webhook": "Webhook",
-        "sys_server": "服务器状态",
         "sys_monitoring": "监控",
         "sys_maintenance": "维护",
         "sys_backup": "备份",

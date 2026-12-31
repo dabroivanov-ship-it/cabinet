@@ -5,10 +5,16 @@ import { usePermissionStore } from '../../store/permissions';
 import AdminInfoPages from '../../pages/AdminInfoPages';
 import { HomepageTab } from './HomepageTab';
 import { SiteContentTab } from './SiteContentTab';
+import { InfoFaqRulesTab } from './InfoFaqRulesTab';
 
-export type ContentTabId = 'homepage' | 'site-content' | 'info-pages';
+export type ContentTabId = 'homepage' | 'site-content' | 'faq-rules' | 'info-pages';
 
-export const CONTENT_TAB_IDS: ContentTabId[] = ['homepage', 'site-content', 'info-pages'];
+export const CONTENT_TAB_IDS: ContentTabId[] = [
+  'homepage',
+  'site-content',
+  'faq-rules',
+  'info-pages',
+];
 
 const HomeIcon = () => (
   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
@@ -76,6 +82,16 @@ export function ContentTab({ activeTab, onTabChange }: ContentTabProps) {
       icon: <ContentIcon />,
     },
     {
+      id: 'faq-rules',
+      label: t('admin.content.tabs.faqRules', 'FAQ и правила'),
+      description: t(
+        'admin.content.tabs.faqRulesDesc',
+        'Вопросы FAQ и правила сервиса в разделе «Инфо»',
+      ),
+      permission: 'info_pages:read',
+      icon: <DocumentIcon />,
+    },
+    {
       id: 'info-pages',
       label: t('admin.content.tabs.infoPages', 'Инфо-страницы'),
       description: t(
@@ -101,7 +117,7 @@ export function ContentTab({ activeTab, onTabChange }: ContentTabProps) {
   return (
     <div className="space-y-5">
       <div
-        className="grid gap-2 sm:grid-cols-3"
+        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
         role="tablist"
         aria-label={t('admin.settings.content', 'Контент')}
       >
@@ -149,6 +165,7 @@ export function ContentTab({ activeTab, onTabChange }: ContentTabProps) {
       <div role="tabpanel" className="min-w-0">
         {activeId === 'homepage' && <HomepageTab />}
         {activeId === 'site-content' && <SiteContentTab />}
+        {activeId === 'faq-rules' && <InfoFaqRulesTab />}
         {activeId === 'info-pages' && <AdminInfoPages embedded />}
       </div>
     </div>

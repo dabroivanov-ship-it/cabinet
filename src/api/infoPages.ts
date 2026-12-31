@@ -65,6 +65,27 @@ export interface InfoPageReorderRequest {
   items: Array<{ id: number; sort_order: number }>;
 }
 
+export interface LegacyFaqPage {
+  id: number;
+  title: string;
+  content: string;
+  display_order: number;
+  is_active: boolean;
+  updated_at: string | null;
+}
+
+export interface LegacyFaqList {
+  language: string;
+  enabled: boolean;
+  pages: LegacyFaqPage[];
+}
+
+export interface LegacyRules {
+  language: string;
+  content: string;
+  updated_at: string | null;
+}
+
 export const infoPagesApi = {
   // Public endpoints
   getTabReplacements: async (): Promise<TabReplacements> => {
@@ -136,5 +157,70 @@ export const infoPagesApi = {
 
   reorder: async (data: InfoPageReorderRequest): Promise<void> => {
     await apiClient.post('/cabinet/admin/info-pages/reorder', data);
+  },
+
+  // Legacy bot-managed FAQ and Rules (cabinet Info tabs)
+  getLegacyFaq: async (language: string): Promise<LegacyFaqList> => {
+    const response = await apiClient.get<LegacyFaqList>('/cabinet/admin/info-pages/legacy/faq', {
+      params: { language },
+    });
+    return response.data;
+  },
+
+  updateLegacyFaqSettings: async (language: string, enabled: boolean): Promise<LegacyFaqList> => {
+    const response = await apiClient.put<LegacyFaqList>(
+      '/cabinet/admin/info-pages/legacy/faq/settings',
+      { language, enabled },
+    );
+    return response.data;
+  },
+
+  createLegacyFaqPage: async (data: {
+    language: string;
+    title: string;
+    content: string;
+    display_order?: number;
+    is_active?: boolean;
+  }): Promise<LegacyFaqPage> => {
+    const response = await apiClient.post<LegacyFaqPage>(
+      '/cabinet/admin/info-pages/legacy/faq',
+      data,
+    );
+    return response.data;
+  },
+
+  updateLegacyFaqPage: async (
+    id: number,
+    data: {
+      title?: string;
+      content?: string;
+      display_order?: number;
+      is_active?: boolean;
+    },
+  ): Promise<LegacyFaqPage> => {
+    const response = await apiClient.put<LegacyFaqPage>(
+      `/cabinet/admin/info-pages/legacy/faq/${id}`,
+      data,
+    );
+    return response.data;
+  },
+
+  deleteLegacyFaqPage: async (id: number): Promise<void> => {
+    await apiClient.delete(`/cabinet/admin/info-pages/legacy/faq/${id}`);
+  },
+
+  getLegacyRules: async (language: string): Promise<LegacyRules> => {
+    const response = await apiClient.get<LegacyRules>('/cabinet/admin/info-pages/legacy/rules', {
+      params: { language },
+    });
+    return response.data;
+  },
+
+  updateLegacyRules: async (language: string, content: string): Promise<LegacyRules> => {
+    const response = await apiClient.put<LegacyRules>('/cabinet/admin/info-pages/legacy/rules', {
+      language,
+      content,
+    });
+    return response.data;
   },
 };
